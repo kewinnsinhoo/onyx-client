@@ -103,7 +103,7 @@
         live: (id) => wait(id === 'survival-onyx' ? live : [])
       };
     })(),
-    discord: {
+    dcRole: {
       get: () => wait(mockDc.linked ? { linked: true, id: '1', name: 'Gamer Nova', avatar: null } : { linked: false }),
       link: () => { setTimeout(() => { mockDc.linked = true; }, 2500); return wait({ ok: true }); },
       unlink: () => { mockDc.linked = false; return wait({ ok: true }); }

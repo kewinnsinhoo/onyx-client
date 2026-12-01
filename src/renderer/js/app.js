@@ -783,7 +783,7 @@
     const inst = S.instances.find(i => i.id === id) || {};
     const label = (err.vars && err.vars.label) || (inst.discord && inst.discord.label) || t('del evento');
     const invite = (err.vars && err.vars.invite) || (inst.discord && inst.discord.invite) || null;
-    let me = await onyx.discord.get().catch(() => ({ linked: false }));
+    let me = await onyx.dcRole.get().catch(() => ({ linked: false }));
     let code = err.code, waiting = false, poll = 0;
     UI.modal((m, close) => {
       m.classList.add('dc-modal');
@@ -814,13 +814,13 @@
         if (a === 'join') return onyx.app.openExternal(invite);
         if (a === 'check') { UI.busy(b, true); return retry(); }
         if (a === 'link' || a === 'other') {
-          try { await onyx.discord.link(); } catch (e) { return toast(t(e.message, e.vars), 'error'); }
+          try { await onyx.dcRole.link(); } catch (e) { return toast(t(e.message, e.vars), 'error'); }
           const before = me.linked ? me.name + me.id : null;
           waiting = true; draw();
           const t0 = Date.now();
           poll = setInterval(async () => {
             if (!m.isConnected || Date.now() - t0 > 4 * 60e3) { stop(); waiting = false; if (m.isConnected) draw(); return; }
-            const st = await onyx.discord.get().catch(() => null);
+            const st = await onyx.dcRole.get().catch(() => null);
             if (st && st.linked && (st.name + st.id) !== before) {
               stop(); me = st; waiting = false;
               toast(t('Discord vinculado: {name}', { name: st.name }), 'success');

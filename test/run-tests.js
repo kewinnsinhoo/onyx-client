@@ -23,6 +23,23 @@ function test(name, fn) {
 
 console.log('Kopi Client — pruebas');
 
+// Un nombre repetido en ipcMain.handle hace que el launcher se cierre con error al abrirse
+test('el launcher no repite funciones internas (main / preload / vista previa)', () => {
+  const root = path.join(__dirname, '..', 'src');
+  const main = fs.readFileSync(path.join(root, 'main', 'main.js'), 'utf8');
+  const names = [...main.matchAll(/\bhandle\('([^']+)'/g)].map(m => m[1]);
+  const dup = names.filter((n, i) => names.indexOf(n) !== i);
+  assert.deepStrictEqual(dup, [], 'repetidas en main.js: ' + dup.join(', '));
+  for (const f of [path.join(root, 'preload.js'), path.join(root, 'renderer', 'js', 'mock.js')]) {
+    const src = fs.readFileSync(f, 'utf8');
+    const keys = [...src.matchAll(/^ {2,4}(\w+): \{/gm)].map(m => m[0].match(/^ */)[0].length + ':' + m[1]);
+    const d2 = keys.filter((k, i) => keys.indexOf(k) !== i);
+    assert.deepStrictEqual(d2, [], 'repetidas en ' + path.basename(f) + ': ' + d2.join(', '));
+  }
+  const pre = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
+  for (const ch of [...pre.matchAll(/call\('([^']+)'/g)].map(m => m[1])) assert.ok(names.includes(ch), 'preload llama a ' + ch + ' pero main.js no lo tiene');
+});
+
 test('reglas de Mojang (os / features)', () => {
   const win = { os: 'windows', arch: 'x64', release: '10.0' };
   const mac = { os: 'osx', arch: 'arm64', release: '23.0' };

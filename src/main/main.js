@@ -420,19 +420,19 @@ handle('spin:go', async () => {
   return panel.spinGo(acc, accounts.skinKeyOf(acc.id), tzNow());
 });
 // Discord vinculado: para instancias que piden un rol de Discord (eventos)
-handle('discord:get', async () => {
+handle('dcrole:get', async () => {
   const acc = panelAccount();
   if (!acc || !panel.enabled()) return { linked: false };
   return panel.discordStatus(acc);
 });
-handle('discord:link', async () => {
+handle('dcrole:link', async () => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
   const r = await panel.discordLink(acc);
   if (r && /^https:\/\//.test(r.url)) shell.openExternal(r.url);
   return { ok: true };
 });
-handle('discord:unlink', async () => {
+handle('dcrole:unlink', async () => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
   return panel.discordUnlink(acc);
