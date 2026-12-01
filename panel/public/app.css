@@ -1130,3 +1130,14 @@ a.g-shot:hover { border-color: var(--accent); }
 .lk-bgs .lk-bar { position: absolute; left: 70px; top: 50%; margin-top: -22px; width: 70px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .85); box-shadow: 0 14px 0 -2px rgba(255, 255, 255, .45); }
 .lk-stage.big.lk-bgs .lk-face.sm { width: 64px; height: 64px; margin-top: -40px; left: 22px; }
 .lk-stage.big.lk-bgs .lk-bar { left: 100px; width: 110px; }
+/* Rol de Discord para jugar (eventos) */
+.dc-gate h3 { display: flex; align-items: center; gap: 10px; }
+.dc-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: #5865f2; color: #fff; flex: none; }
+.dc-ic svg { width: 17px; height: 17px; }
+.dc-gate.on { border-color: rgba(88, 101, 242, .45); background: radial-gradient(70% 120% at 100% 0, rgba(88, 101, 242, .14), transparent), var(--card); }
+.dc-how { margin-top: 4px; }
+.dc-bad { display: flex; align-items: center; gap: 6px; color: var(--warn, #f59e0b); margin: 10px 0 0; }
+.dc-bad svg { width: 15px; height: 15px; }
+.dc-gate .row + .row { margin-top: 12px; }
+.dc-gate .dc-how { margin-top: 14px; }
+.dc-bad[hidden] { display: none; }

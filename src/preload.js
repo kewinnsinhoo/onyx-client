@@ -93,6 +93,11 @@ contextBridge.exposeInMainWorld('onyx', {
     get: () => call('spin:get'),
     go: () => call('spin:go')
   },
+  discord: {
+    get: () => call('discord:get'),
+    link: () => call('discord:link'),
+    unlink: () => call('discord:unlink')
+  },
   data: {
     get: (name) => call('data:get', name),
     terms: (lang) => call('data:terms', lang)

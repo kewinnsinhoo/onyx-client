@@ -917,6 +917,94 @@ await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () =>
   for (const k of keys) assert.ok(sb.I18N.has(k), 'falta traducir: ' + k);
 });
 
+await test('Rol de Discord para jugar: vincular, tener el rol, no tenerlo, staff', async () => {
+  const G = '111111111111111111', ROLE = '222222222222222222', OTHER = '333333333333333333';
+  // Discord de mentira: token, quién soy y mis roles en el servidor
+  let member = { status: 200, roles: [ROLE] }, memberCalls = 0, refreshed = 0;
+  env.DISCORD_FETCH = async (u, opts = {}) => {
+    const s = String(u);
+    if (s.endsWith('/oauth2/token')) {
+      const body = String(opts.body || '');
+      if (body.includes('refresh_token')) refreshed++;
+      return new Response(JSON.stringify({ access_token: 'acc' + refreshed, refresh_token: 'ref', expires_in: 604800, scope: 'identify guilds.members.read' }), { status: 200 });
+    }
+    if (s === 'https://discord.com/api/users/@me') return new Response(JSON.stringify({ id: '999000999000999000', username: 'gamer', global_name: 'Gamer Nova', avatar: null }), { status: 200 });
+    if (s === `https://discord.com/api/users/@me/guilds/${G}/member`) {
+      memberCalls++;
+      assert.ok(String(opts.headers.Authorization).startsWith('Bearer acc'));
+      return member.status === 200 ? new Response(JSON.stringify({ roles: member.roles }), { status: 200 }) : new Response('{}', { status: member.status });
+    }
+    throw new Error('Discord inesperado: ' + s);
+  };
+  try {
+    // la instancia del evento: ids malos no se guardan; buenos sí
+    const made = await call('POST', '/api/s/onyx-studios/instances', { cookie: creator, body: { name: 'Evento Nova' } });
+    const base = `/api/s/onyx-studios/instances/${made.data.id}`;
+    let r = await call('PATCH', base, { cookie: creator, body: { state: 'open', data: { access: { public: true, discord: { guild: '12', role: ROLE } } } } });
+    assert.strictEqual(r.data.data.access.discord, null, 'id del servidor no válido → nada');
+    r = await call('PATCH', base, { cookie: creator, body: { data: { access: { discord: { guild: G, role: ROLE, label: 'Nova Extremo', invite: 'https://discord.gg/F9NhbZpEhr', staff: ['nada'] } } } } });
+    assert.deepStrictEqual(r.data.data.access.discord, { guild: G, role: ROLE, label: 'Nova Extremo', invite: 'https://discord.gg/F9NhbZpEhr' });
+    const p = await player('NovaFan', false);
+    const play = () => call('POST', '/api/l/play', { headers: p, body: { instance: made.data.id } });
+    // el launcher ve el nombre del rol y la invitación, pero no los ids
+    const li = (await call('GET', '/api/l/instances', { headers: p })).data.instances.find(i => i.id === made.data.id);
+    assert.deepStrictEqual(li.discord, { label: 'Nova Extremo', invite: 'https://discord.gg/F9NhbZpEhr' });
+    assert.ok(!JSON.stringify(li).includes(G) && !JSON.stringify(li).includes(ROLE));
+    // sin vincular: no
+    assert.deepStrictEqual((await call('GET', '/api/l/discord', { headers: p })).data, { linked: false });
+    r = await play();
+    assert.deepStrictEqual([r.status, r.data.reason, r.data.label], [403, 'discord_link', 'Nova Extremo']);
+    // vincular: enlace → Discord → vuelta
+    const link = (await call('POST', '/api/l/discord/link', { headers: p })).data.url;
+    assert.ok(link.startsWith(ORIGIN + '/auth/link?t='));
+    const go = await worker.fetch(new Request(link), env, {});
+    assert.strictEqual(go.status, 302);
+    const to = new URL(go.headers.get('Location'));
+    assert.strictEqual(to.searchParams.get('scope'), 'identify guilds.members.read');
+    assert.strictEqual(to.searchParams.get('redirect_uri'), ORIGIN + '/auth/callback', 'la misma vuelta que el login del panel');
+    const ck = go.headers.get('Set-Cookie').split(';')[0];
+    const back = await worker.fetch(new Request(`${ORIGIN}/auth/callback?code=c&state=${to.searchParams.get('state')}`, { headers: { Cookie: ck } }), env, {});
+    assert.strictEqual(back.status, 200);
+    assert.ok((await back.text()).includes('Discord vinculado'));
+    // el mismo enlace no vale dos veces
+    assert.strictEqual((await worker.fetch(new Request(link), env, {})).status, 400);
+    const st = (await call('GET', '/api/l/discord', { headers: p })).data;
+    assert.deepStrictEqual([st.linked, st.name], [true, 'Gamer Nova']);
+    const row = await env.DB.prepare('SELECT secret FROM discord_links WHERE player_key = ?').bind('novafan').first();
+    assert.ok(!row.secret.includes('acc') && !row.secret.includes('ref'), 'los permisos se guardan cifrados');
+    // con el rol: entra
+    r = await play();
+    assert.strictEqual(r.status, 200, JSON.stringify(r.data));
+    await play();
+    assert.strictEqual(memberCalls, 1, 'lo que dijo Discord vale un rato');
+    // sin el rol: no (cuando caduca lo guardado)
+    member = { status: 200, roles: [OTHER] };
+    await env.DB.prepare("UPDATE discord_links SET roles = '{}' WHERE player_key = 'novafan'").run();
+    r = await play();
+    assert.deepStrictEqual([r.status, r.data.reason, r.data.invite], [403, 'discord_role', 'https://discord.gg/F9NhbZpEhr']);
+    // fuera del servidor: no
+    member = { status: 404 };
+    await env.DB.prepare("UPDATE discord_links SET roles = '{}' WHERE player_key = 'novafan'").run();
+    assert.strictEqual((await play()).data.reason, 'discord_guild');
+    // permiso de Discord caducado: se renueva solo y vuelve a entrar
+    member = { status: 200, roles: [ROLE] };
+    const { sealLink } = await import('../src/discord.js');
+    await env.DB.prepare("UPDATE discord_links SET roles = '{}', secret = ? WHERE player_key = 'novafan'").bind(await sealLink(env, { a: 'viejo', r: 'ref', e: 0 })).run();
+    assert.strictEqual((await play()).status, 200);
+    assert.strictEqual(refreshed, 1, 'renovado');
+    // el staff entra aunque no tenga el rol ni Discord
+    await call('PATCH', base, { cookie: creator, body: { data: { access: { staff: ['JefeNova'] } } } });
+    const boss = await player('JefeNova', false);
+    assert.strictEqual((await call('POST', '/api/l/play', { headers: boss, body: { instance: made.data.id } })).status, 200);
+    // desvincular
+    await call('DELETE', '/api/l/discord', { headers: p });
+    assert.strictEqual((await play()).data.reason, 'discord_link');
+    // quitar el rol de la instancia: todos entran
+    await call('PATCH', base, { cookie: creator, body: { data: { access: { discord: null } } } });
+    assert.strictEqual((await play()).status, 200);
+  } finally { delete env.DISCORD_FETCH; }
+});
+
 await test('Capas HD (Tachanaki v2): en el juego, su textura de verdad', async () => {
   const { capeImages } = await import('../src/capes.js');
   const b = await capeImages('tachanaki2');

@@ -419,6 +419,24 @@ handle('spin:go', async () => {
   if (!acc) throw new Error('Inicia sesión para continuar');
   return panel.spinGo(acc, accounts.skinKeyOf(acc.id), tzNow());
 });
+// Discord vinculado: para instancias que piden un rol de Discord (eventos)
+handle('discord:get', async () => {
+  const acc = panelAccount();
+  if (!acc || !panel.enabled()) return { linked: false };
+  return panel.discordStatus(acc);
+});
+handle('discord:link', async () => {
+  const acc = panelAccount();
+  if (!acc) throw new Error('Inicia sesión para continuar');
+  const r = await panel.discordLink(acc);
+  if (r && /^https:\/\//.test(r.url)) shell.openExternal(r.url);
+  return { ok: true };
+});
+handle('discord:unlink', async () => {
+  const acc = panelAccount();
+  if (!acc) throw new Error('Inicia sesión para continuar');
+  return panel.discordUnlink(acc);
+});
 // Directos: los canales del jugador (Twitch, TikTok, Kick) y quién está emitiendo una instancia
 const streamAcc = () => { const a = panelAccount(); if (!a || !panel.enabled()) throw new Error('Inicia sesión para continuar'); return a; };
 handle('streams:channels', async () => { const a = panelAccount(); return a && panel.enabled() ? panel.streamChannels(a) : { channels: { twitch: '', tiktok: '', kick: '' }, manual: [] }; });

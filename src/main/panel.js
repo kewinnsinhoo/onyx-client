@@ -46,7 +46,13 @@ const MESSAGES = {
   premium_cape: 'Esta cuenta es premium: inicia sesión con Microsoft para cambiar la capa',
   not_owned: 'Todavía no tienes esta capa',
   taken: 'Este nombre lo usa otro jugador',
-  cape: 'Esa capa no existe'
+  cape: 'Esa capa no existe',
+  // instancias que piden un rol de Discord
+  discord_link: 'Esta instancia es para quienes tienen el rol «{label}» en Discord. Vincula tu Discord para jugar.',
+  discord_relink: 'Tu Discord se desvinculó. Vuelve a vincularlo para jugar.',
+  discord_guild: 'Para jugar tienes que estar en el servidor de Discord del evento.',
+  discord_role: 'Necesitas el rol «{label}» en Discord para jugar.',
+  discord_busy: 'Discord no respondió. Espera unos segundos y vuelve a pulsar Jugar.'
 };
 
 function fmtDate(ms) {
@@ -60,6 +66,7 @@ function toError(body, status) {
   const vars = {};
   if (code === 'not_open' && body.opensAt) { vars.date = fmtDate(body.opensAt); vars.at = body.opensAt; }
   if (code === 'full' && body.max) vars.max = body.max;
+  if (/^discord_/.test(code)) { vars.label = (body && body.label) || 'del evento'; vars.invite = (body && body.invite) || null; }
   let msg = MESSAGES[code];
   if (code === 'locked' && body.message && typeof body.message === 'string') msg = body.message;
   if (!msg) msg = (body && body.message) || 'El panel de Kopi no respondió bien. Inténtalo más tarde.';
@@ -202,6 +209,10 @@ const wearLook = (account, key, look) => call(account, 'POST', 'look', { key, ..
 // Ruleta diaria: estado ({ ready, next, odds, left, total, recent }) y girar ({ tier, prize, next })
 const spinState = (account, tz) => call(account, 'GET', `spin?tz=${encodeURIComponent(tz)}`);
 const spinGo = (account, key, tz) => call(account, 'POST', 'spin', { key, tz });
+// Discord vinculado (para instancias que piden un rol): estado, enlace para vincular y desvincular
+const discordStatus = (account) => call(account, 'GET', 'discord');
+const discordLink = (account) => call(account, 'POST', 'discord/link', {});
+const discordUnlink = (account) => call(account, 'DELETE', 'discord');
 
 // Directos: tus canales ({ twitch, tiktok, kick }), «estoy en directo» a mano y quién emite una instancia
 const streamChannels = (account) => call(account, 'GET', 'channels');
@@ -257,4 +268,4 @@ function heartbeat(account, play, everySec, onKick, onBeat) {
   };
 }
 
-module.exports = { init, enabled, base, onlineIn, preport, preportShot, publicProfile, setPublicProfile, badges, setShowcase, streamChannels, saveChannels, markLive, liveOf, redeem, listInstances, getInstance, startPlay, beat, endPlay, sendPerf, referral, syncSkin, kopiCapes, wearKopiCape, looks, wearLook, spinState, spinGo, hello, sendReport, guardReport, guardMedia, guardFrame, guardRtc, heartbeat, publicGet, token, PanelError, MESSAGES, toError };
+module.exports = { init, enabled, base, onlineIn, preport, preportShot, publicProfile, setPublicProfile, badges, setShowcase, streamChannels, saveChannels, markLive, liveOf, redeem, listInstances, getInstance, startPlay, beat, endPlay, sendPerf, referral, syncSkin, kopiCapes, wearKopiCape, looks, wearLook, spinState, spinGo, discordStatus, discordLink, discordUnlink, hello, sendReport, guardReport, guardMedia, guardFrame, guardRtc, heartbeat, publicGet, token, PanelError, MESSAGES, toError };

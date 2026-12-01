@@ -767,12 +767,70 @@
     } catch (e) {
       delete S.progress[id];
       document.dispatchEvent(new CustomEvent('onyx:progress', { detail: { id } }));
+      // Instancia con rol de Discord: una ventana que explica qué falta y lo arregla (vincular, unirse, volver a comprobar)
+      if (/^discord_(link|relink|guild|role)$/.test(e.code || '')) return discordModal(id, opts, e);
       const vars = { ...(e.vars || {}) };
       if (vars.at) vars.date = new Date(vars.at).toLocaleString(I18N.locale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
       toast(t(e.message, vars), e.code === 'predownloaded' ? 'success' : 'error', 8000);
       // La instancia ya no es tuya: se quita de la lista
       if (e.removed) { await loadInstances(); renderChrome(); if (S.route && S.route.name === 'instance' && S.route.params.id === id) go('home'); }
     }
+  }
+
+  // ---------- rol de Discord para jugar ----------
+  const DC_LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.8 9.6 1.1 13.5 1.4 17.3a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.2 0l.4.3c-.6.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3-11.7ZM8.7 15c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>';
+  async function discordModal(id, opts, err) {
+    const inst = S.instances.find(i => i.id === id) || {};
+    const label = (err.vars && err.vars.label) || (inst.discord && inst.discord.label) || t('del evento');
+    const invite = (err.vars && err.vars.invite) || (inst.discord && inst.discord.invite) || null;
+    let me = await onyx.discord.get().catch(() => ({ linked: false }));
+    let code = err.code, waiting = false, poll = 0;
+    UI.modal((m, close) => {
+      m.classList.add('dc-modal');
+      const stop = () => { clearInterval(poll); poll = 0; };
+      const draw = () => {
+        const need = code === 'discord_link' || code === 'discord_relink' || !me.linked;
+        const title = need ? t('Vincula tu Discord') : code === 'discord_guild' ? t('Únete al Discord del evento') : t('Te falta el rol «{label}»', { label });
+        const text = need ? t('{name} es para quienes tienen el rol «{label}» en Discord. Vincula tu cuenta de Discord (solo una vez) y comprobamos tu rol.', { name: inst.name || '', label })
+          : code === 'discord_guild' ? t('Tu Discord {who} no está en el servidor del evento. Únete y vuelve a pulsar «Comprobar».', { who: me.name || '' })
+            : t('Tu Discord {who} está en el servidor, pero todavía no tiene el rol «{label}». Cuando te lo den, pulsa «Comprobar».', { who: me.name || '', label });
+        m.innerHTML = html`<div class="dc-hero"><span class="dc-logo">${DC_LOGO}</span></div>
+          <div class="dc-body"><h2>${esc(title)}</h2><p>${esc(text)}</p>
+            <div class="dc-role"><span class="dc-dot"></span>${t('Rol necesario')}<b>${esc(label)}</b></div>
+            ${me.linked ? html`<div class="dc-me">${me.avatar ? `<img src="${esc(me.avatar)}" alt="">` : `<span class="dc-av">${esc((me.name || '?').slice(0, 1).toUpperCase())}</span>`}<span class="dc-who"><small>${t('Discord vinculado')}</small><b>${esc(me.name || '')}</b></span><button class="btn btn-ghost btn-sm" data-a="other">${t('Usar otra cuenta')}</button></div>` : ''}
+            ${waiting ? html`<div class="dc-wait"><span class="spinner"></span>${t('Acepta en el navegador que se ha abierto… Te esperamos aquí.')}</div>` : ''}
+            <div class="dc-acts">
+              ${need ? `<button class="btn btn-primary dc-btn" data-a="link" ${waiting ? 'disabled' : ''}>${DC_LOGO}${t('Vincular Discord')}</button>`
+                : html`${code === 'discord_guild' && invite ? `<button class="btn btn-primary dc-btn" data-a="join">${DC_LOGO}${t('Unirme al Discord')}</button>` : ''}
+                  <button class="btn ${code === 'discord_guild' && invite ? 'btn-ghost' : 'btn-primary'}" data-a="check">${icon('refresh')}${t('Comprobar')}</button>
+                  ${code === 'discord_role' && invite ? `<button class="btn btn-ghost" data-a="join">${t('Abrir el Discord')}</button>` : ''}`}
+              <button class="btn btn-ghost" data-a="close">${t('Cerrar')}</button>
+            </div></div>`;
+        m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, b));
+      };
+      const retry = () => { stop(); close(); play(id, opts); };
+      const act = async (a, b) => {
+        if (a === 'close') { stop(); return close(); }
+        if (a === 'join') return onyx.app.openExternal(invite);
+        if (a === 'check') { UI.busy(b, true); return retry(); }
+        if (a === 'link' || a === 'other') {
+          try { await onyx.discord.link(); } catch (e) { return toast(t(e.message, e.vars), 'error'); }
+          const before = me.linked ? me.name + me.id : null;
+          waiting = true; draw();
+          const t0 = Date.now();
+          poll = setInterval(async () => {
+            if (!m.isConnected || Date.now() - t0 > 4 * 60e3) { stop(); waiting = false; if (m.isConnected) draw(); return; }
+            const st = await onyx.discord.get().catch(() => null);
+            if (st && st.linked && (st.name + st.id) !== before) {
+              stop(); me = st; waiting = false;
+              toast(t('Discord vinculado: {name}', { name: st.name }), 'success');
+              retry(); // ya está: se vuelve a pulsar Jugar solo
+            }
+          }, 2000);
+        }
+      };
+      draw();
+    });
   }
 
   // ---------- arranque ----------

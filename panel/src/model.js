@@ -24,7 +24,8 @@ export function defaults() {
       music: { url: null, volume: 40, loop: true },
       sponsor: { name: '', logo: null, url: null }
     },
-    access: { codes: true, list: false, public: false, premiumOnly: false, maxPlayers: null, staff: [], groups: [] }, // groups: grupos de jugadores con acceso
+    // groups: grupos de jugadores con acceso · discord: { guild, role, label, invite } = hace falta ese rol de Discord para jugar
+    access: { codes: true, list: false, public: false, premiumOnly: false, maxPlayers: null, staff: [], groups: [], discord: null },
     files: [],
     dirs: [],
     sync: { mode: 'keep', playerPaths: [{ path: 'options.txt', mode: 'once' }] },
@@ -127,6 +128,12 @@ export function sanitize(patch, current = defaults()) {
     if ('maxPlayers' in a) o.maxPlayers = int(a.maxPlayers, 1, 100000, null);
     if ('staff' in a) o.staff = names(a.staff);
     if ('groups' in a) o.groups = [...new Set((Array.isArray(a.groups) ? a.groups : []).map(String).filter(g => /^[a-z0-9]{6,20}$/.test(g)))].slice(0, 50);
+    if ('discord' in a) {
+      const g = a.discord && typeof a.discord === 'object' ? a.discord : null;
+      const id = (v) => (/^\d{17,21}$/.test(String(v || '').trim()) ? String(v).trim() : null);
+      const inv = g && /^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[A-Za-z0-9-]{2,40}\/?$/.test(String(g.invite || '').trim()) ? String(g.invite).trim() : null;
+      o.discord = g && id(g.guild) && id(g.role) ? { guild: id(g.guild), role: id(g.role), label: str(g.label, 40) || null, invite: inv } : null;
+    }
   }
   // Novedades antes que los archivos: el editor manda todo junto y el apunte automático va después
   if (Array.isArray(p.news)) d.news = cleanNews(p.news);
@@ -197,6 +204,8 @@ export function toManifest(row, studio, origin, playerKey = null, nextEvent = nu
     },
     studio: studio ? { id: studio.id, name: studio.name, logo: abs(studio.logo) } : null,
     premium: d.access.premiumOnly,
+    // un rol de Discord para jugar: el launcher enseña el nombre del rol y la invitación (no los ids)
+    discord: d.access.discord ? { label: d.access.discord.label, invite: d.access.discord.invite } : null,
     maxPlayers: d.access.maxPlayers,
     minecraft: d.minecraft,
     loader: d.loader,

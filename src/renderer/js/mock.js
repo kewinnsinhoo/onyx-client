@@ -14,6 +14,7 @@
   const loggedOut = q.get('login') === '1' || q.get('onboard') === '1';
   let kopiWorn = q.get('worn') || null;
   const mockLook = { frame: q.get('frame') || null, bg: q.get('bg') || null };
+  const mockDc = { linked: !!q.get('dclinked') };
   const mockSpin = { next: q.get('spun') ? Date.now() + 5 * 3600e3 : null, recent: q.get('spun') ? [{ at: Date.now() - 864e5, kind: 'frame', id: 'neon', rarity: 'rare' }, { at: Date.now() - 2 * 864e5, kind: null, id: null, rarity: null }, { at: Date.now() - 3 * 864e5, kind: 'cape', id: 'galaxy', rarity: 'legendary' }] : [] };
   const accounts = loggedOut ? [] : [
     { id: 'msa-1', type: 'msa', name: 'Kewinsinho', uuid: 'x', skin: SK, skinVariant: 'classic', capes: [] },
@@ -33,6 +34,7 @@
     { id: 'torneo', name: q.get('pre') ? 'dedsafio' : 'Torneo PvP', category: q.get('pre') ? 'Serie' : 'Torneo', studio: { name: 'Kopi Studio', logo: q.get('pre') ? 'assets/logo-wordmark.png' : null }, banner: q.get('pre') ? '../../web/img/arte-3.webp' : null, schedule: q.get('pre') ? { predownload: true } : null, minecraft: '1.8.9', loader: { type: 'vanilla' }, premium: false, addedAt: Date.now() - 3e8, state: 'locked', lockedMessage: 'Volvemos a las 18:00', source: 'panel', staff: !!q.get('staff'), playTime: 2.1e6 },
     { id: 'eventos', name: 'Eventos Kopi', description: '', minecraft: '1.20.4', loader: { type: 'vanilla' }, premium: true, addedAt: Date.now() - 2e8 }
   ];
+  if (q.get('dc') && instances[0]) instances[0].discord = { label: 'Nova Extremo', invite: 'https://discord.gg/F9NhbZpEhr' };
   window.onyx = {
     platform: q.get('platform') || 'win32',
     win: { minimize: wait, maximize: wait, close: wait, onState: () => () => {} },
@@ -101,6 +103,11 @@
         live: (id) => wait(id === 'survival-onyx' ? live : [])
       };
     })(),
+    discord: {
+      get: () => wait(mockDc.linked ? { linked: true, id: '1', name: 'Gamer Nova', avatar: null } : { linked: false }),
+      link: () => { setTimeout(() => { mockDc.linked = true; }, 2500); return wait({ ok: true }); },
+      unlink: () => { mockDc.linked = false; return wait({ ok: true }); }
+    },
     spin: {
       get: () => wait({ ready: !mockSpin.next || Date.now() >= mockSpin.next, next: mockSpin.next, now: Date.now(), odds: [['none', 45], ['rare', 42], ['epic', 10], ['legendary', 3]], left: 31, total: 38, recent: mockSpin.recent }),
       go: () => {
@@ -132,7 +139,7 @@
     },
     instances: {
       list: () => wait(instances), get: (id) => wait(instances.find(i => i.id === id)), redeem: () => wait(null, 300).then(() => { throw new Error('Código no válido o caducado'); }),
-      remove: wait, setMemory: wait, seenNews: (id) => { const i = instances.find(x => x.id === id); if (i) i.newsSeen = Date.now(); return wait(i); }, setPerfMode: (id, on) => { const i = instances.find(x => x.id === id); if (i) i.perfMode = !!on; return wait(i); }, setFriendsMode: (id, on) => { const i = instances.find(x => x.id === id); if (i) i.friendsMode = !!on; return wait(i); }, onFriends: (cb) => { window.__friends = cb; return () => {}; }, play: q.get('net') ? () => new Promise((_, ko) => setTimeout(() => ko(Object.assign(new Error('No se pudo conectar con {host}: la conexión se cortó. Puede ser el antivirus, una VPN o el firewall. Prueba a desactivarlos un momento.'), { code: 'net', vars: { host: 'sessionserver.mojang.com' } })), 600)) : wait, stop: wait, onProgress: (cb) => { window.__progress = cb; return () => {}; }, onChanged: () => () => {}, sync: wait,
+      remove: wait, setMemory: wait, seenNews: (id) => { const i = instances.find(x => x.id === id); if (i) i.newsSeen = Date.now(); return wait(i); }, setPerfMode: (id, on) => { const i = instances.find(x => x.id === id); if (i) i.perfMode = !!on; return wait(i); }, setFriendsMode: (id, on) => { const i = instances.find(x => x.id === id); if (i) i.friendsMode = !!on; return wait(i); }, onFriends: (cb) => { window.__friends = cb; return () => {}; }, play: q.get('dc') ? () => new Promise((_, ko) => setTimeout(() => { const code = mockDc.linked ? q.get('dc') : 'discord_link'; if (mockDc.linked && q.get('dc') === 'ok') return _(); ko(Object.assign(new Error({ discord_link: 'Esta instancia es para quienes tienen el rol «{label}» en Discord. Vincula tu Discord para jugar.', discord_role: 'Necesitas el rol «{label}» en Discord para jugar.', discord_guild: 'Para jugar tienes que estar en el servidor de Discord del evento.' }[code] || code), { code, vars: { label: 'Nova Extremo', invite: 'https://discord.gg/F9NhbZpEhr' } })); }, 400)) : q.get('net') ? () => new Promise((_, ko) => setTimeout(() => ko(Object.assign(new Error('No se pudo conectar con {host}: la conexión se cortó. Puede ser el antivirus, una VPN o el firewall. Prueba a desactivarlos un momento.'), { code: 'net', vars: { host: 'sessionserver.mojang.com' } })), 600)) : wait, stop: wait, onProgress: (cb) => { window.__progress = cb; return () => {}; }, onChanged: () => () => {}, sync: wait,
       status: () => wait({ online: 0, max: 100 }, 600), wipe: wait, update: () => wait(null, 800), importPack: () => wait(12)
     },
     game: { log: () => wait('[12:00:01] [Render thread/INFO]: Setting user: Kewinsinho\n[12:00:02] [Render thread/WARN]: Ejemplo de aviso\n'), onLog: () => () => {} },

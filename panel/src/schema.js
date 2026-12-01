@@ -495,7 +495,24 @@ CREATE TABLE spins (
   item_id TEXT,
   rarity TEXT
 );
-CREATE INDEX spins_player ON spins(player_key, at)`
+CREATE INDEX spins_player ON spins(player_key, at)`,
+  `-- Discord vinculado (para instancias que piden un rol de Discord). secret = permisos cifrados (AES-GCM).
+CREATE TABLE discord_links (
+  player_key TEXT PRIMARY KEY,
+  player_name TEXT NOT NULL,
+  discord_id TEXT NOT NULL,
+  discord_name TEXT NOT NULL,
+  avatar TEXT,
+  secret TEXT NOT NULL,
+  roles TEXT NOT NULL DEFAULT '{}',  -- lo último que dijo Discord: { guild: { in, roles: [], at } }
+  linked_at INTEGER NOT NULL
+);
+CREATE TABLE discord_link_starts (
+  token_hash TEXT PRIMARY KEY,
+  player_key TEXT NOT NULL,
+  player_name TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+)`
 ];
 
 export function statements(sql) {

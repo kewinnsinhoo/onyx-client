@@ -13,6 +13,7 @@ import { uploadSkin, deleteSkin, cslApi } from './skins.js';
 import { capesPublic, launcherCapes, creatorCapes } from './capes.js';
 import { launcherLooks, creatorLooks } from './looks.js';
 import { launcherSpin } from './spin.js';
+import { launcherDiscord, authLink, linkCallback, discordCheck } from './discord.js';
 import { statsApi } from './studio-stats.js';
 import { hello, launcherStats } from './kopistats.js';
 import { guardReport, guardApi, guardMedia, guardFrame, camWanted, serverReport, rtcPending, guardRtcAnswer } from './guard.js';
@@ -93,6 +94,7 @@ async function route(req, env, ctx) {
   if (p === '/l' && /^[a-z][a-z0-9-]{1,31}$/.test(u.search.slice(1).split('&')[0].replace(/^id=/, '')) && env.ASSETS) return downloadPage(env, u);
   if (p === '/auth/login') return authLogin(req, env, u);
   if (p === '/auth/callback') return authCallback(req, env, u);
+  if (p === '/auth/link') return authLink(env, u, redirectUri(env, u), cookie); // vincular Discord desde el launcher
   if (p === '/auth/logout' && m === 'POST') return authLogout(req, env);
   if (p === '/auth/dev' && env.DEV_LOGIN === '1') return authDev(req, env, u);
 
@@ -136,6 +138,7 @@ async function authCallback(req, env, u) {
   let saved = {};
   try { saved = JSON.parse(c.onyx_oauth || '{}'); } catch { /* nada */ }
   const back = (msg) => new Response(null, { status: 302, headers: [['Location', '/#/login?error=' + encodeURIComponent(msg)], ['Set-Cookie', cookie('onyx_oauth', '', { maxAge: 0 })]] });
+  if (saved.link) return linkCallback(env, u, saved, redirectUri(env, u)); // era para vincular Discord al launcher
   if (u.searchParams.get('error')) return back('cancelled');
   if (!saved.state || saved.state !== u.searchParams.get('state')) return back('state');
   const tokRes = await fetch('https://discord.com/api/oauth2/token', {
@@ -825,6 +828,8 @@ async function launcherApi(req, env, u, path, m, ctx) {
   if (parts[0] === 'looks' || parts[0] === 'look') { const r = await launcherLooks(env, P, parts, m, req); if (r) return r; }
   // Ruleta diaria
   if (parts[0] === 'spin') { const r = await launcherSpin(env, P, parts, m, req, u); if (r) return r; }
+  // Discord vinculado (instancias que piden un rol de Discord)
+  if (parts[0] === 'discord') { const r = await launcherDiscord(env, P, parts, m, origin); if (r) return r; }
   // Perfil público en la web, insignias y directos
   if (parts[0] === 'public' && !parts[1]) return launcherPublic(env, P, m, req);
   if (parts[0] === 'perf' && m === 'POST') return launcherPerf(env, P, req);
@@ -893,6 +898,11 @@ async function launcherApi(req, env, u, path, m, ctx) {
     const g = gate({ row, data, player: P, banned: await isBanned(row), hasAccess: !!has || await inGroups(env, data, P.key), activeOthers: active.n || 0, at: t });
     if (!g.ok) return json(g, 403);
     if ((await studioOf(row.studio_id)).suspended_at) return json(SUSPENDED, 403);
+    // ¿hace falta un rol de Discord? (el staff entra igual)
+    if (data.access.discord && !g.staff) {
+      const dc = await discordCheck(env, P.key, data.access.discord);
+      if (!dc.ok) return json(dc, 403);
+    }
     const mt = await maintenance(env);
     if (mt.on && !g.staff) return json({ ok: false, reason: 'maintenance', message: mt.message || 'Kopi está en mantenimiento. Vuelve en un rato.' }, 403);
     await env.DB.prepare('UPDATE plays SET ended_at = ? WHERE instance_id = ? AND player_key = ? AND ended_at IS NULL').bind(t, row.id, P.key).run();

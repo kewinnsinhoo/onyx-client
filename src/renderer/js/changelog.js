@@ -5,6 +5,7 @@
 window.CHANGELOG = [
   // Solo lo que a un jugador le haría decir «¡qué bueno!»: nada de cosas de studios, del panel ni de otros
   // launchers. Una versión sin nada así lleva items: [] (no sale ningún aviso al actualizar).
+  { v: '1.8.20', date: '2026-12-01', items: [] },
   {
     v: '1.8.19', date: '2026-11-26', items: [
       ['sparkles', '¡44 capas nuevas, todas animadas! Agujero negro, Alas de ángel, Demonio, Katana, Supernova, Synthwave, Calavera, Gato, Calabaza, Hierba, Ladrillos… Ya hay más de 70. Consíguelas en la ruleta diaria.',

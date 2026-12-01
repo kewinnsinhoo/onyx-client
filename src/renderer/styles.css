@@ -1301,3 +1301,31 @@ body.has-brand-bg::before { /* el fondo del studio, oscurecido para que se lea t
 .sp-confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: spFall 3s cubic-bezier(.3, .6, .5, 1) forwards; }
 @keyframes spFall { to { top: 105%; transform: translateX(60px) rotate(720deg); opacity: .8; } }
 @media (max-width: 980px) { .sp-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Rol de Discord para jugar ---------- */
+.badge.dc-badge { background: rgba(88, 101, 242, .16); color: #c7ccff; border-color: rgba(88, 101, 242, .4); }
+.badge.dc-badge svg { width: 13px; height: 13px; }
+.modal.dc-modal { width: min(460px, 92vw); padding: 0; overflow: hidden; }
+.dc-hero { align-self: stretch; height: 104px; display: grid; place-items: center; background: radial-gradient(70% 120% at 50% 0, #7983f5, #5865f2 55%, #3c45a5); position: relative; }
+.dc-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 30px; background: linear-gradient(transparent, rgba(0, 0, 0, .15)); }
+.dc-logo { width: 62px; height: 62px; border-radius: 20px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.dc-logo svg { width: 38px; height: 38px; }
+.dc-body { align-self: stretch; padding: 22px 24px 22px; display: flex; flex-direction: column; gap: 12px; }
+.dc-body h2 { margin: 0; font: 800 21px "Sora", system-ui, sans-serif; }
+.dc-body p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.dc-role { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(88, 101, 242, .1); border: 1px solid rgba(88, 101, 242, .3); font-size: 13px; color: var(--muted); }
+.dc-role b { margin-left: auto; color: #dfe2ff; font-weight: 800; }
+.dc-dot { width: 10px; height: 10px; border-radius: 50%; background: #5865f2; box-shadow: 0 0 10px #5865f2; }
+.dc-me { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--border); }
+.dc-me img, .dc-av { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.dc-av { display: grid; font-size: 15px; place-items: center; background: #5865f2; color: #fff; font-weight: 800; }
+.dc-me .dc-who { text-align: left; display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.dc-me small { font-size: 11px; color: var(--faint); }
+.dc-me b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-wait { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.dc-wait .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .15); border-top-color: #7983f5; animation: dcSpin .8s linear infinite; flex: none; }
+@keyframes dcSpin { to { transform: rotate(360deg); } }
+.dc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.btn.dc-btn { background: #5865f2; border-color: #5865f2; color: #fff; }
+.btn.dc-btn:hover:not(:disabled) { background: #4752c4; }
+.btn.dc-btn svg { width: 18px; height: 18px; }

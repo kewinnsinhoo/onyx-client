@@ -88,7 +88,7 @@
               <div><small>Java</small><b>${d.java === 'auto' ? t('Automático') : 'Java ' + esc(d.java)}</b></div>
               <div><small>${t('Studio')}</small><b>${esc(S.studio.name)}</b></div>
               <div><small>${t('Límite')}</small><b>${d.access.maxPlayers || t('Sin límite')}</b></div>
-              <div><small>${t('Solo Premium')}</small><b>${d.access.premiumOnly ? t('Sí') : t('No')}</b></div>
+              <div><small>${t('Solo Premium')}</small><b>${d.access.premiumOnly ? t('Sí') : t('No')}</b></div>${d.access.discord ? `<div><small>${t('Rol de Discord')}</small><b>${esc(d.access.discord.label || t('Sí'))}</b></div>` : ''}
               <div><small>${t('Categoría')}</small><b>${esc(t(d.category))}</b></div>
               <div><small>${t('Archivos')}</small><b>${d.files.length}</b></div>
               <div><small>${t('Servidor')}</small><b>${d.server.address ? esc(d.server.address) : '—'}</b></div>
@@ -427,6 +427,19 @@
           <div class="set"><div class="t"><b>${t('Solo Premium')}</b><small>${t('Solo cuentas de Microsoft con Minecraft, verificadas por Mojang.')}</small></div>${sw('a-prem', d.access.premiumOnly)}</div>
           <div class="set"><div class="t"><b>${t('Límite de jugadores a la vez')}</b><small>${t('Vacío = sin límite. El staff entra aunque esté lleno.')}</small></div><input class="input" id="a-max" type="number" min="1" style="width:130px" placeholder="${t('Sin límite')}" value="${d.access.maxPlayers || ''}"></div></div>
 
+        <div class="card dc-gate ${d.access.discord ? 'on' : ''}"><div class="card-head"><div><h3><span class="dc-ic"><svg viewBox="0 0 24 24"><path d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.8 9.6 1.1 13.5 1.4 17.3a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.2 0l.4.3c-.6.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3-11.7ZM8.7 15c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z" fill="currentColor"/></svg></span>${t('Rol de Discord para jugar')}</h3>
+            <p class="sub">${t('Para eventos: solo pueden jugar quienes tengan un rol de tu servidor de Discord. El jugador vincula su Discord desde el launcher (una vez) y al pulsar Jugar se comprueba su rol. El staff entra siempre.')}</p></div>
+            <span class="grow"></span>${sw('a-dc', !!d.access.discord)}</div>
+          ${d.access.discord ? html`<div class="row" style="margin-top:4px">
+              <label class="field"><span class="label">${t('ID del servidor')}</span><input class="input mono" id="dc-guild" inputmode="numeric" maxlength="21" placeholder="123456789012345678" value="${esc(d.access.discord.guild || '')}"></label>
+              <label class="field"><span class="label">${t('ID del rol')}</span><input class="input mono" id="dc-role" inputmode="numeric" maxlength="21" placeholder="123456789012345678" value="${esc(d.access.discord.role || '')}"></label></div>
+            <div class="row">
+              <label class="field"><span class="label">${t('Nombre del rol (lo ven los jugadores)')}</span><input class="input" id="dc-label" maxlength="40" placeholder="Nova Extremo" value="${esc(d.access.discord.label || '')}"></label>
+              <label class="field"><span class="label">${t('Invitación a tu Discord (opcional)')}</span><input class="input" id="dc-inv" maxlength="80" placeholder="https://discord.gg/…" value="${esc(d.access.discord.invite || '')}"></label></div>
+            <div class="note dc-how">${icon('info')}<span>${t('Para copiar los ID: en Discord, Ajustes de usuario → Avanzado → activa «Modo desarrollador». Luego clic derecho en el icono de tu servidor → «Copiar ID del servidor», y en Ajustes del servidor → Roles → clic derecho en el rol → «Copiar ID del rol».')}</span></div>
+            <p class="help dc-bad" id="dc-bad" ${/^\d{17,21}$/.test(d.access.discord.guild || '') && /^\d{17,21}$/.test(d.access.discord.role || '') ? 'hidden' : ''}>${icon('alert')}${t('Pon los dos ID (son números largos) y guarda. Si falta alguno, la instancia no pedirá el rol.')}</p>` : ''}
+        </div>
+
         <div class="card"><div class="card-head"><div><h3>${icon('layers')}${t('Grupos con acceso')}</h3><p class="sub">${t('Todos los jugadores de estos grupos pueden entrar sin código. Si sacas a alguien del grupo, pierde el acceso.')}</p></div>
             <span class="grow"></span><a class="btn sm" href="#/groups">${icon('edit')}${t('Gestionar grupos')}</a></div>
           ${grs.groups.length ? `<div class="gr-toggles">${grs.groups.map(g => { const on = d.access.groups.includes(g.id); return `<button class="gr-tog ${on ? 'on' : ''}" data-gtog="${esc(g.id)}" style="--gc:${esc(g.color)}" ${editable ? '' : 'disabled'}><i></i><b>${esc(g.name)}</b><small>${g.members === 1 ? t('1 jugador') : t('{n} jugadores', { n: g.members })}</small>${on ? icon('check') : ''}</button>`; }).join('')}</div>`
@@ -469,6 +482,13 @@
       sync('#a-codes', i => { d.access.codes = i.checked; });
       sync('#a-prem', i => { d.access.premiumOnly = i.checked; });
       sync('#a-max', i => { d.access.maxPlayers = Number(i.value) || null; }, 'oninput');
+      // rol de Discord: el interruptor lo enciende (vacío) o lo quita; los campos se guardan con «Guardar»
+      sync('#a-dc', i => { d.access.discord = i.checked ? { guild: '', role: '', label: '', invite: null } : null; access(el); });
+      const dcOk = () => { const b = $('#dc-bad', el); if (b) b.hidden = /^\d{17,21}$/.test(d.access.discord.guild || '') && /^\d{17,21}$/.test(d.access.discord.role || ''); };
+      sync('#dc-guild', i => { d.access.discord.guild = i.value.replace(/\D/g, ''); dcOk(); }, 'oninput');
+      sync('#dc-role', i => { d.access.discord.role = i.value.replace(/\D/g, ''); dcOk(); }, 'oninput');
+      sync('#dc-label', i => { d.access.discord.label = i.value; }, 'oninput');
+      sync('#dc-inv', i => { d.access.discord.invite = i.value.trim() || null; }, 'oninput');
       const reload = () => access(el);
       const act = async (btn, fn, msg) => { busy(btn, true); try { await fn(); if (msg) toast(msg); reload(); } catch (e) { fail(e); busy(btn, false); } };
       const wl = $('#wl-add', el);

@@ -449,6 +449,18 @@ Para que se cuenten solos:
 - Lo ganado se guarda como si fuera un regalo con «por Ruleta» (se ve en el panel, en Capas de Kopi y en Marcos y fondos). Tabla `spins`; rutas `GET/POST /api/l/spin`.
 - Para cambiar las probabilidades o quitar algo de la ruleta: `SPIN_ODDS` y `NO_CAPES` en `panel/src/spin.js`.
 
+## Rol de Discord para jugar (desde la 1.8.20)
+Para eventos: solo pueden jugar una instancia quienes tienen un rol concreto en tu Discord (por ejemplo «Nova Extremo»).
+
+1. En Discord: Ajustes de usuario → Avanzado → activa **Modo desarrollador**.
+2. Clic derecho en el icono de tu servidor → **Copiar ID del servidor**. Ajustes del servidor → Roles → clic derecho en el rol → **Copiar ID del rol**.
+3. En el panel: Instancia → **Acceso** → activa **Rol de Discord para jugar** y pega los dos números. Pon el nombre del rol (lo ve el jugador) y, si quieres, la invitación del servidor.
+4. Guarda. Al pulsar Jugar, el launcher pide al jugador vincular su Discord (una sola vez, en el navegador) y comprueba el rol. Sin el rol, no entra y ve qué le falta.
+
+- El staff de la instancia entra siempre.
+- Si a alguien le dan el rol, pulsa «Comprobar» y entra (como mucho tarda unos segundos).
+- El servidor de Minecraft no bloquea por sí solo a quien entre sin Kopi; para eso usa la lista blanca del servidor o KopiGuard.
+
 ## Cosas a saber
 - **Windows** mostrará "Windows protegió su PC" porque el .exe no está firmado (la firma cuesta dinero). Hay que pulsar **Más información → Ejecutar de todas formas**.
 - **Mac**: la primera vez, clic derecho sobre la app → **Abrir**. Si no deja, ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. Si sale «Kopi Client está dañado» (versiones hasta la 1.4.8 sin la firma ad-hoc, o si macOS se pone pesado), abre **Terminal** y escribe `xattr -cr "/Applications/Kopi Client.app"` y pulsa Enter; después ya abre. Desde la 1.4.8 la app de Mac lleva una firma «ad-hoc» gratuita para que no salga ese aviso de «dañado». Sin firma de Apple, en Mac las actualizaciones automáticas no se instalan solas: hay que descargar la nueva versión desde Releases.
