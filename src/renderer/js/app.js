@@ -830,6 +830,8 @@
         }
       };
       draw();
+      // Sin Discord vinculado: se abre el navegador directamente, sin tener que pulsar nada
+      if (code === 'discord_link' || code === 'discord_relink' || !me.linked) act('link');
     });
   }
 

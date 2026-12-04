@@ -1322,7 +1322,7 @@ body.has-brand-bg::before { /* el fondo del studio, oscurecido para que se lea t
 .dc-me .dc-who { text-align: left; display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .dc-me small { font-size: 11px; color: var(--faint); }
 .dc-me b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dc-wait { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.dc-wait { display: flex; align-items: center; justify-content: center; text-align: left; gap: 10px; font-size: 13px; color: var(--muted); }
 .dc-wait .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .15); border-top-color: #7983f5; animation: dcSpin .8s linear infinite; flex: none; }
 @keyframes dcSpin { to { transform: rotate(360deg); } }
 .dc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }

@@ -3,7 +3,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 async function call(channel, ...args) {
   const r = await ipcRenderer.invoke(channel, ...args);
-  if (!r.ok) { const e = new Error(r.error); e.code = r.code; e.vars = r.vars; e.removed = r.removed; throw e; }
+  // Un objeto normal y no un Error: al pasar a la ventana, Electron borra lo que se añade a un Error (code, vars...)
+  if (!r.ok) throw { name: 'Error', message: r.error, code: r.code || null, vars: r.vars || null, removed: !!r.removed };
   return r.data;
 }
 function on(channel, cb) {

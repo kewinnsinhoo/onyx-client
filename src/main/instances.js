@@ -63,6 +63,7 @@ function view(i) {
     studio: m.studio || null,
     about: m.about || null,
     premium: !!m.premium,
+    discord: m.discord && typeof m.discord === 'object' ? { label: String(m.discord.label || '').slice(0, 40) || null, invite: m.discord.invite || null } : null,
     maxPlayers: m.maxPlayers || null,
     server: m.server || null,
     state: m.state || 'open',

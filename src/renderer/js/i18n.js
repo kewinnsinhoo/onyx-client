@@ -557,6 +557,7 @@
     ['Para jugar tienes que estar en el servidor de Discord del evento.', 'To play you need to be in the event’s Discord server.', 'Per jugar has de ser al servidor de Discord de l’esdeveniment.', 'Pour jouer, tu dois être sur le serveur Discord de l’événement.'],
     ['Necesitas el rol «{label}» en Discord para jugar.', 'You need the “{label}” role on Discord to play.', 'Necessites el rol «{label}» a Discord per jugar.', 'Tu as besoin du rôle « {label} » sur Discord pour jouer.'],
     ['Discord no respondió. Espera unos segundos y vuelve a pulsar Jugar.', 'Discord didn’t respond. Wait a few seconds and press Play again.', 'Discord no ha respost. Espera uns segons i torna a prémer Jugar.', 'Discord n’a pas répondu. Attends quelques secondes et appuie à nouveau sur Jouer.'],
+    ['No terminaste de vincular Discord en el navegador. Inténtalo otra vez.', 'You didn’t finish linking Discord in the browser. Try again.', 'No has acabat de vincular Discord al navegador. Torna-ho a provar.', 'Tu n’as pas fini de lier Discord dans le navigateur. Réessaie.'],
     ['Noche estrellada', 'Starry night', 'Nit estelada', 'Nuit étoilée'],
     ['Neón', 'Neon', 'Neó', 'Néon'],
     ['Kopi Rosa', 'Kopi Pink', 'Kopi Rosa', 'Kopi Rose'],

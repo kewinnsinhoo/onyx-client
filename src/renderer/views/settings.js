@@ -63,6 +63,7 @@
     const link = body.querySelector('#dc-link');
     if (link) link.onclick = async () => {
       busy(link, true);
+      toast(t('Acepta en el navegador que se ha abierto… Te esperamos aquí.'), 'info', 6000);
       try { const r = await onyx.discord.link(); S.settings.discord = r; toast(t('Discord vinculado: @{u}', { u: r.username }), 'success'); TABS.accounts(body); }
       catch (e) { toast(e, 'error', 6000); busy(link, false); }
     };

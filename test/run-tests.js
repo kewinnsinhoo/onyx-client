@@ -37,6 +37,8 @@ test('el launcher no repite funciones internas (main / preload / vista previa)',
     assert.deepStrictEqual(d2, [], 'repetidas en ' + path.basename(f) + ': ' + d2.join(', '));
   }
   const pre = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
+  // Electron borra lo que se añade a un Error al pasarlo a la ventana: los errores tienen que ir como objeto normal
+  assert.ok(!/new Error\(r\.error\)/.test(pre) && /throw \{ name: 'Error', message: r\.error, code:/.test(pre), 'preload: el error tiene que llegar como objeto con code y vars');
   for (const ch of [...pre.matchAll(/call\('([^']+)'/g)].map(m => m[1])) assert.ok(names.includes(ch), 'preload llama a ' + ch + ' pero main.js no lo tiene');
 });
 

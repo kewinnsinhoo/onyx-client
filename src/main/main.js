@@ -330,10 +330,30 @@ handle('accounts:remove', (id) => accounts.remove(id));
 handle('accounts:refresh', (id) => accounts.refreshProfile(id));
 
 // ---------- discord ----------
+// Se vincula en el navegador normal del jugador (donde ya tiene Discord abierto) a través del panel:
+// la misma vinculación sirve para el estado de Discord y para las instancias con rol de Discord.
 handle('discord:link', async () => {
-  const d = await discord.link(BrowserWindow, win);
-  settingsStore.set({ discord: d });
-  return d;
+  const acc = panelAccount();
+  if (!acc || !panel.enabled()) { // sin panel: la ventana de antes
+    const d = await discord.link(BrowserWindow, win);
+    settingsStore.set({ discord: d });
+    return d;
+  }
+  const before = await panel.discordStatus(acc).catch(() => ({}));
+  const r = await panel.discordLink(acc);
+  if (!r || !/^https:\/\//.test(r.url)) throw new Error('El panel de Kopi no respondió bien. Inténtalo más tarde.');
+  shell.openExternal(r.url);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 4 * 60e3) {
+    await new Promise(ok => setTimeout(ok, 2000));
+    const st = await panel.discordStatus(acc).catch(() => null);
+    if (st && st.linked && (st.at !== before.at || st.id !== before.id)) {
+      const d = { id: st.id, username: st.name, globalName: st.name, avatar: st.avatar || null, linkedAt: Date.now() };
+      settingsStore.set({ discord: d });
+      return d;
+    }
+  }
+  throw new Error('No terminaste de vincular Discord en el navegador. Inténtalo otra vez.');
 });
 handle('discord:unlink', () => { settingsStore.set({ discord: null }); return true; });
 // La interfaz avisa de la sección en la que estás (para el estado de Discord)
@@ -423,7 +443,10 @@ handle('spin:go', async () => {
 handle('dcrole:get', async () => {
   const acc = panelAccount();
   if (!acc || !panel.enabled()) return { linked: false };
-  return panel.discordStatus(acc);
+  const st = await panel.discordStatus(acc);
+  // Vinculado para el rol: también sirve para el estado de Discord de Ajustes
+  if (st && st.linked && !settingsStore.get().discord) settingsStore.set({ discord: { id: st.id, username: st.name, globalName: st.name, avatar: st.avatar || null, linkedAt: Date.now() } });
+  return st;
 });
 handle('dcrole:link', async () => {
   const acc = panelAccount();
