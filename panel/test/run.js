@@ -1808,4 +1808,30 @@ await test('Fallos de conexión: el launcher avisa y se ve el resumen (sin datos
   assert.ok(!('ip' in row) && !('player' in row));
 });
 
+await test('copia de reserva de Fabric (bloqueos de LaLiga)', async () => {
+  const realFetch = globalThis.fetch; const asked = [];
+  globalThis.fetch = async (u, o) => {
+    const s = String(u); if (!s.startsWith('https://meta.fabricmc.net/') && !s.startsWith('https://maven.fabricmc.net/')) return realFetch(u, o);
+    asked.push(s);
+    if (s.endsWith('/v2/versions/loader/26.2')) return new Response('[{"loader":{"version":"0.17.9","stable":true}}]', { status: 200, headers: { 'content-type': 'application/json' } });
+    if (s.endsWith('fabric-loader-0.17.9.jar')) return new Response(new Uint8Array([80, 75, 3, 4]), { status: 200 });
+    return new Response('no', { status: 404 });
+  };
+  try {
+    const get = (p) => worker.fetch(new Request(ORIGIN + p), env, {});
+    const r = await get('/mirror/fabric-meta/v2/versions/loader/26.2');
+    assert.strictEqual(r.status, 200); assert.strictEqual((await r.json())[0].loader.version, '0.17.9');
+    const j = await get('/mirror/fabric-maven/net/fabricmc/fabric-loader/0.17.9/fabric-loader-0.17.9.jar');
+    assert.strictEqual(j.status, 200); assert.strictEqual(new Uint8Array(await j.arrayBuffer())[0], 80);
+    assert.strictEqual((await get('/mirror/fabric-maven/net/fabricmc/nada/1/nada-1.jar')).status, 404);
+    // Solo Fabric/Quilt y solo versiones o librerías
+    const before = asked.length;
+    for (const bad of ['/mirror/google/x.json', '/mirror/fabric-meta/v1/otra', '/mirror/fabric-maven/../../etc/passwd.jar', '/mirror/fabric-maven/net/x/index.html', '/mirror/fabric-meta/v2/versions/%2e%2e/x', '/mirror/fabric-meta']) {
+      assert.strictEqual((await get(bad)).status, 404, bad);
+    }
+    assert.strictEqual(asked.length, before, 'las rutas raras no salen a internet');
+    assert.strictEqual((await worker.fetch(new Request(ORIGIN + '/mirror/fabric-meta/v2/versions/loader/26.2', { method: 'POST', body: 'x' }), env, {})).status, 405);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' : ''}`);

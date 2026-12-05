@@ -5,10 +5,46 @@ const crypto = require('crypto');
 
 const UA = 'KopiClient/1.0 (+https://github.com)';
 
+// Copias de reserva (el panel de Kopi sirve Fabric/Quilt): si una web no contesta se usa su copia, y si la copia
+// funciona se usa primero durante el resto de la sesión para no esperar otra vez.
+const MIRRORS = []; // [{ from, to }]
+const preferMirror = new Set();
+function addMirror(from, to) { if (from && to && !MIRRORS.some(m => m.from === from)) MIRRORS.push({ from, to }); }
+function mirrorsOf(url) { return MIRRORS.filter(m => url.startsWith(m.from)).map(m => ({ from: m.from, url: m.to + url.slice(m.from.length) })); }
+// Primero lo que mejor ha ido: la copia si la web original ya falló en esta sesión
+function withMirrors(urls) {
+  const out = [];
+  for (const u of urls) {
+    const ms = mirrorsOf(u);
+    const first = ms.filter(m => preferMirror.has(m.from)).map(m => m.url);
+    out.push(...first, u, ...ms.map(m => m.url).filter(x => !first.includes(x)));
+  }
+  return [...new Set(out)];
+}
+
 // Datos pequeños (listas de versiones de Mojang, Fabric, Modrinth…). Cada intento tiene un tiempo máximo que incluye
 // leer la respuesta: si la conexión se queda colgada sin fallar, antes el launcher esperaba para siempre en
 // «Preparando versión 0%». Los últimos intentos van directos (sin la conexión tipo Chrome) por si es esa la que se cuelga.
 async function fetchJson(url, opts = {}, retries = 3) {
+  const ms = mirrorsOf(url);
+  if (!ms.length) return fetchJsonFrom(url, opts, retries);
+  const short = { timeoutMs: 15000, ...opts };
+  const order = ms.some(m => preferMirror.has(m.from)) ? [...ms.map(m => ({ ...m, mirror: true })), { url }] : [{ url }, ...ms.map(m => ({ ...m, mirror: true }))];
+  let firstErr = null;
+  for (const o of order) {
+    try {
+      const data = await fetchJsonFrom(o.url, short, o.mirror ? 1 : 0); // la web original una sola vez: si no contesta, a la copia
+      if (o.mirror) preferMirror.add(o.from);
+      return data;
+    } catch (e) {
+      if (e.status && e.status !== 502 && e.status !== 503 && e.status !== 504 && !o.mirror) throw e; // 404 de la web original: la copia diría lo mismo
+      firstErr = firstErr || (o.mirror ? null : e) || e;
+    }
+  }
+  throw firstErr;
+}
+
+async function fetchJsonFrom(url, opts = {}, retries = 3) {
   const { timeoutMs = 25000, ...rest } = opts;
   let lastErr = null, netErr = null;
   for (let i = 0; i <= retries; i++) {
@@ -86,10 +122,14 @@ async function downloadFile(task) {
   if (await isValid(dest, task)) return false;
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   // task.urls = servidores de reserva (se prueban en orden si el primero no tiene el archivo)
-  const urls = [task.url, ...(task.urls || [])].filter(Boolean);
+  const urls = withMirrors([task.url, ...(task.urls || [])].filter(Boolean));
   let res, lastErr;
-  for (const u of [...new Set(urls)]) {
-    try { res = await fetchRetry(u, {}, u === urls[urls.length - 1] ? 3 : 1); break; } catch (e) { lastErr = e; }
+  for (const u of urls) {
+    try {
+      res = await fetchRetry(u, {}, u === urls[urls.length - 1] ? 3 : 1);
+      const m = MIRRORS.find(x => u.startsWith(x.to)); if (m) preferMirror.add(m.from);
+      break;
+    } catch (e) { lastErr = lastErr && lastErr.code === 'net' ? lastErr : e; }
   }
   if (!res) throw lastErr || new Error(`Sin dirección para ${path.basename(dest)}`);
   const buf = Buffer.from(await res.arrayBuffer());
@@ -127,4 +167,4 @@ async function downloadAll(tasks, { concurrency = 8, onProgress } = {}) {
   }
 }
 
-module.exports = { fetchJson, fetchRetry, downloadFile, downloadAll, sha1File, isValid, UA };
+module.exports = { fetchJson, fetchRetry, downloadFile, downloadAll, sha1File, isValid, UA, addMirror, _mirrors: { MIRRORS, preferMirror } };

@@ -418,6 +418,39 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
   server.closeAllConnections && server.closeAllConnections(); server.close();
 })();
 
+// ---- Fabric bloqueado (LaLiga): se usa la copia del panel ----
+(async () => {
+  const http = require('http');
+  const D = require('../src/main/game/download');
+  const server = http.createServer((req, res) => {
+    if (req.url === '/mirror/fabric-meta/v2/versions/loader/26.2') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('[{"loader":{"version":"0.17.9"}}]'); }
+    if (req.url === '/mirror/fabric-maven/net/fabricmc/x/1/x-1.jar') { res.writeHead(200); return res.end('JARDATA'); }
+    res.writeHead(404); res.end();
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const panelBase = `http://127.0.0.1:${server.address().port}`;
+  const blocked = 'http://fabric-bloqueado.invalid/'; // no existe: como una IP bloqueada
+  try {
+    D.addMirror(blocked, panelBase + '/mirror/fabric-meta/');
+    D.addMirror('http://maven-bloqueado.invalid/', panelBase + '/mirror/fabric-maven/');
+    const t0 = Date.now();
+    assert.strictEqual((await D.fetchJson(blocked + 'v2/versions/loader/26.2', { timeoutMs: 2000 }))[0].loader.version, '0.17.9');
+    assert.ok(D._mirrors.preferMirror.has(blocked), 'recuerda que la copia funciona');
+    const t1 = Date.now();
+    await D.fetchJson(blocked + 'v2/versions/loader/26.2', { timeoutMs: 2000 });
+    assert.ok(Date.now() - t1 < Math.max(300, (t1 - t0) / 2), 'la segunda vez va directa a la copia');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-mir-'));
+    const dest = path.join(dir, 'x-1.jar');
+    await D.downloadFile({ url: 'http://maven-bloqueado.invalid/net/fabricmc/x/1/x-1.jar', dest });
+    assert.strictEqual(fs.readFileSync(dest, 'utf8'), 'JARDATA');
+    // Un 404 de verdad no se disfraza: la copia no inventa archivos
+    const e = await D.fetchJson(panelBase + '/nada.json', {}, 0).then(() => null, x => x);
+    assert.ok(e && e.status === 404);
+    passed++; console.log('  ✓ Fabric bloqueado: el launcher usa la copia del panel (y la recuerda)');
+  } catch (e) { console.error('  ✗ Fabric bloqueado\n    ' + (e.stack || e.message)); process.exitCode = 1; }
+  server.close();
+})();
+
 // ---- Discord falso: el launcher se conecta y envía el estado ----
 (async () => {
   const net = require('net');

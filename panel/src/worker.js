@@ -1,4 +1,5 @@
 // Kopi Panel: servidor (Cloudflare Worker). Sirve la API del panel, la del launcher y los archivos subidos.
+import { mirror } from './mirror.js';
 import {
   json, HttpError, fail, now, randomCode, randomToken, sha256, sha1Bytes, CODE_RE, normalizeCode, NAME_RE,
   playerKey, slugify, readJson, parseCookies, cookie, clientIp, str, url as cleanUrl, int
@@ -85,6 +86,7 @@ async function route(req, env, ctx) {
   const m = req.method;
 
   if (p.startsWith('/m/')) return serveMedia(p, env);
+  if (p.startsWith('/mirror/')) return mirror(req, ctx, p.slice(8)); // Fabric/Quilt de reserva para el launcher
   if (p.startsWith('/csl/')) { await ensureSchema(env.DB); return cslApi(env, p.slice(5)); }
   // Capas de Kopi animadas dentro del juego (mod Cape Provider): /capes/<nombre>.png
   if (p.startsWith('/capes/') && (m === 'GET' || m === 'HEAD')) { await ensureSchema(env.DB); return capesPublic(env, p.slice(7)); }

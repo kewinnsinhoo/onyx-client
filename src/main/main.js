@@ -86,6 +86,10 @@ app.whenReady().then(() => {
   // Red: DNS seguro (que la compañía de internet no cambie la dirección de las webs) y avisos de fallos al panel
   const net = require('./net');
   net.secureDns({ log }).catch(() => {});
+  // Fabric y Quilt de reserva desde el panel (en España los días de fútbol se bloquean IPs de Cloudflare)
+  { const b = panel.base(); if (b) { const { addMirror } = require('./game/download');
+    addMirror('https://meta.fabricmc.net/', `${b}/mirror/fabric-meta/`); addMirror('https://maven.fabricmc.net/', `${b}/mirror/fabric-maven/`);
+    addMirror('https://meta.quiltmc.org/', `${b}/mirror/quilt-meta/`); addMirror('https://maven.quiltmc.org/repository/release/', `${b}/mirror/quilt-maven/`); } }
   net.setReporter((info) => { const b = panel.base(); if (!b) return null; return fetch(`${b}/api/l/neterr`, { method: 'POST', kopiNoReport: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...info, version: app.getVersion(), os: process.platform }), signal: AbortSignal.timeout(10000) }); });
   if (process.platform === 'win32') app.setAppUserModelId(config.brand ? `site.onyxclient.brand.${config.brand.id}` : 'com.onyxstudios.client');
   accounts.init(userData);
