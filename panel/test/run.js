@@ -1834,4 +1834,12 @@ await test('copia de reserva de Fabric (bloqueos de LaLiga)', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+await test('las rutas del worker llegan al worker (run_worker_first)', async () => {
+  const cfg = fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  const list = JSON.parse(cfg.match(/"run_worker_first":\s*(\[[^\]]*\])/)[1]);
+  const src = fs.readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8');
+  const prefixes = [...src.matchAll(/p\.startsWith\('(\/[a-z]+\/)'\)/g)].map(m => m[1]);
+  for (const pre of new Set(prefixes)) assert.ok(list.includes(pre + '*'), `falta "${pre}*" en run_worker_first (si no, sale la web del panel)`);
+});
+
 console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' : ''}`);
