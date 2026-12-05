@@ -5,9 +5,40 @@ const crypto = require('crypto');
 
 const UA = 'KopiClient/1.0 (+https://github.com)';
 
-async function fetchJson(url, opts = {}) {
-  const res = await fetchRetry(url, opts);
-  return res.json();
+// Datos pequeños (listas de versiones de Mojang, Fabric, Modrinth…). Cada intento tiene un tiempo máximo que incluye
+// leer la respuesta: si la conexión se queda colgada sin fallar, antes el launcher esperaba para siempre en
+// «Preparando versión 0%». Los últimos intentos van directos (sin la conexión tipo Chrome) por si es esa la que se cuelga.
+async function fetchJson(url, opts = {}, retries = 3) {
+  const { timeoutMs = 25000, ...rest } = opts;
+  let lastErr = null, netErr = null;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const res = await fetch(url, {
+        ...rest, ...(i >= 2 ? { kopiNoReport: true } : {}),
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: { 'User-Agent': UA, ...(rest.headers || {}) }
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} en ${url}`);
+        err.status = res.status;
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) throw err;
+        throw Object.assign(err, { retry: true });
+      }
+      return await res.json();
+    } catch (e) {
+      if (e.status && !e.retry) throw e;
+      lastErr = e;
+      if (e.code === 'net') netErr = netErr || e;
+      const slow = e.kind === 'timeout' || e.name === 'TimeoutError' || e.name === 'AbortError';
+      if (i < retries) await new Promise(r => setTimeout(r, (slow ? 1500 : 600) * (i + 1)));
+    }
+  }
+  // El aviso que entiende el jugador («no se pudo conectar con X: tarda demasiado…»), no «fetch failed»
+  if (netErr) throw netErr;
+  const { netError, isNetError } = require('../net');
+  if (lastErr && (lastErr.name === 'TimeoutError' || lastErr.name === 'AbortError')) throw netError(Object.assign(new Error('timeout'), { name: 'TimeoutError' }), url);
+  if (lastErr && isNetError(lastErr)) throw netError(lastErr, url);
+  throw lastErr;
 }
 
 async function fetchRetry(url, opts = {}, retries = 3) {

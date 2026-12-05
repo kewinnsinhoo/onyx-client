@@ -368,6 +368,45 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
   server.close();
 })();
 
+// ---- Internet colgado: «Preparando versión 0%» no se queda para siempre ----
+(async () => {
+  const http = require('http');
+  const { fetchJson } = require('../src/main/game/download');
+  let hits = 0;
+  const server = http.createServer((req, res) => {
+    hits++;
+    if (req.url === '/cuerpo') { res.writeHead(200, { 'content-type': 'application/json' }); res.write('{"a":'); return; } // empieza y se cuelga
+    if (req.url === '/bien') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
+    // /nada: no contesta nunca
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    for (const u of ['/nada', '/cuerpo']) {
+      const t0 = Date.now();
+      const e = await fetchJson(base + u, { timeoutMs: 150 }, 1).then(() => null, x => x);
+      assert.ok(e, u + ': tenía que fallar');
+      assert.strictEqual(e.code, 'net', u + ': aviso para el jugador'); assert.strictEqual(e.kind, 'timeout');
+      assert.strictEqual(e.vars.host, '127.0.0.1');
+      assert.ok(Date.now() - t0 < 5000, u + ': no espera para siempre');
+    }
+    assert.deepStrictEqual(await fetchJson(base + '/bien', { timeoutMs: 1000 }, 1), { ok: true });
+    // Fabric sin contestar pero ya instalado: se juega con el que hay
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-fab-'));
+    for (const v of ['0.16.9', '0.17.2']) {
+      const id = `fabric-loader-${v}-26.2`; fs.mkdirSync(path.join(root, 'versions', id), { recursive: true });
+      fs.writeFileSync(path.join(root, 'versions', id, id + '.json'), '{}');
+    }
+    fs.mkdirSync(path.join(root, 'versions', '26.2'), { recursive: true }); fs.writeFileSync(path.join(root, 'versions', '26.2', '26.2.json'), '{}');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (u, o) => String(u).includes('fabricmc') ? Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ETIMEDOUT' } })) : realFetch(u, o);
+    try { assert.strictEqual(await V.ensureLoaderProfile(root, '26.2', { type: 'fabric', version: 'latest' }), 'fabric-loader-0.17.2-26.2'); }
+    finally { globalThis.fetch = realFetch; }
+    passed++; console.log('  ✓ internet colgado: avisa en vez de quedarse en «Preparando versión» (y usa el Fabric instalado)');
+  } catch (e) { console.error('  ✗ internet colgado\n    ' + (e.stack || e.message)); process.exitCode = 1; }
+  server.closeAllConnections && server.closeAllConnections(); server.close();
+})();
+
 // ---- Discord falso: el launcher se conecta y envía el estado ----
 (async () => {
   const net = require('net');

@@ -81,6 +81,18 @@ async function ensureVanillaJson(root, id) {
   return json;
 }
 
+// La versión más nueva de un loader ya instalado para esta versión de Minecraft (para jugar sin su web)
+function installedLoader(root, type, mc) {
+  const pre = `${type}-loader-`, post = `-${mc}`;
+  let dirs = [];
+  try { dirs = fs.readdirSync(path.join(root, 'versions')); } catch { return null; }
+  const found = dirs.filter(d => d.startsWith(pre) && d.endsWith(post) && fs.existsSync(versionJsonPath(root, d)))
+    .map(d => d.slice(pre.length, -post.length)).filter(Boolean);
+  const num = v => v.split(/[.+-]/).map(x => parseInt(x, 10) || 0);
+  found.sort((a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; });
+  return found.pop() || null;
+}
+
 // Instala el perfil de un loader (Fabric/Quilt/Forge/NeoForge) y devuelve el id de versión resultante.
 async function ensureLoaderProfile(root, mc, loader) {
   const type = (loader && loader.type) || 'vanilla';
@@ -99,10 +111,18 @@ async function ensureLoaderProfile(root, mc, loader) {
 
   let lv = loader.version;
   if (!lv || lv === 'latest') {
-    const list = await fetchJson(`${base}/${encodeURIComponent(mc)}`);
-    if (!list.length) throw new Error(`${type} no tiene versiones para Minecraft ${mc}`);
-    const stable = list.find(x => x.loader && x.loader.stable !== false) || list[0];
-    lv = stable.loader.version;
+    let list;
+    try { list = await fetchJson(`${base}/${encodeURIComponent(mc)}`); } catch (e) {
+      // Sin respuesta de Fabric/Quilt: si ya hay uno instalado para esta versión se juega con ese
+      const local = installedLoader(root, type, mc);
+      if (!local) throw e;
+      lv = local;
+    }
+    if (!lv) {
+      if (!list.length) throw new Error(`${type} no tiene versiones para Minecraft ${mc}`);
+      const stable = list.find(x => x.loader && x.loader.stable !== false) || list[0];
+      lv = stable.loader.version;
+    }
   }
   const id = `${type}-loader-${lv}-${mc}`;
   const file = versionJsonPath(root, id);
