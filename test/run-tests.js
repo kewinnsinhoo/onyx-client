@@ -402,6 +402,17 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     globalThis.fetch = (u, o) => String(u).includes('fabricmc') ? Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ETIMEDOUT' } })) : realFetch(u, o);
     try { assert.strictEqual(await V.ensureLoaderProfile(root, '26.2', { type: 'fabric', version: 'latest' }), 'fabric-loader-0.17.2-26.2'); }
     finally { globalThis.fetch = realFetch; }
+    // Con internet: «latest» se cambia por la versión estable real (en 1.8.23 se pedía «latest» y Fabric daba HTTP 400)
+    const asked = [];
+    globalThis.fetch = async (u, o) => {
+      const s2 = String(u); asked.push(s2);
+      if (s2.endsWith('/v2/versions/loader/26.2')) return new Response(JSON.stringify([{ loader: { version: '0.18.0', stable: false } }, { loader: { version: '0.17.9', stable: true } }]), { status: 200 });
+      if (s2.endsWith('/v2/versions/loader/26.2/0.17.9/profile/json')) return new Response(JSON.stringify({ id: 'x', inheritsFrom: '26.2', libraries: [] }), { status: 200 });
+      return new Response('no', { status: 400 });
+    };
+    try { assert.strictEqual(await V.ensureLoaderProfile(root, '26.2', { type: 'fabric', version: 'latest' }), 'fabric-loader-0.17.9-26.2'); }
+    finally { globalThis.fetch = realFetch; }
+    assert.ok(!asked.some(x => x.includes('/latest/')), 'nunca se pide «latest» a Fabric');
     passed++; console.log('  ✓ internet colgado: avisa en vez de quedarse en «Preparando versión» (y usa el Fabric instalado)');
   } catch (e) { console.error('  ✗ internet colgado\n    ' + (e.stack || e.message)); process.exitCode = 1; }
   server.closeAllConnections && server.closeAllConnections(); server.close();

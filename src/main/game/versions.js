@@ -111,6 +111,7 @@ async function ensureLoaderProfile(root, mc, loader) {
 
   let lv = loader.version;
   if (!lv || lv === 'latest') {
+    lv = null; // se busca la versión real («latest» no existe en la web de Fabric)
     let list;
     try { list = await fetchJson(`${base}/${encodeURIComponent(mc)}`); } catch (e) {
       // Sin respuesta de Fabric/Quilt: si ya hay uno instalado para esta versión se juega con ese
