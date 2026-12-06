@@ -1329,3 +1329,7 @@ body.has-brand-bg::before { /* el fondo del studio, oscurecido para que se lea t
 .btn.dc-btn { background: #5865f2; border-color: #5865f2; color: #fff; }
 .btn.dc-btn:hover:not(:disabled) { background: #4752c4; }
 .btn.dc-btn svg { width: 18px; height: 18px; }
+
+.dc-alt { display: block; width: 100%; margin: 2px 0 0; padding: 8px 10px; border: 1px dashed rgba(88, 101, 242, .45); border-radius: 10px; background: rgba(88, 101, 242, .07); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; text-align: center; }
+.dc-alt b { color: #c7ccff; }
+.dc-alt:hover { background: rgba(88, 101, 242, .15); }

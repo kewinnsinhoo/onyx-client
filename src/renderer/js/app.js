@@ -798,7 +798,8 @@
           <div class="dc-body"><h2>${esc(title)}</h2><p>${esc(text)}</p>
             <div class="dc-role"><span class="dc-dot"></span>${t('Rol necesario')}<b>${esc(label)}</b></div>
             ${me.linked ? html`<div class="dc-me">${me.avatar ? `<img src="${esc(me.avatar)}" alt="">` : `<span class="dc-av">${esc((me.name || '?').slice(0, 1).toUpperCase())}</span>`}<span class="dc-who"><small>${t('Discord vinculado')}</small><b>${esc(me.name || '')}</b></span><button class="btn btn-ghost btn-sm" data-a="other">${t('Usar otra cuenta')}</button></div>` : ''}
-            ${waiting ? html`<div class="dc-wait"><span class="spinner"></span>${t('Acepta en el navegador que se ha abierto… Te esperamos aquí.')}</div>` : ''}
+            ${waiting ? html`<div class="dc-wait"><span class="spinner"></span>${t('Acepta en el navegador que se ha abierto… Te esperamos aquí.')}</div>
+              <button class="dc-alt" data-a="inapp">${t('¿El navegador dice «Sitio peligroso»?')} <b>${t('Vincular aquí en el launcher')}</b></button>` : ''}
             <div class="dc-acts">
               ${need ? `<button class="btn btn-primary dc-btn" data-a="link" ${waiting ? 'disabled' : ''}>${DC_LOGO}${t('Vincular Discord')}</button>`
                 : html`${code === 'discord_guild' && invite ? `<button class="btn btn-primary dc-btn" data-a="join">${DC_LOGO}${t('Unirme al Discord')}</button>` : ''}
@@ -813,8 +814,9 @@
         if (a === 'close') { stop(); return close(); }
         if (a === 'join') return onyx.app.openExternal(invite);
         if (a === 'check') { UI.busy(b, true); return retry(); }
-        if (a === 'link' || a === 'other') {
-          try { await onyx.dcRole.link(); } catch (e) { return toast(t(e.message, e.vars), 'error'); }
+        if (a === 'link' || a === 'other' || a === 'inapp') {
+          try { await onyx.dcRole.link(a === 'inapp' ? { inApp: true } : undefined); } catch (e) { return toast(t(e.message, e.vars), 'error'); }
+          if (poll) return; // ya se está esperando: solo se ha abierto la ventana del launcher
           const before = me.linked ? me.name + me.id : null;
           waiting = true; draw();
           const t0 = Date.now();

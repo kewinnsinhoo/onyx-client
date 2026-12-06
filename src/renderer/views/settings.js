@@ -64,6 +64,14 @@
     if (link) link.onclick = async () => {
       busy(link, true);
       toast(t('Acepta en el navegador que se ha abierto… Te esperamos aquí.'), 'info', 6000);
+      // Si Chrome dice «Sitio peligroso»: se vincula en una ventana del launcher (la espera de arriba lo detecta)
+      if (!body.querySelector('#dc-alt')) {
+        const alt = document.createElement('button');
+        alt.className = 'dc-alt'; alt.id = 'dc-alt';
+        alt.innerHTML = html`${t('¿El navegador dice «Sitio peligroso»?')} <b>${t('Vincular aquí en el launcher')}</b>`;
+        alt.onclick = () => onyx.dcRole.link({ inApp: true }).catch(e => toast(e, 'error'));
+        alt.style.marginTop = '8px'; link.closest('.list-item').after(alt);
+      }
       try { const r = await onyx.discord.link(); S.settings.discord = r; toast(t('Discord vinculado: @{u}', { u: r.username }), 'success'); TABS.accounts(body); }
       catch (e) { toast(e, 'error', 6000); busy(link, false); }
     };

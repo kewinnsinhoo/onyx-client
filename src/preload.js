@@ -96,7 +96,7 @@ contextBridge.exposeInMainWorld('onyx', {
   },
   dcRole: {
     get: () => call('dcrole:get'),
-    link: () => call('dcrole:link'),
+    link: (o) => call('dcrole:link', o),
     unlink: () => call('dcrole:unlink')
   },
   data: {

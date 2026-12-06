@@ -334,9 +334,29 @@ handle('accounts:remove', (id) => accounts.remove(id));
 handle('accounts:refresh', (id) => accounts.refreshProfile(id));
 
 // ---------- discord ----------
+// Abre la vinculación de Discord: en el navegador normal o, si Chrome avisa de «Sitio peligroso», en una ventana
+// del launcher (que no usa esa lista de Google). La ventana se cierra sola al terminar.
+let dcWin = null;
+function openDiscordLink(url, inApp) {
+  if (!inApp) return shell.openExternal(url);
+  if (dcWin && !dcWin.isDestroyed()) { dcWin.loadURL(url); return dcWin.focus(); }
+  dcWin = new BrowserWindow({
+    width: 520, height: 800, parent: win || undefined, autoHideMenuBar: true, title: 'Discord', backgroundColor: '#1e1f22',
+    webPreferences: { partition: 'persist:discord-link', sandbox: true, contextIsolation: true, nodeIntegration: false }
+  });
+  dcWin.webContents.setWindowOpenHandler(({ url: u }) => { if (/^https:/.test(u)) shell.openExternal(u); return { action: 'deny' }; });
+  dcWin.webContents.on('did-finish-load', () => {
+    const u = dcWin && !dcWin.isDestroyed() ? dcWin.webContents.getURL() : '';
+    const b = panel.base();
+    if (b && u.startsWith(b + '/auth/callback')) setTimeout(() => { if (dcWin && !dcWin.isDestroyed()) dcWin.close(); }, 1600);
+  });
+  dcWin.on('closed', () => { dcWin = null; });
+  dcWin.loadURL(url);
+}
 // Se vincula en el navegador normal del jugador (donde ya tiene Discord abierto) a través del panel:
 // la misma vinculación sirve para el estado de Discord y para las instancias con rol de Discord.
-handle('discord:link', async () => {
+handle('discord:link', async (opts) => {
+  const inApp = !!(opts && opts.inApp);
   const acc = panelAccount();
   if (!acc || !panel.enabled()) { // sin panel: la ventana de antes
     const d = await discord.link(BrowserWindow, win);
@@ -346,7 +366,7 @@ handle('discord:link', async () => {
   const before = await panel.discordStatus(acc).catch(() => ({}));
   const r = await panel.discordLink(acc);
   if (!r || !/^https:\/\//.test(r.url)) throw new Error('El panel de Kopi no respondió bien. Inténtalo más tarde.');
-  shell.openExternal(r.url);
+  openDiscordLink(r.url, inApp);
   const t0 = Date.now();
   while (Date.now() - t0 < 4 * 60e3) {
     await new Promise(ok => setTimeout(ok, 2000));
@@ -452,11 +472,11 @@ handle('dcrole:get', async () => {
   if (st && st.linked && !settingsStore.get().discord) settingsStore.set({ discord: { id: st.id, username: st.name, globalName: st.name, avatar: st.avatar || null, linkedAt: Date.now() } });
   return st;
 });
-handle('dcrole:link', async () => {
+handle('dcrole:link', async (opts) => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
   const r = await panel.discordLink(acc);
-  if (r && /^https:\/\//.test(r.url)) shell.openExternal(r.url);
+  if (r && /^https:\/\//.test(r.url)) openDiscordLink(r.url, !!(opts && opts.inApp));
   return { ok: true };
 });
 handle('dcrole:unlink', async () => {
