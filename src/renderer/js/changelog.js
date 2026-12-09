@@ -5,6 +5,7 @@
 window.CHANGELOG = [
   // Solo lo que a un jugador le haría decir «¡qué bueno!»: nada de cosas de studios, del panel ni de otros
   // launchers. Una versión sin nada así lleva items: [] (no sale ningún aviso al actualizar).
+  { v: '1.8.27', date: '2026-12-09', items: [] },
   { v: '1.8.26', date: '2026-12-06', items: [] },
   { v: '1.8.25', date: '2026-12-05', items: [] },
   { v: '1.8.24', date: '2026-12-05', items: [] },

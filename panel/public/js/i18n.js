@@ -609,6 +609,7 @@
     "Hielo": ["Ice", "Gel", "Glace"],
     "Tachanaki v2": ["Tachanaki v2", "Tachanaki v2", "Tachanaki v2"],
     "NickooVXS": ["NickooVXS", "NickooVXS", "NickooVXS"],
+    "Ganador Sorteo": ["Giveaway Winner", "Guanyador del Sorteig", "Gagnant du tirage"],
     "Rojo": ["Red", "Vermell", "Rouge"],
     "Azul": ["Blue", "Blau", "Bleu"],
     "Verde": ["Green", "Verd", "Vert"],
