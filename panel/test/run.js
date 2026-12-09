@@ -829,7 +829,8 @@ await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () =>
   assert.strictEqual((await call('GET', '/api/onyx/capes', { cookie: other })).status, 403);
   const list = await call('GET', '/api/onyx/capes', { cookie: creator });
   assert.deepStrictEqual(list.data.capes.map(c => c.id), CAPE_IDS);
-  assert.ok(list.data.capes.every(c => c.owners === 0));
+  // Al empezar solo las tiene Kewinsinho (se las regala el panel al instalarse), menos las de una persona
+  assert.ok(list.data.capes.every(c => c.owners === (['tachamanika', 'tachanaki2', 'nickoovxs'].includes(c.id) ? 0 : 1)));
   // regalar (varios a la vez, sin repetir)
   assert.strictEqual((await call('POST', '/api/onyx/capes/kopi', { cookie: creator, body: { name: 'no válido!' } })).status, 400);
   assert.strictEqual((await call('POST', '/api/onyx/capes/nada', { cookie: creator, body: { name: 'Ana' } })).status, 404);
@@ -839,7 +840,7 @@ await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () =>
   assert.strictEqual((await call('POST', '/api/onyx/capes/kopi', { cookie: creator, body: { names: ['capaoff'] } })).data.already, 1);
   await call('POST', '/api/onyx/capes/fire', { cookie: creator, body: { name: 'CapaOff' } });
   const owners = await call('GET', '/api/onyx/capes/kopi', { cookie: creator });
-  assert.deepStrictEqual(owners.data.owners.map(o => o.name).sort(), ['CapaOff', 'Steve']);
+  assert.deepStrictEqual(owners.data.owners.map(o => o.name).sort(), ['CapaOff', 'Kewinsinho', 'Steve']);
   assert.strictEqual(owners.data.owners[0].by, 'kew');
   const audits = (await call('GET', '/api/onyx/audit?q=cape', { cookie: creator })).data;
   assert.ok(JSON.stringify(audits).includes('cape.give'));
@@ -1840,6 +1841,17 @@ await test('las rutas del worker llegan al worker (run_worker_first)', async () 
   const src = fs.readFileSync(new URL('../src/worker.js', import.meta.url), 'utf8');
   const prefixes = [...src.matchAll(/p\.startsWith\('(\/[a-z]+\/)'\)/g)].map(m => m[1]);
   for (const pre of new Set(prefixes)) assert.ok(list.includes(pre + '*'), `falta "${pre}*" en run_worker_first (si no, sale la web del panel)`);
+});
+
+await test('Kewinsinho tiene todas las capas que se pueden regalar', async () => {
+  const { MIGRATIONS, statements } = await import('../src/schema.js');
+  const DB = makeD1();
+  for (const m of MIGRATIONS) for (const q of statements(m)) await DB.prepare(q).run();
+  const rows = (await DB.prepare("SELECT cape_id FROM cape_owned WHERE player_key = 'kewinsinho'").all()).results.map(r => r.cape_id);
+  const personal = ['tachamanika', 'tachanaki2', 'nickoovxs'];
+  assert.strictEqual(rows.length, CAPE_IDS.length - personal.length);
+  for (const id of rows) assert.ok(CAPE_IDS.includes(id), 'capa que no existe: ' + id);
+  for (const id of personal) assert.ok(!rows.includes(id), 'no se regalan las capas de otra persona: ' + id);
 });
 
 console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' : ''}`);
