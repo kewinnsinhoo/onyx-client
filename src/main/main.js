@@ -622,7 +622,7 @@ handle('instances:play', async (id, opts) => {
           } catch (e) { log.warn('[rendimiento]', e.message); }
         }
         if (lastFriendsAddr) { lastFriendsAddr = null; send('instances:friends', { id, address: null }); }
-        send('instances:progress', { id, stage: 'exited', code, kicked: !!info.kicked, crash });
+        send('instances:progress', { id, stage: 'exited', code, kicked: !!info.kicked, kickWhy: info.kickWhy || null, crash });
         presence.stopped();
         if (win && !win.isVisible()) win.show();
         log.info(`Instancia ${id} cerrada con código ${code}`);

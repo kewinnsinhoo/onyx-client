@@ -110,7 +110,7 @@ export async function guardReport(env, ctx, P, b) {
     const send = discord(g.webhook, data.name, P.name, saved).catch(() => {});
     if (ctx && ctx.waitUntil) ctx.waitUntil(send); else await send;
   }
-  return json({ ok: true, saved: saved.length, kick, ids });
+  return json({ ok: true, saved: saved.length, kick, why: kick ? await kickWhy(env, play.id, play.kick_reason || 'guard') : null, ids });
 }
 
 // La foto (JPEG) o el vídeo (WebM) de una detección: el archivo tal cual, con ?play=&event=&kind=shot|video
@@ -401,7 +401,7 @@ async function liveApi(c, play, m, need, sub) {
   if (m === 'POST') {
     const b = await readJson(c.req);
     if (b.action !== 'kick') fail(400, 'action', 'Acción no válida');
-    const r = await env.DB.prepare("UPDATE plays SET kick_reason = 'guard' WHERE id = ? AND ended_at IS NULL AND last_seen > ?").bind(pl.id, t - LIVE_MS).run();
+    const r = await env.DB.prepare("UPDATE plays SET kick_reason = 'staff' WHERE id = ? AND ended_at IS NULL AND last_seen > ?").bind(pl.id, t - LIVE_MS).run();
     if (!r.meta || !r.meta.changes) fail(409, 'not_playing', 'Ese jugador no está jugando ahora');
     await audit(env, user, studio.id, 'guard.kick', pl.player_name, { instance: pl.instance_id, play: pl.id });
     return json({ ok: true, kicked: true });
@@ -479,7 +479,7 @@ export async function guardApi(c, id, m, need, sub, extra) {
       return json({ ok: true, status: 'sanctioned' });
     }
     if (action === 'kick') {
-      const r = await env.DB.prepare("UPDATE plays SET kick_reason = 'guard' WHERE instance_id = ? AND player_key = ? AND ended_at IS NULL AND last_seen > ?").bind(ev.instance_id, ev.player_key, t - 90e3).run();
+      const r = await env.DB.prepare("UPDATE plays SET kick_reason = 'staff' WHERE instance_id = ? AND player_key = ? AND ended_at IS NULL AND last_seen > ?").bind(ev.instance_id, ev.player_key, t - 90e3).run();
       if (!r.meta || !r.meta.changes) fail(409, 'not_playing', 'Ese jugador no está jugando ahora');
       await env.DB.prepare('UPDATE guard_events SET kicked = 1, handled_by = ?, handled_at = ? WHERE id = ?').bind(user.name, t, ev.id).run();
       await audit(env, user, studio.id, 'guard.kick', ev.player_name, { instance: ev.instance_id, event: ev.id });
@@ -488,4 +488,12 @@ export async function guardApi(c, id, m, need, sub, extra) {
     fail(400, 'action', 'Acción no válida');
   }
   fail(404, 'not_found', 'Ruta no encontrada');
+}
+
+// Por qué se cerró el juego, para que el launcher lo diga claro (y no «el studio ha cerrado la instancia» siempre).
+// reason: guard (KopiGuard lo vio solo) · staff (alguien del studio le sacó) · ban · closed · removed
+export async function kickWhy(env, playId, reason) {
+  if (reason !== 'guard') return { reason };
+  const e = await env.DB.prepare('SELECT type, detail FROM guard_events WHERE play_id = ? AND kicked = 1 ORDER BY created_at DESC LIMIT 1').bind(playId).first();
+  return { reason, type: e ? e.type : null, detail: e && e.detail ? String(e.detail).slice(0, 80) : null };
 }

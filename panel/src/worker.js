@@ -17,7 +17,7 @@ import { launcherSpin } from './spin.js';
 import { launcherDiscord, authLink, linkCallback, discordCheck } from './discord.js';
 import { statsApi } from './studio-stats.js';
 import { hello, launcherStats } from './kopistats.js';
-import { guardReport, guardApi, guardMedia, guardFrame, camWanted, serverReport, rtcPending, guardRtcAnswer } from './guard.js';
+import { guardReport, guardApi, guardMedia, guardFrame, camWanted, serverReport, rtcPending, guardRtcAnswer, kickWhy } from './guard.js';
 import { sendReport } from './reports.js';
 import { launcherStreams, studioStreams, refreshDue } from './streams.js';
 import { launcherBadges, studioBadges, creatorBadges } from './badges.js';
@@ -931,19 +931,19 @@ async function launcherApi(req, env, u, path, m, ctx) {
     await env.DB.prepare('UPDATE plays SET last_seen = ? WHERE id = ? AND last_seen < ?').bind(t, pl.id, t - 45e3).run();
     // ¿Hay que sacarle? (instancia cerrada con "sacar al cerrar", baneado o bloqueada sin ser staff)
     const row = await env.DB.prepare('SELECT * FROM instances WHERE id = ?').bind(pl.instance_id).first();
-    let kick = !row || !!row.deleted_at;
-    if (pl.kick_reason) kick = true; // expulsado desde KopiGuard (o sancionado)
-    if (row && !kick) {
+    let why = !row || row.deleted_at ? 'removed' : pl.kick_reason || null; // expulsado desde KopiGuard, por el staff o sancionado
+    if (row && !why) {
       const data = JSON.parse(row.data);
       const staff = data.access.staff.some(n => n.toLowerCase() === P.key);
-      if (await isBanned(row)) kick = true;
-      else if (!staff && data.schedule.kickOnClose && ((data.schedule.closesAt && t > data.schedule.closesAt) || row.state === 'locked')) kick = true;
+      if (await isBanned(row)) why = 'ban';
+      else if (!staff && data.schedule.kickOnClose && ((data.schedule.closesAt && t > data.schedule.closesAt) || row.state === 'locked')) why = 'closed';
     }
+    const kick = !!why;
     // El plugin del servidor vio algo: el launcher manda foto y vídeo para esa detección
     if (pl.snap) await env.DB.prepare('UPDATE plays SET snap = NULL WHERE id = ?').bind(pl.id).run();
     const cam = kick ? null : await camWanted(env, pl);
     const rtc = cam ? await rtcPending(env, pl.id) : null; // alguien quiere verle en vídeo
-    return json({ ok: true, kick, cam, snap: kick ? null : pl.snap || null, ...(rtc ? { rtc } : {}) });
+    return json({ ok: true, kick, why: kick ? await kickWhy(env, pl.id, why) : null, cam, snap: kick ? null : pl.snap || null, ...(rtc ? { rtc } : {}) });
   }
 
   fail(404, 'not_found', 'Ruta no encontrada');

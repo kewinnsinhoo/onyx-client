@@ -411,7 +411,7 @@ async function play(id, { account, settings, launcherVersion, progress, onLog, o
   let stopBeat = () => {};
   let guardRun = null;
   const stopGuard = () => { if (guardRun) guardRun.stop(); };
-  let kicked = false;
+  let kicked = false, kickWhy = null; // por qué: { reason: guard|staff|ban|closed|removed, detail }
   let launched = false;
   try {
     await unlockMods(id, gameDir, progress);
@@ -438,17 +438,18 @@ async function play(id, { account, settings, launcherVersion, progress, onLog, o
         if (i2) { i2.playTime = (i2.playTime || 0) + (Date.now() - started); store.replace(d2); }
         lockMods(id, gameDir); // el juego se cerró: los mods vuelven bajo llave
         const stopped = stopping.delete(id) && !kicked;
-        onExit && onExit(code, { kicked, stopped, gameDir, perfMode: !!inst.perfMode, memoryMb: inst.memoryMb || settings.memoryMb || 4096, perf: perfRun, play: session && session.play });
+        onExit && onExit(code, { kicked, kickWhy, stopped, gameDir, perfMode: !!inst.perfMode, memoryMb: inst.memoryMb || settings.memoryMb || 4096, perf: perfRun, play: session && session.play });
       }
     });
     running.set(id, child);
     launched = true;
     if (session) {
       perfRun = require('./perf').track({ pid: child && child.pid, startedAt: started, memoryMb: inst.memoryMb || settings.memoryMb || 4096, gameDir, perfMode: !!inst.perfMode });
-      const kick = () => {
+      const kick = (why) => {
         if (kicked) return;
         kicked = true;
-        log.info(`[panel] El studio cerró ${id}: se cierra el juego`);
+        kickWhy = why && typeof why === 'object' ? why : { reason: 'closed' };
+        log.info(`[panel] Se cierra el juego de ${id}: ${kickWhy.reason}${kickWhy.detail ? ' (' + kickWhy.detail + ')' : ''}`);
         stop(id);
       };
       if (guardOn) {

@@ -257,8 +257,10 @@ await test('launcher: puerta de juego (lleno, bloqueada, staff, premium, latidos
   await call('PATCH', `/api/s/onyx-studios/instances/${iid}`, { cookie: creator, body: { state: 'locked', data: { lockedMessage: 'Volvemos a las 18:00', schedule: { kickOnClose: true }, access: { maxPlayers: null } } } });
   const beat = await call('POST', '/api/l/beat', { headers: a, body: { play: p1.data.play } });
   assert.strictEqual(beat.data.kick, true);
+  assert.deepStrictEqual(beat.data.why, { reason: 'closed' });
   const beatStaff = await call('POST', '/api/l/beat', { headers: s, body: { play: ps.data.play } });
   assert.strictEqual(beatStaff.data.kick, false);
+  assert.strictEqual(beatStaff.data.why, null);
   const locked = await call('POST', '/api/l/play', { headers: k, body: { instance: iid } });
   assert.strictEqual(locked.data.reason, 'locked');
   // el launcher sabe quién es staff: a él le enseña «Jugar» aunque esté bloqueada; a los demás, no
@@ -1113,8 +1115,9 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
     r = await call('POST', '/api/l/guard', { headers: p, body: { play: play.play, events: [{ type: 'program', severity: 'high', detail: 'Autoclicker', process: { name: 'GT Auto Clicker.exe', path: 'C:\\x\\GT Auto Clicker.exe', hash: 'ff04406b7a33cfa2' } }] } });
     assert.deepStrictEqual([r.data.saved, r.data.kick], [1, true]);
     assert.match(sent[1].embeds[0].title, /expulsado/);
+    assert.deepStrictEqual(r.data.why, { reason: 'guard', type: 'program', detail: 'Autoclicker' }, 'el launcher sabe por qué y qué vio');
   } finally { globalThis.fetch = realFetch; }
-  assert.strictEqual((await call('POST', '/api/l/beat', { headers: p, body: { play: play.play } })).data.kick, true);
+  { const bt = (await call('POST', '/api/l/beat', { headers: p, body: { play: play.play } })).data; assert.strictEqual(bt.kick, true); assert.deepStrictEqual(bt.why, { reason: 'guard', type: 'program', detail: 'Autoclicker' }); }
   // otro jugador no puede avisar con una partida ajena
   const q = await player('Honrado', false);
   assert.strictEqual((await call('POST', '/api/l/guard', { headers: q, body: { play: play.play, events: [{ type: 'mod', detail: 'x' }] } })).status, 404);
@@ -1151,7 +1154,7 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
   const play2 = (await call('POST', '/api/l/play', { headers: p, body: { instance: gid } })).data;
   assert.strictEqual((await call('POST', '/api/l/beat', { headers: p, body: { play: play2.play } })).data.kick, false, 'una partida nueva empieza limpia');
   assert.strictEqual((await call('POST', `/api/s/onyx-studios/guard/${modId}`, { cookie: creator, body: { action: 'kick' } })).data.kicked, true);
-  assert.strictEqual((await call('POST', '/api/l/beat', { headers: p, body: { play: play2.play } })).data.kick, true);
+  { const bt = (await call('POST', '/api/l/beat', { headers: p, body: { play: play2.play } })).data; assert.strictEqual(bt.kick, true); assert.deepStrictEqual(bt.why, { reason: 'staff' }, 'sacado por el staff, no «instancia cerrada»'); }
   // sancionar: baneado en esa instancia (ya no puede entrar)
   assert.strictEqual((await call('POST', `/api/s/onyx-studios/guard/${progId}`, { cookie: creator, body: { action: 'sanction' } })).data.status, 'sanctioned');
   const banned = await call('POST', '/api/l/play', { headers: p, body: { instance: gid } });

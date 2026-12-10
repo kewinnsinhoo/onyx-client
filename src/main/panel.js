@@ -257,7 +257,7 @@ function heartbeat(account, play, everySec, onKick, onBeat) {
     if (ended) return;
     try {
       const r = await beat(account, play);
-      if (r && r.kick && !ended) { clearInterval(iv); onKick(); }
+      if (r && r.kick && !ended) { clearInterval(iv); onKick(r.why || null); }
       else if (r && !ended && onBeat) onBeat(r); // p. ej. KopiGuard: alguien quiere ver la cámara
     } catch (e) { log.warn('[panel] latido:', e.message); }
   }, Math.max(15, everySec || 60) * 1000);

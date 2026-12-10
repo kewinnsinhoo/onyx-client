@@ -168,7 +168,7 @@ function start(opts) {
       const ids = (r && r.ids) || [];
       // primero la foto (antes de cerrar el juego, si toca expulsar)
       await Promise.all(batch.map((ev, i) => ids[i] && ids[i].media ? sendMedia(ev, ids[i].id) : null));
-      if (r && r.kick && !stopped) opts.onKick && opts.onKick();
+      if (r && r.kick && !stopped) opts.onKick && opts.onKick(r.why || { reason: 'guard' });
     } catch { queue.unshift(...batch.filter(() => queue.length < 50)); }
     finally { flushing = false; }
   }

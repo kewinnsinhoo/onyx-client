@@ -777,6 +777,17 @@
     }
   }
 
+  // ---------- por qué se cerró el juego (no siempre es que el studio cerrara la instancia) ----------
+  function kickedNotice(why) {
+    const r = (why && why.reason) || 'closed';
+    const text = r === 'guard' ? (why.detail ? t('KopiGuard cerró el juego: vio «{detail}» en tu PC. Ciérralo y vuelve a entrar. Si es un error, avisa al staff.', { detail: why.detail }) : t('KopiGuard cerró el juego por algo que vio en tu PC. Si es un error, avisa al staff.'))
+      : r === 'staff' ? t('Alguien del staff te ha sacado de la partida.')
+        : r === 'ban' ? t('Te han sancionado en esta instancia.')
+          : r === 'removed' ? t('Esta instancia ya no existe.')
+            : t('El studio ha cerrado la instancia');
+    toast(text, 'error', r === 'guard' ? 15000 : 9000);
+  }
+
   // ---------- rol de Discord para jugar ----------
   const DC_LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1a15.7 15.7 0 0 0-5.8 0l-.5-1a17 17 0 0 0-4.2 1.3C1.8 9.6 1.1 13.5 1.4 17.3a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.2 0l.4.3c-.6.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3-11.7ZM8.7 15c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Zm6.6 0c-1 0-1.9-1-1.9-2.2s.8-2.2 1.9-2.2 1.9 1 1.9 2.2-.8 2.2-1.9 2.2Z"/></svg>';
   async function discordModal(id, opts, err) {
@@ -854,7 +865,7 @@
         delete S.progress[p.id];
         loadInstances().then(renderChrome);
         setTimeout(() => checkBadges().catch(() => {}), 4000); // ¿ganó alguna insignia jugando?
-        if (p.kicked) toast(t('El studio ha cerrado la instancia'), 'error', 9000);
+        if (p.kicked) kickedNotice(p.kickWhy);
         else if (p.crash) crashModal(p.id, p.crash); // se cerró con un error: qué pasó y cómo arreglarlo
       }
       else S.progress[p.id] = p;
