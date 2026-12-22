@@ -216,10 +216,10 @@ export async function publicBrandsApi(env, u, parts) {
   }
   const id = String(parts[1]);
   if (!ID_RE.test(id)) fail(404, 'brand', 'Launcher no encontrado');
-  const row = await env.DB.prepare('SELECT b.*, s.name AS sname, s.brand_allowed, s.suspended_at FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND s.deleted_at IS NULL').bind(id).first();
+  const row = await env.DB.prepare('SELECT b.*, s.name AS sname, s.brand_allowed, s.suspended_at FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND (s.deleted_at IS NULL OR ?)').bind(id, parts[2] === 'build' ? 1 : 0).first(); // un studio borrado todavía puede fabricar su versión de despedida (a mano: ya no sale en la lista)
   if (!row) {
     // Su studio se borró: el launcher ya instalado (y su página de descarga) lo dicen y mandan a Onyx Client
-    const old = parts[2] === 'build' ? null : await env.DB.prepare('SELECT b.name, s.name AS sname FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND s.deleted_at IS NOT NULL').bind(id).first();
+    const old = await env.DB.prepare('SELECT b.name, s.name AS sname FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND s.deleted_at IS NOT NULL').bind(id).first();
     if (old) return json({ brand: null, gone: { name: old.name, studio: old.sname } }, 200, CORS);
     fail(404, 'brand', 'Launcher no encontrado');
   }

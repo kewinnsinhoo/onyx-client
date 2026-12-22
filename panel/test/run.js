@@ -635,7 +635,7 @@ await test('Launcher de marca: si se borra su studio, el launcher y su página m
   assert.strictEqual((await call('DELETE', `/api/onyx/studios/${br.studio}`, { cookie: creator })).status, 200);
   const gone = { brand: null, gone: { name: 'Nova Launcher', studio: 'Nova Studios Prueba' } };
   for (const p of ['', '/downloads']) { const r = await call('GET', '/api/public/brands/nova-launcher' + p); assert.deepStrictEqual([r.status, r.data], [200, gone]); }
-  assert.strictEqual((await call('GET', '/api/public/brands/nova-launcher/build')).status, 404, 'ya no se fabrica');
+  assert.strictEqual((await call('GET', '/api/public/brands/nova-launcher/build')).data.brand.name, 'Nova Launcher', 'se puede fabricar la versión de despedida');
   assert.strictEqual((await call('GET', '/api/public/brands/no-existe')).status, 404, 'uno que nunca existió: 404');
   assert.ok(!(await call('GET', '/api/public/brands')).data.brands.some(b => b.id === 'nova-launcher'));
 });
