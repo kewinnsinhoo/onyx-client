@@ -1332,3 +1332,13 @@ body.has-brand-bg::before { /* el fondo del studio, oscurecido para que se lea t
 .dc-alt { display: block; width: 100%; margin: 2px 0 0; padding: 8px 10px; border: 1px dashed rgba(88, 101, 242, .45); border-radius: 10px; background: rgba(88, 101, 242, .07); color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; text-align: center; }
 .dc-alt b { color: #c7ccff; }
 .dc-alt:hover { background: rgba(88, 101, 242, .15); }
+
+/* ---------- Launcher de marca cuyo studio ya no existe ---------- */
+#brand-gone { position: fixed; inset: 44px 0 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: radial-gradient(700px 460px at 50% 40%, var(--glow-1), transparent 70%), var(--bg); animation: pageIn .35s ease; }
+#brand-gone .bg-in { max-width: 520px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+#brand-gone .bg-logo { max-height: 110px; max-width: 300px; object-fit: contain; margin-bottom: 8px; }
+#brand-gone b.bg-logo { font-size: 26px; font-weight: 800; color: var(--muted); }
+#brand-gone h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+#brand-gone p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+#brand-gone .bg-acts { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+#brand-gone .link-btn { margin-top: 4px; font-size: 12.5px; opacity: .75; }

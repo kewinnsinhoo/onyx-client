@@ -217,7 +217,12 @@ export async function publicBrandsApi(env, u, parts) {
   const id = String(parts[1]);
   if (!ID_RE.test(id)) fail(404, 'brand', 'Launcher no encontrado');
   const row = await env.DB.prepare('SELECT b.*, s.name AS sname, s.brand_allowed, s.suspended_at FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND s.deleted_at IS NULL').bind(id).first();
-  if (!row) fail(404, 'brand', 'Launcher no encontrado');
+  if (!row) {
+    // Su studio se borró: el launcher ya instalado (y su página de descarga) lo dicen y mandan a Onyx Client
+    const old = parts[2] === 'build' ? null : await env.DB.prepare('SELECT b.name, s.name AS sname FROM brands b JOIN studios s ON s.id = b.studio_id WHERE b.id = ? AND s.deleted_at IS NOT NULL').bind(id).first();
+    if (old) return json({ brand: null, gone: { name: old.name, studio: old.sname } }, 200, CORS);
+    fail(404, 'brand', 'Launcher no encontrado');
+  }
   const brand = publicBrand(row, { name: row.sname }, origin);
   if (parts[2] === 'build') { // lo pide GitHub al fabricar
     if (!row.brand_allowed) fail(403, 'brand_off', 'Este studio no tiene launcher propio');

@@ -5,6 +5,7 @@
 window.CHANGELOG = [
   // Solo lo que a un jugador le haría decir «¡qué bueno!»: nada de cosas de studios, del panel ni de otros
   // launchers. Una versión sin nada así lleva items: [] (no sale ningún aviso al actualizar).
+  { v: '1.9.1', date: '2026-12-22', items: [] },
   {
     v: '1.9.0', date: '2026-12-22', own: true, items: [ // own: solo en Onyx Client, no en los launchers de marca
       ['sparkles', '¡Ahora somos Onyx Client! Nombre nuevo, logo nuevo y todo el launcher en rojo y negro. Tus cuentas, instancias, capas y horas jugadas siguen igual.',

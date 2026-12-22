@@ -850,6 +850,23 @@
     });
   }
 
+  // ---------- launcher de marca cuyo studio ya no existe ----------
+  function brandGone(gone) {
+    if (!gone || document.getElementById('brand-gone')) return;
+    const el = document.createElement('div');
+    el.id = 'brand-gone';
+    el.innerHTML = html`<div class="bg-in">${brandMark('bg-logo')}
+      <h1>${t('{s} ya no está disponible', { s: esc(gone.studio || gone.name || S.info.name) })}</h1>
+      <p>${t('Este studio ha cerrado y su launcher deja de funcionar. Descarga Onyx Client para seguir jugando: entra con la misma cuenta y tus capas e insignias siguen ahí.')}</p>
+      <div class="bg-acts"><button class="btn btn-primary btn-lg" data-a="get">${icon('download')}${t('Descargar Onyx Client')}</button>
+        <button class="btn btn-ghost" data-a="quit">${t('Cerrar el launcher')}</button></div>
+      <button class="link-btn" data-a="in">${t('Entrar igualmente')}</button></div>`;
+    el.querySelector('[data-a=get]').onclick = () => onyx.app.openExternal('https://onyxclient.site/');
+    el.querySelector('[data-a=quit]').onclick = () => onyx.app.quit();
+    el.querySelector('[data-a=in]').onclick = () => el.remove(); // vuelve a salir la próxima vez que se abra
+    document.body.appendChild(el);
+  }
+
   // ---------- arranque ----------
   async function boot() {
     try {
@@ -858,6 +875,8 @@
     } catch (e) { console.error(e); }
     applySettings();
     applyBrand();
+    if (S.info.brand && S.info.brand.gone) brandGone(S.info.brand.gone);
+    if (onyx.app.onBrandGone) onyx.app.onBrandGone(brandGone);
     $('#splash .logo-wrap').innerHTML = brandMark();
     if (S.info.platform === 'darwin') document.body.classList.add('mac');
 

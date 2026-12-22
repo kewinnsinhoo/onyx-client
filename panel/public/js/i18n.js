@@ -845,6 +845,7 @@
     "Enlace para un dueño": ["Owner invite link", "Enllaç per a un propietari", "Lien pour un propriétaire"],
     "Nadie todavía. Crea un enlace para su dueño.": ["Nobody yet. Create a link for its owner.", "Encara ningú. Crea un enllaç per al seu propietari.", "Personne pour l’instant. Crée un lien pour son propriétaire."],
     "Studio suspendido": ["Studio suspended", "Studio suspès", "Studio suspendu"],
+    "A quien tenga instalado su launcher le saldrá que ya no está disponible y un botón para descargar Onyx Client.": ["Anyone with their launcher installed will see that it’s no longer available, with a button to download Onyx Client.", "A qui tingui instal·lat el seu launcher li sortirà que ja no està disponible i un botó per descarregar Onyx Client.", "Ceux qui ont installé leur launcher verront qu’il n’est plus disponible, avec un bouton pour télécharger Onyx Client."],
     "Zona peligrosa": ["Danger zone", "Zona perillosa", "Zone dangereuse"],
     "Motivo: {r}": ["Reason: {r}", "Motiu: {r}", "Motif : {r}"],
     "Su equipo solo puede mirar el panel y sus instancias no se pueden jugar.": ["Its team can only view the panel and its instances can’t be played.", "El seu equip només pot mirar el panell i les seves instàncies no es poden jugar.", "Son équipe peut seulement consulter le panel et ses instances ne sont pas jouables."],

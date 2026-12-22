@@ -331,7 +331,7 @@
     });
     const de = $('#del', view);
     if (de) de.onclick = async () => {
-      if (!(await confirmBox({ title: t('¿Borrar {s}?', { s: esc(s.name) }), text: t('Sus instancias dejan de funcionar y su equipo pierde el acceso al panel.'), ok: t('Borrar studio'), danger: true, ico: 'trash' }))) return;
+      if (!(await confirmBox({ title: t('¿Borrar {s}?', { s: esc(s.name) }), text: t('Sus instancias dejan de funcionar y su equipo pierde el acceso al panel.') + (s.brandAllowed ? ' ' + t('A quien tenga instalado su launcher le saldrá que ya no está disponible y un botón para descargar Onyx Client.') : ''), ok: t('Borrar studio'), danger: true, ico: 'trash' }))) return;
       try { await api('DELETE', `/onyx/studios/${encodeURIComponent(sid)}`); toast(t('Studio borrado')); S.me = null; go('/studios'); } catch (e) { fail(e); }
     };
   }

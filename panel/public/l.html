@@ -55,6 +55,11 @@
   let data;
   try { const r = await fetch(`/api/public/brands/${encodeURIComponent(id)}/downloads`); if (!r.ok) throw 0; data = await r.json(); }
   catch { m.innerHTML = '<div class="empty"><h1 style="font-size:30px">Este launcher no existe</h1><p class="tag">Revisa el enlace que te pasaron.</p></div>'; return; }
+  if (data.gone) { // su studio se borró
+    document.title = 'Launcher no disponible';
+    m.innerHTML = `<div class="empty"><h1 style="font-size:30px">${esc(data.gone.name)} ya no está disponible</h1><p class="tag" style="margin:12px auto 24px">El studio ${esc(data.gone.studio)} ha cerrado. Puedes seguir jugando a otros eventos y servidores con Onyx Client.</p><a style="display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border-radius:14px;background:linear-gradient(135deg,#ff6a72,#e3192f 55%,#8f0c1e);color:#fff;font-weight:700;text-decoration:none" href="https://onyxclient.site/">Descargar Onyx Client</a></div>`;
+    return;
+  }
   const b = data.brand, files = data.files || [];
   document.title = `Descargar ${b.name}`;
   if (okUrl(b.icon)) document.getElementById('fav').href = b.icon;

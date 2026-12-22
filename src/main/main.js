@@ -206,6 +206,7 @@ function kickPanelSync(force = false) {
       if (JSON.stringify(list.map(i => [i.id, i.name, i.state, i.banner, i.icon])) !== before) {
         const removed = prev.filter(p => !list.some(i => i.id === p.id)).map(p => p.name);
         send('instances:changed', { list, removed });
+        if (removed.length) checkBrandGone().catch(() => {});
       }
       bgFreshen(); // lo que el studio cambió, se descarga ya en segundo plano
       return sendPendingReferral(acc);
@@ -231,6 +232,8 @@ async function brandInfo() {
   if (!brandLive) { try { brandLive = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { brandLive = {}; } }
   if (panel.enabled() && !brandLive._fresh) {
     const r = await Promise.race([panel.publicGet(`brands/${b.id}`), new Promise(res => setTimeout(() => res(null), 4000))]);
+    // El studio se borró: se recuerda (también sin internet) hasta que el panel diga lo contrario
+    if (r && r.gone) { brandLive = { ...brandLive, gone: { name: String(r.gone.name || ''), studio: String(r.gone.studio || '') } }; try { fs.writeFileSync(file, JSON.stringify(brandLive)); } catch { /* nada */ } }
     if (r && r.brand) { brandLive = { ...r.brand, _fresh: true }; try { fs.writeFileSync(file, JSON.stringify(r.brand)); } catch { /* nada */ } }
   }
   const L = brandLive || {};
@@ -243,9 +246,17 @@ async function brandInfo() {
     logo: (/^https:/.test(L.logo || '') ? L.logo : b.logo) || null,
     background: (/^https:/.test(L.background || '') ? L.background : b.background) || null,
     discord: pick('discord'), web: pick('web'), store: pick('store'),
-    onlyStudio
+    onlyStudio, gone: L.gone || null
   };
 }
+// Con el launcher abierto: ¿sigue existiendo el studio? (cada 10 min y si desaparece una instancia)
+async function checkBrandGone() {
+  if (!config.brand || (brandLive && brandLive.gone)) return;
+  if (brandLive) brandLive._fresh = false;
+  const b = await brandInfo();
+  if (b.gone) send('brand:gone', b.gone);
+}
+if (config.brand) setInterval(() => checkBrandGone().catch(() => {}), 10 * 60e3);
 
 // ---------- utilidades IPC ----------
 function handle(channel, fn) {

@@ -28,7 +28,8 @@ contextBridge.exposeInMainWorld('onyx', {
     openPath: (kind) => call('app:openPath', kind),
     showItem: (p) => call('app:showItem', p),
     relaunch: () => call('app:relaunch'),
-    clearCache: () => call('app:clearCache')
+    clearCache: () => call('app:clearCache'),
+    onBrandGone: (cb) => on('brand:gone', cb)
   },
   settings: {
     get: () => call('settings:get'),

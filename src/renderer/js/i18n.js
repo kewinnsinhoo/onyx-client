@@ -566,6 +566,11 @@
     ['Alguien del staff te ha sacado de la partida.', 'A staff member removed you from the game.', 'Algú de l’staff t’ha tret de la partida.', 'Un membre du staff t’a retiré de la partie.'],
     ['Te han sancionado en esta instancia.', 'You’ve been sanctioned in this instance.', 'T’han sancionat en aquesta instància.', 'Tu as été sanctionné dans cette instance.'],
     ['Esta instancia ya no existe.', 'This instance no longer exists.', 'Aquesta instància ja no existeix.', 'Cette instance n’existe plus.'],
+    ['{s} ya no está disponible', '{s} is no longer available', '{s} ja no està disponible', '{s} n’est plus disponible'],
+    ['Este studio ha cerrado y su launcher deja de funcionar. Descarga Onyx Client para seguir jugando: entra con la misma cuenta y tus capas e insignias siguen ahí.', 'This studio has closed and its launcher no longer works. Download Onyx Client to keep playing: sign in with the same account and your capes and badges are still there.', 'Aquest studio ha tancat i el seu launcher deixa de funcionar. Descarrega Onyx Client per continuar jugant: entra amb el mateix compte i les teves capes i insígnies hi continuen sent.', 'Ce studio a fermé et son launcher ne fonctionne plus. Télécharge Onyx Client pour continuer à jouer : connecte-toi avec le même compte, tes capes et tes insignes sont toujours là.'],
+    ['Descargar Onyx Client', 'Download Onyx Client', 'Descarregar Onyx Client', 'Télécharger Onyx Client'],
+    ['Cerrar el launcher', 'Close the launcher', 'Tancar el launcher', 'Fermer le launcher'],
+    ['Entrar igualmente', 'Open it anyway', 'Entrar igualment', 'Entrer quand même'],
     ['Noche estrellada', 'Starry night', 'Nit estelada', 'Nuit étoilée'],
     ['Neón', 'Neon', 'Neó', 'Néon'],
     ['Rosa', 'Pink', 'Rosa', 'Rose'],
@@ -857,7 +862,7 @@
   // Launcher de marca: donde pone «Onyx» se escribe el nombre de la marca («Onyx Client» → «Nova Launcher»,
   // «Onyx» → «Nova», «OnyxGuard» → «NovaGuard»). Menos en las frases que hablan de Onyx a propósito.
   let BR = null;
-  const KEEP = new Set(['Launcher de {s} · con la tecnología de Onyx Client', 'Este código es de otro studio. Úsalo en Onyx Client.', 'Creó Onyx Client']);
+  const KEEP = new Set(['Launcher de {s} · con la tecnología de Onyx Client', 'Este código es de otro studio. Úsalo en Onyx Client.', 'Creó Onyx Client', 'Descargar Onyx Client', 'Este studio ha cerrado y su launcher deja de funcionar. Descarga Onyx Client para seguir jugando: entra con la misma cuenta y tus capas e insignias siguen ahí.']);
   window.I18N.brand = (name) => {
     const full = String(name || '').trim();
     if (!full) { BR = null; return; }

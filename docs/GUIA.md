@@ -418,6 +418,9 @@ Para que se cuenten solos:
 - Conserva su nombre, su enlace de descarga (`panel.onyxclient.site/l/<launcher>`) y sus instaladores, y se recompila solo para quedar conectado al studio nuevo.
 - Un studio solo puede tener un launcher. Si el studio no existe, se crea antes en **Onyx → Studios → Nuevo studio**.
 
+## Si se borra un studio con launcher propio (desde la 1.9.1)
+Quien tenga su launcher instalado ve una pantalla «<studio> ya no está disponible» con el botón **Descargar Onyx Client** (también en su página de descarga). Sale al abrirlo y, si estaba abierto, en menos de un minuto o dos. Hace falta que el launcher se haya actualizado a la 1.9.1 o más nueva. Si solo quieres cambiarlo de studio, usa **Launchers → Mover** antes de borrar.
+
 ## Launcher de marca: todo con la marca (desde la 1.8.8)
 
 - Los textos dicen el nombre de la marca: «Onyx Client» → nombre completo (p. ej. «Nova Launcher»), «Onyx» → nombre corto («Nova»), «OnyxGuard» → «NovaGuard». Solo dos frases siguen hablando de Onyx a propósito: «con la tecnología de Onyx Client» y «Este código es de otro studio. Úsalo en Onyx Client.».

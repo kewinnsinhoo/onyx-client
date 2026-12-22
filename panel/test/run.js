@@ -628,6 +628,18 @@ await test('Launcher de marca: el Creador lo mueve a otro studio (conserva enlac
   delete env.GITHUB_TOKEN; delete env.GITHUB_FETCH;
 });
 
+await test('Launcher de marca: si se borra su studio, el launcher y su página mandan a Onyx Client', async () => {
+  const br = (await call('GET', '/api/onyx/brands', { cookie: creator })).data.brands.find(b => b.id === 'nova-launcher');
+  assert.ok((await call('GET', '/api/public/brands/nova-launcher')).data.brand, 'antes: normal');
+  assert.strictEqual((await call('GET', '/api/public/brands/nova-launcher')).data.gone, undefined);
+  assert.strictEqual((await call('DELETE', `/api/onyx/studios/${br.studio}`, { cookie: creator })).status, 200);
+  const gone = { brand: null, gone: { name: 'Nova Launcher', studio: 'Nova Studios Prueba' } };
+  for (const p of ['', '/downloads']) { const r = await call('GET', '/api/public/brands/nova-launcher' + p); assert.deepStrictEqual([r.status, r.data], [200, gone]); }
+  assert.strictEqual((await call('GET', '/api/public/brands/nova-launcher/build')).status, 404, 'ya no se fabrica');
+  assert.strictEqual((await call('GET', '/api/public/brands/no-existe')).status, 404, 'uno que nunca existió: 404');
+  assert.ok(!(await call('GET', '/api/public/brands')).data.brands.some(b => b.id === 'nova-launcher'));
+});
+
 await test('Onyx Skins: skins en los servidores (premium y no premium)', async () => {
   // opción de la instancia (activada por defecto; las instancias antiguas sin el campo también)
   assert.strictEqual(defaults().kopiSkins, true);
