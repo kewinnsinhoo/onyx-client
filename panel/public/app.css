@@ -63,7 +63,8 @@ img { display: block; max-width: 100%; }
 .main { min-width: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 14px 28px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .search { flex: 0 1 340px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
-.search input { flex: 1; border: 0; background: none; outline: none; color: var(--text); }
+.search svg { width: 17px; height: 17px; flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); }
 .search kbd { white-space: nowrap; font: 600 11px "JetBrains Mono", ui-monospace, monospace; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 5px; }
 .top .grow { flex: 1; }
 .page { width: min(1120px, 100%); margin: 0 auto; padding: 30px 28px 120px; }

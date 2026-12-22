@@ -164,7 +164,12 @@ export async function creatorBrandsApi(c, sub, m, action) {
   if (!sub && m === 'GET') {
     const rows = (await env.DB.prepare('SELECT b.*, s.name AS studio_name FROM brands b JOIN studios s ON s.id = b.studio_id WHERE s.deleted_at IS NULL ORDER BY b.created_at').all()).results;
     const out = [];
-    for (const r of rows) out.push({ id: r.id, name: r.name, studio: r.studio_id, studioName: r.studio_name, builtVersion: r.built_version, run: await lastRun(env, r.id) });
+    for (const r of rows) {
+      // La versión publicada de verdad (los recompilados automáticos no pasan por el panel)
+      const [run, dl] = await Promise.all([lastRun(env, r.id), downloads(env, r.id)]);
+      if (dl.version && dl.version !== r.built_version) await env.DB.prepare('UPDATE brands SET built_version = ? WHERE id = ?').bind(dl.version, r.id).run();
+      out.push({ id: r.id, name: r.name, studio: r.studio_id, studioName: r.studio_name, builtVersion: dl.version || r.built_version, run });
+    }
     return json({ brands: out, repo: repo(env), github: !!env.GITHUB_TOKEN });
   }
   // Mover un launcher a otro studio (solo el Creador): conserva su nombre, su enlace y sus instaladores, y se
