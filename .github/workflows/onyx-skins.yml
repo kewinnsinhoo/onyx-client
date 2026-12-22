@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          V=$(grep -m1 "version = '" server-plugins/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
+          V=$(grep -m1 "VERSION = \"" server-plugins/common/src/site/onyxclient/onyxskins/SkinService.java | sed 's/.*"\(.*\)".*/\1/')
           TAG="onyx-skins-v$V"
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title "Onyx Skins $V" \
