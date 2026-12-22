@@ -584,7 +584,13 @@ CREATE TABLE discord_link_starts (
   ('kewinsinho', 'wood', 'Kewinsinho', 'gift', 'kopi', 'Kopi', 1796839057087),
   ('kewinsinho', 'brick', 'Kewinsinho', 'gift', 'kopi', 'Kopi', 1796839057087),
   ('kewinsinho', 'pink', 'Kewinsinho', 'gift', 'kopi', 'Kopi', 1796839057087)
-  ON CONFLICT(player_key, cape_id) DO NOTHING`
+  ON CONFLICT(player_key, cape_id) DO NOTHING`,
+  // La plataforma pasa a llamarse Onyx: el studio principal, quién regaló las capas y los avisos ya escritos
+  `UPDATE studios SET name = 'Onyx Studios' WHERE id = 'onyx-studios' AND name IN ('Kopi Studio', 'Kopi Studios');
+UPDATE studios SET logo = 'https://onyxclient.site/img/onyx-icon.png' WHERE id = 'onyx-studios';
+UPDATE cape_owned SET granted_by_name = 'Onyx' WHERE granted_by_name = 'Kopi';
+UPDATE look_owned SET granted_by_name = 'Onyx' WHERE granted_by_name = 'Kopi';
+UPDATE notices SET title = REPLACE(REPLACE(title, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx'), body = REPLACE(REPLACE(body, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx') WHERE title LIKE '%Kopi%' OR body LIKE '%Kopi%'`
 ];
 
 export function statements(sql) {

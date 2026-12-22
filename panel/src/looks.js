@@ -11,7 +11,7 @@ import { json, fail, now, playerKey, NAME_RE, readJson, str } from './util.js';
 import { audit } from './onyx.js';
 import { checkOwner } from './capes.js';
 
-const ART = globalThis.KopiCosmetics;
+const ART = globalThis.OnyxCosmetics;
 const KINDS = { frame: { list: ART.FRAMES, get: ART.getFrame, col: 'frame' }, bg: { list: ART.BGS, get: ART.getBg, col: 'bg' } };
 const kindOf = (k) => KINDS[k] || fail(404, 'kind', 'Eso no existe');
 

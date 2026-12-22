@@ -1,4 +1,4 @@
-// Conexión con el panel de Kopi (panel.onyxclient.site): códigos, acceso, horarios y jugadores en vivo.
+// Conexión con el panel de Onyx (panel.onyxclient.site): códigos, acceso, horarios y jugadores en vivo.
 // El jugador se identifica igual que en un servidor de Minecraft:
 //   1) el panel da un "serverId"  2) el launcher hace join en Mojang con la cuenta  3) el panel lo comprueba.
 // Las cuentas offline entran solo con su nombre (sin verificar).
@@ -27,8 +27,8 @@ class PanelError extends Error {
 }
 
 const MESSAGES = {
-  db_limit: 'El panel de Kopi ha llegado a su límite de hoy. Vuelve a funcionar solo en unas horas (a las 00:00 UTC).',
-  server: 'El panel de Kopi tuvo un problema. Inténtalo de nuevo en un momento.',
+  db_limit: 'El panel de Onyx ha llegado a su límite de hoy. Vuelve a funcionar solo en unas horas (a las 00:00 UTC).',
+  server: 'El panel de Onyx tuvo un problema. Inténtalo de nuevo en un momento.',
   banned: 'No puedes entrar a esta instancia',
   no_access: 'Ya no tienes acceso a esta instancia',
   premium: 'Esta instancia es Premium: inicia sesión con una cuenta de Microsoft que tenga Minecraft.',
@@ -69,7 +69,7 @@ function toError(body, status) {
   if (/^discord_/.test(code)) { vars.label = (body && body.label) || 'del evento'; vars.invite = (body && body.invite) || null; }
   let msg = MESSAGES[code];
   if (code === 'locked' && body.message && typeof body.message === 'string') msg = body.message;
-  if (!msg) msg = (body && body.message) || 'El panel de Kopi no respondió bien. Inténtalo más tarde.';
+  if (!msg) msg = (body && body.message) || 'El panel de Onyx no respondió bien. Inténtalo más tarde.';
   const e = new PanelError(msg, code, vars, status);
   e.predownload = !!(body && body.predownload);
   return e;
@@ -100,7 +100,7 @@ async function request(method, rel, { body, raw, token, timeout = 15000 } = {}) 
       signal: AbortSignal.timeout(timeout)
     });
   } catch (e) {
-    throw new PanelError('No se pudo conectar con el panel de Kopi. Revisa tu conexión.', 'offline');
+    throw new PanelError('No se pudo conectar con el panel de Onyx. Revisa tu conexión.', 'offline');
   }
   let j = null;
   try { j = await res.json(); } catch { /* sin cuerpo */ }
@@ -171,7 +171,7 @@ const beat = (account, play) => call(account, 'POST', 'beat', { play });
 const endPlay = (account, play) => call(account, 'POST', 'end', { play });
 const sendPerf = (account, play, perf) => call(account, 'POST', 'perf', { play, ...perf });
 const referral = (account, studio) => call(account, 'POST', 'referral', { studio });
-// KopiGuard: avisos de lo que se vio durante la partida → { saved, kick }
+// OnyxGuard: avisos de lo que se vio durante la partida → { saved, kick }
 const guardReport = (account, play, events) => call(account, 'POST', 'guard', { play, events });
 // La foto (JPEG) o el vídeo (WebM) de una detección, tal cual
 const guardMedia = (account, play, event, kind, buf) =>
@@ -182,7 +182,7 @@ const guardFrame = (account, play, frame, hd) => call(account, 'POST', 'guard/fr
 // Vídeo en directo: la respuesta a la propuesta del navegador del staff (null = no se pudo)
 const guardRtc = (account, play, id, answer) => call(account, 'POST', 'guard/rtc', { play, id, answer: answer || null });
 
-// Kopi Skins: sube la skin de una cuenta no premium para que se vea en los servidores con el plugin.
+// Onyx Skins: sube la skin de una cuenta no premium para que se vea en los servidores con el plugin.
 // Solo si cambió desde la última vez. skin = { png (base64), variant } o null para quitarla.
 const crypto = require('crypto');
 async function syncSkin(account, key, skin) {
@@ -199,10 +199,10 @@ async function syncSkin(account, key, skin) {
   return { ok: true };
 }
 
-// Capas de Kopi: las que tiene el jugador ({ owned: [ids], worn: id|null }) y ponerse una (id o null para quitarla).
+// Capas de Onyx: las que tiene el jugador ({ owned: [ids], worn: id|null }) y ponerse una (id o null para quitarla).
 // Las cuentas no premium se protegen con la misma clave secreta que su skin.
-const kopiCapes = (account) => call(account, 'GET', 'capes');
-const wearKopiCape = (account, key, id) => call(account, 'POST', 'cape', { key, id: id || null });
+const onyxCapes = (account) => call(account, 'GET', 'capes');
+const wearOnyxCape = (account, key, id) => call(account, 'POST', 'cape', { key, id: id || null });
 // Marcos y fondos de perfil: los que tiene ({ owned: { frame: [], bg: [] }, worn: { frame, bg } }) y ponérselos
 const looks = (account) => call(account, 'GET', 'looks');
 const wearLook = (account, key, look) => call(account, 'POST', 'look', { key, ...look });
@@ -258,7 +258,7 @@ function heartbeat(account, play, everySec, onKick, onBeat) {
     try {
       const r = await beat(account, play);
       if (r && r.kick && !ended) { clearInterval(iv); onKick(r.why || null); }
-      else if (r && !ended && onBeat) onBeat(r); // p. ej. KopiGuard: alguien quiere ver la cámara
+      else if (r && !ended && onBeat) onBeat(r); // p. ej. OnyxGuard: alguien quiere ver la cámara
     } catch (e) { log.warn('[panel] latido:', e.message); }
   }, Math.max(15, everySec || 60) * 1000);
   return () => {
@@ -268,4 +268,4 @@ function heartbeat(account, play, everySec, onKick, onBeat) {
   };
 }
 
-module.exports = { init, enabled, base, onlineIn, preport, preportShot, publicProfile, setPublicProfile, badges, setShowcase, streamChannels, saveChannels, markLive, liveOf, redeem, listInstances, getInstance, startPlay, beat, endPlay, sendPerf, referral, syncSkin, kopiCapes, wearKopiCape, looks, wearLook, spinState, spinGo, discordStatus, discordLink, discordUnlink, hello, sendReport, guardReport, guardMedia, guardFrame, guardRtc, heartbeat, publicGet, token, PanelError, MESSAGES, toError };
+module.exports = { init, enabled, base, onlineIn, preport, preportShot, publicProfile, setPublicProfile, badges, setShowcase, streamChannels, saveChannels, markLive, liveOf, redeem, listInstances, getInstance, startPlay, beat, endPlay, sendPerf, referral, syncSkin, onyxCapes, wearOnyxCape, looks, wearLook, spinState, spinGo, discordStatus, discordLink, discordUnlink, hello, sendReport, guardReport, guardMedia, guardFrame, guardRtc, heartbeat, publicGet, token, PanelError, MESSAGES, toError };

@@ -91,17 +91,17 @@ export async function linkCallback(env, u, saved, redirectUri) {
     avatar = excluded.avatar, secret = excluded.secret, roles = '{}', linked_at = excluded.linked_at`)
     .bind(start.player_key, start.player_name, String(me.id), String(me.global_name || me.username || 'Discord').slice(0, 40), avatar, secret, now()).run();
   await env.DB.prepare('DELETE FROM discord_link_starts WHERE token_hash = ?').bind(th).run();
-  return page('¡Discord vinculado!', `Tu cuenta de Discord «${me.global_name || me.username}» ya está unida a ${start.player_name} en Kopi. Ya puedes cerrar esta pestaña y volver al launcher.`, true);
+  return page('¡Discord vinculado!', `Tu cuenta de Discord «${me.global_name || me.username}» ya está unida a ${start.player_name} en Onyx. Ya puedes cerrar esta pestaña y volver al launcher.`, true);
 }
 
 // Una página sencilla (el jugador la ve en su navegador)
 function page(title, text, ok) {
   const e = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const body = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} · Kopi</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 0,#3b1a52,#0b0710 70%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f4eefa}
+  const body = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} · Onyx</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 0,#4a0c18,#100909 70%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f4eefa}
 .c{max-width:420px;margin:24px;padding:34px 30px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:center;box-shadow:0 30px 80px -30px #000}
-.i{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:${ok ? 'linear-gradient(135deg,#5865f2,#8b5cf6)' : 'rgba(255,255,255,.08)'}}
-h1{margin:0 0 10px;font-size:22px}p{margin:0;color:#c9bdd8;line-height:1.55}</style></head>
+.i{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:${ok ? 'linear-gradient(135deg,#5865f2,#cf1328)' : 'rgba(255,255,255,.08)'}}
+h1{margin:0 0 10px;font-size:22px}p{margin:0;color:#d8c4c6;line-height:1.55}</style></head>
 <body><div class="c"><div class="i">${ok ? '✓' : '!'}</div><h1>${e(title)}</h1><p>${e(text)}</p></div></body></html>`;
   return new Response(body, { status: ok ? 200 : 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Set-Cookie': 'onyx_oauth=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' } });
 }

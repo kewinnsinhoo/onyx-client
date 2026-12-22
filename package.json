@@ -1,11 +1,11 @@
 {
   "name": "onyx-client",
-  "productName": "Kopi Client",
-  "version": "1.8.28",
-  "description": "Launcher de Minecraft de Kopi Studio",
+  "productName": "Onyx Client",
+  "version": "1.9.0",
+  "description": "Launcher de Minecraft de Onyx Studios",
   "main": "src/main/main.js",
   "author": {
-    "name": "Kopi Studio",
+    "name": "Onyx Studios",
     "email": "onyx@users.noreply.github.com"
   },
   "license": "UNLICENSED",
@@ -28,8 +28,8 @@
   "build": {
     "afterPack": "scripts/mac-adhoc-sign.js",
     "appId": "com.onyxstudios.client",
-    "productName": "Kopi Client",
-    "copyright": "© Kopi Studio",
+    "productName": "Onyx Client",
+    "copyright": "© Onyx Studios",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -61,7 +61,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Kopi-Client-Setup-${version}.${ext}"
+      "artifactName": "Onyx-Client-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -69,7 +69,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Kopi Client"
+      "shortcutName": "Onyx Client"
     },
     "mac": {
       "target": [
@@ -93,7 +93,7 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Kopi-Client-${version}-${arch}.${ext}"
+      "artifactName": "Onyx-Client-${version}-${arch}.${ext}"
     },
     "linux": {
       "target": [
@@ -106,7 +106,7 @@
       ],
       "icon": "build/icon.png",
       "category": "Game",
-      "artifactName": "Kopi-Client-${version}.${ext}"
+      "artifactName": "Onyx-Client-${version}.${ext}"
     }
   }
 }

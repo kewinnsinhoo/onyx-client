@@ -1,4 +1,4 @@
-// KopiGuard: el vigilante del launcher mientras se juega (solo si el studio lo activó en la instancia).
+// OnyxGuard: el vigilante del launcher mientras se juega (solo si el studio lo activó en la instancia).
 //
 // Avisa al panel de:
 //   mod      → un mod que no es del studio (al empezar o añadido durante la partida)
@@ -17,11 +17,11 @@ const Sync = require('./sync');
 const GAME_WRITES = /^(options\.txt|optionsof\.txt|optionsshaders\.txt|servers\.dat(_old)?|usercache\.json|usernamecache\.json|realms_persistence\.json|command_history\.txt|hotbar\.nbt|patchouli_data\.json|launcher_profiles\.json)$|^(logs|crash-reports|screenshots|saves|backups|debug|downloads|\.fabric|\.cache|\.mixin\.out|journeymap\/data|xaero|schematics)\//i;
 const PACK_DIRS = ['resourcepacks', 'shaderpacks'];
 // Programas que nunca cuentan aunque su ventana diga «auto clicker» (un vídeo en el navegador, un chat…)
-const SAFE_APPS = /^(chrome|msedge|firefox|opera|opera_gx|brave|vivaldi|safari|arc|discord|discordptb|discordcanary|explorer|finder|code|notepad|notepad\+\+|obs|obs64|obs32|streamlabs|spotify|steam|steamwebhelper|telegram|whatsapp|slack|teams|zoom|javaw?|minecraft|kopi client|onyx client|electron)(\.exe)?$/i;
+const SAFE_APPS = /^(chrome|msedge|firefox|opera|opera_gx|brave|vivaldi|safari|arc|discord|discordptb|discordcanary|explorer|finder|code|notepad|notepad\+\+|obs|obs64|obs32|streamlabs|spotify|steam|steamwebhelper|telegram|whatsapp|slack|teams|zoom|javaw?|minecraft|onyx client|onyx client|electron)(\.exe)?$/i;
 
 const squash = (v) => String(v || '').toLowerCase().replace(/[\s_.-]+/g, '');
 const isJar = (rel) => /\.jar$/i.test(rel);
-const isKopi = (rel) => /^kopi-(skins|perf|friends)-/i.test(path.posix.basename(rel));
+const isOnyx = (rel) => /^(onyx|kopi)-(skins|perf|friends)-/i.test(path.posix.basename(rel));
 const under = (rel, base) => rel === base || rel.startsWith(base + '/');
 const packOf = (rel) => { const [top, name] = rel.split('/'); return PACK_DIRS.includes(top) && name ? `${top}/${name}` : null; };
 
@@ -37,7 +37,7 @@ function shortHash(abs) {
 function foreign(gameDir, managed, { packsOk } = {}) {
   const own = new Set((managed || []).map(r => Sync.norm(r)).filter(Boolean).map(r => r.toLowerCase()));
   const files = Sync.listFiles(gameDir);
-  const mods = files.filter(r => under(r, 'mods') && isJar(r) && !isKopi(r) && !own.has(r.toLowerCase()));
+  const mods = files.filter(r => under(r, 'mods') && isJar(r) && !isOnyx(r) && !own.has(r.toLowerCase()));
   const packs = packsOk ? [] : [...new Set(files.map(packOf).filter(Boolean))].filter(p => ![...own].some(o => o === p.toLowerCase() || o.startsWith(p.toLowerCase() + '/')));
   return { mods, packs };
 }
@@ -62,7 +62,7 @@ function compare(gameDir, before, after, managed, { packsOk } = {}) {
   for (const [rel, st] of after) {
     const old = before.get(rel);
     if (old === undefined) {
-      if (under(rel, 'mods')) { if (isJar(rel) && !isKopi(rel)) mods.push(rel); }
+      if (under(rel, 'mods')) { if (isJar(rel) && !isOnyx(rel)) mods.push(rel); }
       else if (packOf(rel)) { if (!packsOk && !own.has(rel)) packs.add(packOf(rel)); }
       else if (under(rel, 'config') && !own.has(rel)) fresh.push(rel);
     } else if (old !== st && own.has(rel) && !under(rel, 'mods')) {

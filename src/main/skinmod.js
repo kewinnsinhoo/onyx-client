@@ -1,18 +1,18 @@
-// Skins de Kopi en el juego: pone solo el mod CustomSkinLoader (de Modrinth) en las instancias con
+// Skins de Onyx en el juego: pone solo el mod CustomSkinLoader (de Modrinth) en las instancias con
 // Fabric, Quilt, Forge o NeoForge, en la versión que toca, y lo configura así:
 //   1) Mojang  → la skin real de los premium (se pide desde el PC del jugador)
-//   2) Kopi    → la skin que cada jugador no premium eligió en Kopi Client (panel /csl/)
+//   2) Onyx    → la skin que cada jugador no premium eligió en Onyx Client (panel /csl/)
 // Así todos ven las skins en cualquier servidor, también en modo offline, sin instalar nada en el servidor.
-// Capas de Kopi: CustomSkinLoader enseña la capa quieta. En Fabric, si existe para esa versión, se pone
+// Capas de Onyx: CustomSkinLoader enseña la capa quieta. En Fabric, si existe para esa versión, se pone
 // también el mod Cape Provider, que la enseña ANIMADA (panel /capes/<nombre>.png).
-// Fabric API: una sola copia para los mods de Kopi que la necesitan (capas y modo rendimiento), ver ensureFabricApi.
-// Los mods se guardan como mods/kopi-skins-*.jar: la sincronización de archivos del studio no los borra.
+// Fabric API: una sola copia para los mods de Onyx que la necesitan (capas y modo rendimiento), ver ensureFabricApi.
+// Los mods se guardan como mods/onyx-skins-*.jar: la sincronización de archivos del studio no los borra.
 const fs = require('fs');
 const path = require('path');
 const log = require('./logger');
 
 const PROJECT = 'idMHQ4n2'; // CustomSkinLoader en Modrinth
-const PREFIX = 'kopi-skins-';
+const PREFIX = 'onyx-skins-';
 const CSL = PREFIX + 'customskinloader-';
 const CAPES = PREFIX + 'cape-provider-';   // Cape Provider (capas animadas, solo Fabric)
 const FAPI = PREFIX + 'fabric-api-';       // Fabric API, solo si la instancia no la trae (Cape Provider la necesita)
@@ -21,8 +21,25 @@ const CAPE_CONFLICTS = /^(capes|minecraftcapes|capemod|cicada|bettercapes)[-_ .]
 const LOADERS = ['fabric', 'quilt', 'forge', 'neoforge'];
 const DAY = 864e5;
 
+// Lo que pone el launcher en mods/ (antes de la 1.9.0 se llamaba kopi-…)
+const OURS = /^(onyx|kopi)-(skins|perf|friends)-/;
+// Los mods que puso el launcher con el nombre antiguo pasan al nuevo: ni se descargan otra vez ni quedan dos copias
+function renameOld(gameDir) {
+  const dir = path.join(gameDir, 'mods');
+  let list = [];
+  try { list = fs.readdirSync(dir).filter(f => /^kopi-(skins|perf|friends)-/.test(f)); } catch { return 0; }
+  for (const f of list) {
+    const from = path.join(dir, f), to = path.join(dir, f.replace(/^kopi-/, 'onyx-'));
+    try { if (fs.existsSync(to)) fs.unlinkSync(from); else fs.renameSync(from, to); } catch { /* en uso: la próxima vez */ }
+  }
+  return list.length;
+}
+function renameOldCache(root, name) {
+  try { const a = path.join(root, 'cache', `kopi-${name}.json`), b = path.join(root, 'cache', `onyx-${name}.json`); if (fs.existsSync(a) && !fs.existsSync(b)) fs.renameSync(a, b); } catch { /* nada */ }
+}
+
 let cacheFile = null;
-function init(root) { cacheFile = path.join(root, 'cache', 'kopi-skins.json'); }
+function init(root) { renameOldCache(root, 'skins'); renameOldCache(root, 'perf'); cacheFile = path.join(root, 'cache', 'onyx-skins.json'); }
 
 function readCache() { try { return JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch { return {}; } }
 function writeCache(c) { try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(c, null, 2)); } catch { /* nada */ } }
@@ -55,7 +72,7 @@ async function resolve(mc, loader, fetchJson, project = PROJECT) {
 
 // Configura CustomSkinLoader. Orden (el primero que tenga skin gana):
 //  1) la skin que ya manda el servidor (servidores premium o con SkinsRestorer): no hace falta preguntar a nadie;
-//  2) Kopi: la skin elegida en el launcher por jugadores no premium;
+//  2) Onyx: la skin elegida en el launcher por jugadores no premium;
 //  3) Mojang: la skin oficial de las cuentas premium.
 // Si Mojang contesta "demasiadas peticiones" (429), se usa la última skin conocida del jugador (caché local).
 // Respeta el resto de ajustes del jugador.
@@ -64,15 +81,15 @@ function writeConfig(gameDir, panelBase) {
   let cfg = {};
   try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch { cfg = {}; }
   const others = (Array.isArray(cfg.loadlist) ? cfg.loadlist : [])
-    .filter(x => x && !['gameprofile', 'mojang', 'kopi'].includes(String(x.name || '').toLowerCase()));
+    .filter(x => x && !['gameprofile', 'mojang', 'onyx', 'kopi'].includes(String(x.name || '').toLowerCase()));
   cfg.enable = true;
   cfg.enableCape = true;
-  cfg.forceLoadAllTextures = true; // seguir buscando aunque ya tenga skin: la capa de Kopi puede venir de otro sitio
+  cfg.forceLoadAllTextures = true; // seguir buscando aunque ya tenga skin: la capa de Onyx puede venir de otro sitio
   cfg.enableLocalProfileCache = true;
   if (!(Number(cfg.cacheExpiry) >= 120)) cfg.cacheExpiry = 120;
   cfg.loadlist = [
     { name: 'GameProfile', type: 'GameProfile' },
-    { name: 'Kopi', type: 'CustomSkinAPI', root: `${panelBase}/csl/` },
+    { name: 'Onyx', type: 'CustomSkinAPI', root: `${panelBase}/csl/` },
     { name: 'Mojang', type: 'MojangAPI' },
     ...others
   ];
@@ -85,18 +102,18 @@ function ours(dir, prefix = PREFIX) {
 }
 const jarName = (prefix, version) => `${prefix}${String(version).replace(/[^A-Za-z0-9._+-]/g, '_')}.jar`;
 
-// Configura Cape Provider: la capa de Kopi primero; respeta el resto de ajustes del jugador.
+// Configura Cape Provider: la capa de Onyx primero; respeta el resto de ajustes del jugador.
 //  - validateProfile: false → también busca capas de jugadores no premium (servidores offline)
 //  - textureResolverId 'sprite' → la imagen trae los fotogramas uno debajo de otro (animada)
 function writeCapeConfig(gameDir, panelBase) {
   const file = path.join(gameDir, 'config', 'cape-provider', 'config.json');
   let cfg = {};
   try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch { cfg = {}; }
-  const kopi = { id: 'kopi', name: 'Kopi Client', uriTemplate: `${panelBase}/capes/$name.png`, textureResolverId: 'sprite', homepage: 'https://onyxclient.site' };
-  const others = (Array.isArray(cfg.remoteCustomProviders) ? cfg.remoteCustomProviders : []).filter(x => x && x.id !== 'kopi');
-  cfg.remoteCustomProviders = [kopi, ...others];
-  const active = Array.isArray(cfg.activeProviderIds) ? cfg.activeProviderIds.filter(x => x !== 'kopi') : ['minecraftcapes'];
-  cfg.activeProviderIds = ['kopi', ...active];
+  const provider = { id: 'onyx', name: 'Onyx Client', uriTemplate: `${panelBase}/capes/$name.png`, textureResolverId: 'sprite', homepage: 'https://onyxclient.site' };
+  const others = (Array.isArray(cfg.remoteCustomProviders) ? cfg.remoteCustomProviders : []).filter(x => x && !['onyx', 'kopi'].includes(x.id));
+  cfg.remoteCustomProviders = [provider, ...others];
+  const active = Array.isArray(cfg.activeProviderIds) ? cfg.activeProviderIds.filter(x => x !== 'onyx' && x !== 'kopi') : ['minecraftcapes'];
+  cfg.activeProviderIds = ['onyx', ...active];
   cfg.validateProfile = false;
   if (cfg.useDefaultProvider === undefined) cfg.useDefaultProvider = true;
   if (cfg.enableElytraTexture === undefined) cfg.enableElytraTexture = true;
@@ -105,8 +122,8 @@ function writeCapeConfig(gameDir, panelBase) {
   fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
 }
 
-// Mods del studio (no nuestros): ni kopi-skins-* ni kopi-perf-*
-const studioJars = (modsDir) => { try { return fs.readdirSync(modsDir).filter(f => f.endsWith('.jar') && !f.startsWith(PREFIX) && !f.startsWith('kopi-perf-')); } catch { return []; } };
+// Mods del studio (no nuestros): ni onyx-skins-* ni onyx-perf-*
+const studioJars = (modsDir) => { try { return fs.readdirSync(modsDir).filter(f => f.endsWith('.jar') && !OURS.test(f)); } catch { return []; } };
 const cleanOurs = (modsDir, prefix, keep) => { for (const f of ours(modsDir, prefix)) if (f !== keep) { try { fs.unlinkSync(path.join(modsDir, f)); } catch { /* nada */ } } };
 
 // Capas animadas (solo Fabric): Cape Provider. Si necesita Fabric API y el studio no la trae, lo avisa
@@ -138,8 +155,8 @@ async function ensureCapes(gameDir, { mc, type, panelBase }, deps) {
   }
 }
 
-// Fabric API: UNA sola copia para todos los mods de Kopi que la necesitan (capas y modo rendimiento).
-// La del studio si la trae; si no, la nuestra (kopi-skins-fabric-api-*.jar) solo si alguien la necesita.
+// Fabric API: UNA sola copia para todos los mods de Onyx que la necesitan (capas y modo rendimiento).
+// La del studio si la trae; si no, la nuestra (onyx-skins-fabric-api-*.jar) solo si alguien la necesita.
 // → el nombre del archivo, 'studio' o null (no hay)
 async function ensureFabricApi(gameDir, { mc, type }, need, deps) {
   const modsDir = path.join(gameDir, 'mods');
@@ -164,7 +181,7 @@ async function ensureFabricApi(gameDir, { mc, type }, need, deps) {
 /**
  * Deja el mod listo (o lo quita si la instancia no lo quiere). Nunca impide jugar: si algo falla, se avisa en el registro.
  * opts: { mc, loader, enabled, panelBase, needFabricApi }   deps: { fetchJson, downloadFile } (para las pruebas)
- * needFabricApi: otro mod de Kopi (modo rendimiento) también necesita Fabric API.
+ * needFabricApi: otro mod de Onyx (modo rendimiento) también necesita Fabric API.
  * → { status, capes, fabricApi: nombre | 'studio' | null }
  */
 async function ensure(gameDir, opts, deps) {
@@ -209,4 +226,4 @@ async function ensureSkins(gameDir, { mc, loader, enabled = true, panelBase, cap
   }
 }
 
-module.exports = { init, ensure, writeConfig, writeCapeConfig, PREFIX };
+module.exports = { init, ensure, renameOld, writeConfig, writeCapeConfig, PREFIX };

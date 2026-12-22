@@ -1,9 +1,9 @@
-// Marcos y fondos de perfil de Kopi: el DIBUJO de cada uno (SVG animado, sin CSS propio).
-//  - Marco: va alrededor de la cara del jugador (avatar cuadrado). KopiCosmetics.wrap(htmlDeLaCara, id, px)
-//  - Fondo: va detrás de la tarjeta del perfil. KopiCosmetics.bgLayer(id) → primer hijo de la tarjeta
+// Marcos y fondos de perfil de Onyx: el DIBUJO de cada uno (SVG animado, sin CSS propio).
+//  - Marco: va alrededor de la cara del jugador (avatar cuadrado). OnyxCosmetics.wrap(htmlDeLaCara, id, px)
+//  - Fondo: va detrás de la tarjeta del perfil. OnyxCosmetics.bgLayer(id) → primer hijo de la tarjeta
 //    (la tarjeta necesita position: relative; isolation: isolate; overflow: hidden).
 // Hay tres copias IGUALES: src/renderer/js/cosmetics.js (launcher), panel/public/js/cosmetics.js (panel y
-// servidor) y web/assets/kopi-cosmetics.js (perfil web). Una prueba comprueba que son iguales.
+// servidor) y web/assets/onyx-cosmetics.js (perfil web). Una prueba comprueba que son iguales.
 (function () {
   let seq = 0;
   const uid = () => 'kc' + (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
@@ -91,7 +91,7 @@
         ${twinkle(24, -26, 4, '#fffbeb', 2.2, 0)}${twinkle(78, -28, 4, '#fffbeb', 2.6, 1.1)}`
     },
     {
-      id: 'team', name: 'Equipo Kopi', rarity: 'legendary', badge: 'kopi-team',
+      id: 'team', name: 'Equipo Onyx', rarity: 'legendary', badge: 'kopi-team',
       draw: (u) => `<defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fbf"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ff6fbf"/>${rot(5)}</linearGradient>${glow(u + 'f', 2.6)}</defs>
         <g filter="url(#${u}f)">${ring(`url(#${u}g)`, 7)}${orbit('#ffe4f3', 2.4, 6, 0)}${orbit('#f0abfc', 2.4, 6, -3)}</g>
         ${twinkle(-10, -8, 5, '#ffc6e6', 2.2, 0)}${twinkle(110, 108, 5, '#e9d5ff', 2.6, 1)}`
@@ -225,6 +225,6 @@
       <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${b.draw(uid())}</svg></div>`;
   }
 
-  globalThis.KopiCosmetics = { FRAMES, BGS, RARITY, getFrame: getF, getBg: getB, frameSvg, wrap, bgLayer,
+  globalThis.OnyxCosmetics = { FRAMES, BGS, RARITY, getFrame: getF, getBg: getB, frameSvg, wrap, bgLayer,
     FRAME_IDS: FRAMES.map(f => f.id), BG_IDS: BGS.map(b => b.id) };
 })();

@@ -17,7 +17,7 @@ function cert(host) {
 }
 
 (async () => {
-  const a = await (await fetch(`${P}/api/l/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'KopiDiagnostico' }) })).json();
+  const a = await (await fetch(`${P}/api/l/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'OnyxDiagnostico' }) })).json();
   const H = { Authorization: `Bearer ${a.token}` };
   const list = (await (await fetch(`${P}/api/l/instances`, { headers: H })).json()).instances || [];
   console.log('Instancias que ve un no premium:', list.map(i => `${i.name} (${i.id})`).join(' | '));

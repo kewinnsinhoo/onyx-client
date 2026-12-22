@@ -1,23 +1,37 @@
-name: KopiGuard
+name: OnyxGuard
 version: '${version}'
-main: site.onyxclient.kopiguard.paper.KopiGuardPaper
+main: site.onyxclient.onyxguard.paper.OnyxGuardPaper
 api-version: '1.13'
 folia-supported: true
-description: El anticheat de Kopi en el servidor (vuelo, velocidad, alcance, clics y golpes a varios). Avisa en el panel de Kopi.
-author: Kopi Studio
+softdepend: [KopiGuard]
+description: El anticheat de Onyx en el servidor (vuelo, velocidad, alcance, clics y golpes a varios). Avisa en el panel de Onyx.
+author: Onyx Studios
 website: https://onyxclient.site
 commands:
-  kopiguard:
-    description: KopiGuard (clave, prueba, avisos, estado)
-    usage: /kopiguard key <clave> | test | alerts | status <jugador> | reload
-    aliases: [kg]
+  onyxguard:
+    description: OnyxGuard (clave, prueba, avisos, estado)
+    usage: /onyxguard key <clave> | test | alerts | status <jugador> | reload
+    aliases: [og, kg]
 permissions:
-  kopiguard.admin:
-    description: Usar /kopiguard key, test, status y reload
+  onyxguard.admin:
+    description: Usar /onyxguard key, test, status y reload
     default: op
-  kopiguard.alerts:
-    description: Ver los avisos de KopiGuard en el chat
+  onyxguard.alerts:
+    description: Ver los avisos de OnyxGuard en el chat
     default: op
-  kopiguard.bypass:
-    description: KopiGuard no vigila a este jugador
+  onyxguard.bypass:
+    description: OnyxGuard no vigila a este jugador
     default: false
+  # Los permisos con el nombre antiguo siguen valiendo
+  kopiguard.admin:
+    default: false
+    children:
+      onyxguard.admin: true
+  kopiguard.alerts:
+    default: false
+    children:
+      onyxguard.alerts: true
+  kopiguard.bypass:
+    default: false
+    children:
+      onyxguard.bypass: true

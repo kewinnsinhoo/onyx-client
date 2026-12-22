@@ -9,12 +9,12 @@
 //   - si un mod necesita otro que no sea Fabric API, ese mod no se pone;
 //   - Fabric API la gestiona skinmod.js (una sola copia para capas y rendimiento): aquí solo se avisa;
 //   - si algo falla, se juega igual (sin ese mod).
-// Los mods se guardan como mods/kopi-perf-*.jar: la sincronización de archivos del studio no los borra.
+// Los mods se guardan como mods/onyx-perf-*.jar: la sincronización de archivos del studio no los borra.
 const fs = require('fs');
 const path = require('path');
 const log = require('./logger');
 
-const PREFIX = 'kopi-perf-';
+const PREFIX = 'onyx-perf-';
 const FABRIC_API = 'P7dR8mSH'; // id de Fabric API en Modrinth
 const LOADERS = ['fabric', 'forge', 'neoforge'];
 const DAY = 864e5;
@@ -28,7 +28,7 @@ const MODS = [
 const NAMES = { sodium: 'Sodium', embeddium: 'Embeddium', lithium: 'Lithium', 'ferrite-core': 'FerriteCore', entityculling: 'EntityCulling' };
 
 let cacheFile = null;
-function init(root) { cacheFile = path.join(root, 'cache', 'kopi-perf.json'); }
+function init(root) { cacheFile = path.join(root, 'cache', 'onyx-perf.json'); }
 function readCache() { try { return JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch { return {}; } }
 function writeCache(c) { try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(c, null, 2)); } catch { /* nada */ } }
 

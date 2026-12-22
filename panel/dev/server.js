@@ -14,7 +14,7 @@ const PORT = Number(process.argv[2] || 8790);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
 const env = { DB: makeD1(':memory:'), MEDIA: makeKV(), DEV_LOGIN: '1', CREATOR_DISCORD_IDS: '111', DISCORD_CLIENT_ID: 'dev' };
-// En local no se habla con Mojang ni con MineSkin: respuestas de prueba (Kopi Skins)
+// En local no se habla con Mojang ni con MineSkin: respuestas de prueba (Onyx Skins)
 env.MOJANG_FETCH = async (u, o) => (/api\.mojang\.com\/users|session\/minecraft\/profile\//.test(String(u)) ? new Response(null, { status: 404 }) : fetch(u, o));
 env.MINESKIN_FETCH = async () => new Response(JSON.stringify({ skin: { texture: { data: { value: 'ZGV2', signature: 'firma-dev' } } } }), { status: 200 });
 // Informes: un webhook de prueba que solo lo apunta en la consola
@@ -55,7 +55,7 @@ async function seed() {
   const run = (sql, ...a) => env.DB.prepare(sql).bind(...a).run();
   await run("INSERT INTO users (id, name, avatar, global_role, created_at) VALUES ('111', 'kew', NULL, 'creator', ?)", t);
   await run("INSERT INTO users (id, name, avatar, global_role, created_at) VALUES ('222', 'Luis Enrique', NULL, 'user', ?)", t);
-  await run("INSERT INTO studios (id, name, created_by, created_at) VALUES ('onyx-studios', 'Kopi Studio', '111', ?)", t - 40 * DAY);
+  await run("INSERT INTO studios (id, name, created_by, created_at) VALUES ('onyx-studios', 'Onyx Studios', '111', ?)", t - 40 * DAY);
   await run("INSERT INTO studios (id, name, created_by, created_at) VALUES ('nova-estudios', 'Nova Estudios', '111', ?)", t - 20 * DAY);
   await run("INSERT INTO members VALUES ('onyx-studios', '111', 'owner', ?)", t - 40 * DAY);
   await run("INSERT INTO members VALUES ('onyx-studios', '222', 'editor', ?)", t - 10 * DAY);
@@ -77,7 +77,7 @@ async function seed() {
       { path: 'config/sodium-options.json', url: '/m/0123456789abcdef0126/sodium-options.json', size: 1200, at: t - 3 * DAY },
       { path: 'config/voicechat/voicechat-client.properties', url: '/m/0123456789abcdef0127/vc.properties', size: 900, at: t - 3 * DAY },
       { path: 'config/voicechat/voicechat-server.properties', url: '/m/0123456789abcdef0128/vcs.properties', size: 1400, at: t - 3 * DAY },
-      { path: 'resourcepacks/Kopi-UI.zip', url: '/m/0123456789abcdef0129/onyx-ui.zip', size: 4200000, at: t - DAY },
+      { path: 'resourcepacks/Onyx-UI.zip', url: '/m/0123456789abcdef0129/onyx-ui.zip', size: 4200000, at: t - DAY },
       { path: 'options.txt', url: '/m/012345678900abcdef12/options.txt', size: 5300, at: t - 5 * DAY }
     ], dirs: ['shaderpacks'],
     server: { address: 'play.onyx.gg', autoJoin: true } });
@@ -136,7 +136,7 @@ async function seed() {
       await run('INSERT INTO installs (id, first_at, last_at, country, version, platform, lang, opens) VALUES (?, ?, ?, ?, ?, ?, ?, 1)', id, first * DAY + 36e5 * 15, last * DAY + 36e5 * 18, pick(), ver, plat, rnd() < 0.8 ? 'es' : rnd() < 0.5 ? 'en' : 'ca');
     }
   }
-  // KopiGuard: activado en IGNITE con algunas detecciones de ejemplo
+  // OnyxGuard: activado en IGNITE con algunas detecciones de ejemplo
   {
     const row = await env.DB.prepare("SELECT data FROM instances WHERE id = 'ignite-extremo-3'").first();
     const d = JSON.parse(row.data); d.guard = { enabled: true, autoKick: true, packsOk: false, webhook: '' };
@@ -147,7 +147,7 @@ async function seed() {
     ];
     await run("UPDATE instances SET data = ? WHERE id = 'ignite-extremo-3'", JSON.stringify(d));
     await run("INSERT INTO plays (id, instance_id, studio_id, player_key, player_name, started_at, last_seen, ended_at) VALUES ('pg1', 'ignite-extremo-3', 'onyx-studios', 'steve_pro', 'Steve_Pro', ?, ?, NULL)", t - 40 * 60e3, t - 10e3);
-    const mods = ['kopi-skins-csl.jar', 'sodium-fabric-0.6.jar', 'lithium-fabric-0.14.jar', 'fabric-api-0.116.jar', 'ignite-core-3.2.jar', 'voicechat-2.5.jar'];
+    const mods = ['onyx-skins-csl.jar', 'sodium-fabric-0.6.jar', 'lithium-fabric-0.14.jar', 'fabric-api-0.116.jar', 'ignite-core-3.2.jar', 'voicechat-2.5.jar'];
     const G = [
       ['g1', 'steve_pro', 'Steve_Pro', 'program', 'high', 'Autoclicker abierto: OP Auto Clicker', { process: { name: 'OP AutoClicker.exe', path: 'C:\\Users\\steve\\Downloads\\OP AutoClicker.exe', hash: '9f2c41ab07de55c1' }, mods }, 'new', 1, 6],
       ['g2', 'steve_pro', 'Steve_Pro', 'mod', 'high', 'Mod añadido: mods/wurst-7.46.jar', { items: ['mods/wurst-7.46.jar', 'mods/xaeros-minimap.jar', 'mods/freecam.jar'], mods }, 'new', 0, 9],
@@ -162,8 +162,8 @@ async function seed() {
     for (const [id, key, name, type, sev, detail, data, st, kicked, mins] of G)
       await run('INSERT INTO guard_events (id, studio_id, instance_id, play_id, player_key, player_name, type, severity, detail, data, status, kicked, handled_by, handled_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         id, 'onyx-studios', 'ignite-extremo-3', key === 'steve_pro' ? 'pg1' : null, key, name, type, sev, detail, JSON.stringify(data), st, kicked, st === 'new' ? null : 'kew', st === 'new' ? null : t - (mins - 5) * 60e3, t - mins * 60e3);
-    // Cámaras y capturas de ejemplo: imágenes de /tmp/kopi-cams/*.jpg si existen (solo para probar en local)
-    const camDir = '/tmp/kopi-cams';
+    // Cámaras y capturas de ejemplo: imágenes de /tmp/onyx-cams/*.jpg si existen (solo para probar en local)
+    const camDir = '/tmp/onyx-cams';
     const jpgs = fs.existsSync(camDir) ? fs.readdirSync(camDir).filter(f => f.endsWith('.jpg')).sort().map(f => fs.readFileSync(path.join(camDir, f))) : [];
     if (jpgs.length) {
       const who = [['pg1', 'Steve_Pro'], ['pg2', 'Luna_MC'], ['pg3', 'Dante'], ['pg4', 'Pixel'], ['pg5', 'Mia_2010']];
@@ -178,13 +178,13 @@ async function seed() {
       setInterval(async () => { for (const [i, [pid]] of who.slice(0, 4).entries()) await env.DB.prepare('UPDATE guard_live SET at = ?, frame = ? WHERE play_id = ?').bind(Date.now(), jpgs[(i + Math.floor(Date.now() / 3000)) % jpgs.length].toString('base64'), pid).run(); await env.DB.prepare("UPDATE plays SET last_seen = ? WHERE id LIKE 'pg%'").bind(Date.now()).run(); }, 1500).unref();
     }
   }
-  const ev = [['Final IGNITE', 'Serie', '#38bdf8', 2], ['Torneo PvP 1.8', 'Torneo', '#ef4444', 5], ['Squid Game Kopi', 'Squid Game', '#8b5cf6', 9], ['Directo de presentación', 'Directo', '#ec4899', 12]];
+  const ev = [['Final IGNITE', 'Serie', '#38bdf8', 2], ['Torneo PvP 1.8', 'Torneo', '#ef4444', 5], ['Squid Game Onyx', 'Squid Game', '#8b5cf6', 9], ['Directo de presentación', 'Directo', '#ec4899', 12]];
   for (const [i, [title, cat, color, days]] of ev.entries()) await run('INSERT INTO events (id, studio_id, instance_id, title, category, color, description, starts_at, ends_at, public, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)', 'e' + i, 'onyx-studios', i === 0 ? 'ignite-extremo-3' : null, title, cat, color, 'Evento de ejemplo', t + days * DAY + 3600e3 * 4, i === 2 ? t + (days + 2) * DAY : null, t);
   for (const [i, nm] of ['Mia_2010', 'Pixel', 'Dante', 'Zoe'].entries()) await run('INSERT INTO referrals VALUES (?, ?, ?, ?)', nm.toLowerCase(), nm, 'onyx-studios', t - i * 5 * 3600e3);
   // Herramientas del Creador: límites, avisos y actividad de ejemplo
   await run("UPDATE studios SET max_instances = 5, max_storage_mb = 500, note = 'Studio de Luis. Acordado: 5 instancias.' WHERE id = 'nova-estudios'");
   await run("INSERT OR IGNORE INTO members (studio_id, user_id, role, added_at) VALUES ('nova-estudios', '222', 'owner', ?)", t - 19 * DAY);
-  await run("INSERT INTO notices (id, studio_id, title, body, kind, url, starts_at, ends_at, created_by, created_at) VALUES ('n1', NULL, 'Kopi Client 1.3 ya está aquí', 'Avisos nuevos, carpetas en los archivos y más.', 'success', 'https://onyxclient.site', ?, NULL, '111', ?)", t - DAY, t - DAY);
+  await run("INSERT INTO notices (id, studio_id, title, body, kind, url, starts_at, ends_at, created_by, created_at) VALUES ('n1', NULL, 'Onyx Client 1.3 ya está aquí', 'Avisos nuevos, carpetas en los archivos y más.', 'success', 'https://onyxclient.site', ?, NULL, '111', ?)", t - DAY, t - DAY);
   await run("INSERT INTO notices (id, studio_id, title, body, kind, url, starts_at, ends_at, created_by, created_at) VALUES ('n2', 'onyx-studios', 'Final de IGNITE este sábado', 'A las 20:00. Entra 10 minutos antes.', 'event', NULL, ?, ?, '111', ?)", t - 3600e3, t + 5 * DAY, t);
   await run("INSERT INTO notices (id, studio_id, title, body, kind, url, starts_at, ends_at, created_by, created_at) VALUES ('n3', NULL, 'Mantenimiento el lunes', NULL, 'warn', NULL, ?, NULL, '111', ?)", t + 2 * DAY, t);
   const A = [
@@ -208,7 +208,7 @@ async function seed() {
   // Directos de ejemplo: dos jugadores jugando IGNITE y emitiendo, y el canal oficial
   for (const [k, nm] of [['streamerana', 'StreamerAna'], ['leokick', 'LeoKick']]) await run('INSERT INTO plays (id, instance_id, studio_id, player_key, player_name, started_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)', 'live-' + k, 'ignite-extremo-3', 'onyx-studios', k, nm, t - 3600e3, t + 30 * DAY);
   const ch = (owner, pl, h, title, viewers, thumb) => run('INSERT INTO channels (owner, platform, handle, live, title, viewers, thumb, live_since, checked_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)', owner, pl, h, title, viewers, thumb, t - 3600e3, t + 30 * DAY);
-  await ch('inst:ignite-extremo-3', 'twitch', 'kopistudio', 'FINAL de IGNITE EXTREMO 3 · día 30', 4812, '/m/0123456789abcdef0123/fondo.webp');
+  await ch('inst:ignite-extremo-3', 'twitch', 'onyxstudio', 'FINAL de IGNITE EXTREMO 3 · día 30', 4812, '/m/0123456789abcdef0123/fondo.webp');
   await ch('streamerana', 'kick', 'streamerana', 'Sobreviviendo al día 30 sin vidas', 318, '/m/0123456789abcdef0124/skin.webp');
   await ch('leokick', 'tiktok', 'leo.mc', '', 95, null);
   // Grupos de ejemplo

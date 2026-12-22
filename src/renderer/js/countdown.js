@@ -101,7 +101,7 @@
     setTimeout(() => party.remove(), 6000);
     // aviso del sistema si el launcher no está delante
     try {
-      if (!document.hasFocus() && window.Notification) new Notification(info.kind === 'event' ? t('¡Empieza {title}!', { title: info.title || inst.name }) : t('¡{name} ya está abierta!', { name: inst.name }), { body: t('Entra a Kopi y pulsa Jugar.') });
+      if (!document.hasFocus() && window.Notification) new Notification(info.kind === 'event' ? t('¡Empieza {title}!', { title: info.title || inst.name }) : t('¡{name} ya está abierta!', { name: inst.name }), { body: t('Entra a Onyx y pulsa Jugar.') });
     } catch { /* nada */ }
   }
 

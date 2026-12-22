@@ -4,7 +4,7 @@
 # Lo lanza el panel (Launchers → Compilar) o «Publicar nueva versión» con la opción de marcas.
 # La ficha de la marca (nombre, icono, colores...) es pública: la sirve el panel.
 #
-# Las releases de marca son "prerelease" y nunca "latest": así Kopi Client nunca se confunde
+# Las releases de marca son "prerelease" y nunca "latest": así Onyx Client nunca se confunde
 # y se actualiza a un launcher de marca.
 name: Launcher de marca
 run-name: Marca ${{ inputs.brand }}
@@ -67,11 +67,11 @@ jobs:
         id: src
         run: |
           echo "sha=$(git -C src rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          # Versión propia de cada fabricación: Kopi 1.8.8 → 1.8.8001, 1.8.8002… (cada recompilación es «más nueva»
-          # y los launchers instalados se actualizan solos). La siguiente de Kopi (1.8.9 → 1.8.9xxx) sigue siendo mayor.
+          # Versión propia de cada fabricación: Onyx 1.8.8 → 1.8.8001, 1.8.8002… (cada recompilación es «más nueva»
+          # y los launchers instalados se actualizan solos). La siguiente de Onyx (1.8.9 → 1.8.9xxx) sigue siendo mayor.
           BASE=$(node -p "require('./src/package.json').version")
           V=$(node -e "const [M,m,p]=process.argv[1].split('-')[0].split('.').map(Number); console.log(M+'.'+m+'.'+(p*1000+(Number(process.argv[2])%1000)))" "$BASE" "$GITHUB_RUN_NUMBER")
-          echo "Versión de Kopi $BASE → versión del launcher $V"
+          echo "Versión de Onyx $BASE → versión del launcher $V"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
@@ -84,7 +84,7 @@ jobs:
           NAME=$(jq -r .brand.name brand.json)
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$(git -C src rev-parse HEAD)" \
-              --title "$NAME" --notes "Instaladores de $NAME (con la tecnología de Kopi Client)." > /dev/null
+              --title "$NAME" --notes "Instaladores de $NAME (con la tecnología de Onyx Client)." > /dev/null
           fi
 
       - id: matrix

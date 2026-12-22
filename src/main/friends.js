@@ -2,13 +2,13 @@
 // que al pulsar «Abrir en LAN» abre tu mundo por internet y da una dirección (algo.e4mc.link) para tus amigos.
 // Sin abrir puertos del router ni programas aparte. El launcher lee esa dirección del registro del juego,
 // la copia y te la enseña. e4all deja entrar también a cuentas no premium (botón «Online Mode» al abrir en LAN).
-// Se guarda como mods/kopi-friends-*.jar: la sincronización del studio no lo borra y KopiGuard no lo cuenta.
+// Se guarda como mods/onyx-friends-*.jar: la sincronización del studio no lo borra y OnyxGuard no lo cuenta.
 const fs = require('fs');
 const path = require('path');
 const log = require('./logger');
 const perfmode = require('./perfmode');
 
-const PREFIX = 'kopi-friends-';
+const PREFIX = 'onyx-friends-';
 const PROJECTS = ['e4all', 'e4mc'];
 const LOADERS = ['fabric', 'forge', 'neoforge', 'quilt'];
 const SKIP = /^(e4mc|e4all|e4mc-retro|essential|world-host|playit|lan-?server|ngrok)[-_ .+]/i; // el studio ya trae algo parecido
@@ -24,7 +24,7 @@ async function ensure(gameDir, { mc, loader, enabled }, deps) {
   const removeAll = (keep) => { for (const f of ours(modsDir)) if (f !== keep) { try { fs.unlinkSync(path.join(modsDir, f)); } catch { /* nada */ } } };
   if (!enabled || !LOADERS.includes(type)) { removeAll(null); return { status: 'off', mod: null, needsFabricApi: false }; }
   let studio = [];
-  try { studio = fs.readdirSync(modsDir).filter(f => f.endsWith('.jar') && !f.startsWith('kopi-')); } catch { /* nada */ }
+  try { studio = fs.readdirSync(modsDir).filter(f => f.endsWith('.jar') && !/^(onyx|kopi)-(skins|perf|friends)-/.test(f)); } catch { /* nada */ }
   if (studio.some(f => SKIP.test(f))) { removeAll(null); return { status: 'ok', mod: 'studio', needsFabricApi: false }; }
   try {
     for (const project of PROJECTS) {

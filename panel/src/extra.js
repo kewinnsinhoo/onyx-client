@@ -15,7 +15,7 @@ function cleanEvent(b, cur = {}) {
   const e = { ...cur };
   if ('title' in b) e.title = str(b.title, 80).trim();
   if ('category' in b) e.category = str(b.category, 30).trim() || 'Evento';
-  if ('color' in b) e.color = color(b.color, '#8e9bff');
+  if ('color' in b) e.color = color(b.color, '#ff4b57');
   if ('description' in b) e.description = str(b.description, 1000);
   if ('image' in b) e.image = cleanUrl(b.image);
   if ('instance_id' in b) e.instance_id = b.instance_id ? str(b.instance_id, 80) : null;
@@ -36,7 +36,7 @@ export async function eventsApi(c, eid, m) {
   }
   c.need('editor');
   if (m === 'POST' && !eid) {
-    const e = cleanEvent(await readJson(c.req), { category: 'Evento', color: '#8e9bff', public: 1 });
+    const e = cleanEvent(await readJson(c.req), { category: 'Evento', color: '#ff4b57', public: 1 });
     if (!e.title) fail(400, 'title', 'Ponle un título al evento');
     if (!e.starts_at) fail(400, 'date', 'Elige cuándo empieza');
     if (e.ends_at && e.ends_at < e.starts_at) fail(400, 'date', 'El final no puede ser antes del inicio');
@@ -183,7 +183,7 @@ export async function runChecks(env, fetcher = fetch) {
     if (s.url) {
       const t0 = Date.now();
       try {
-        const r = await fetcher(s.url, { headers: { 'User-Agent': 'KopiStatus/1.0' }, signal: AbortSignal.timeout(10000) });
+        const r = await fetcher(s.url, { headers: { 'User-Agent': 'OnyxStatus/1.0' }, signal: AbortSignal.timeout(10000) });
         ok = r.ok ? 1 : 0;
       } catch { ok = 0; }
       ms = Date.now() - t0;

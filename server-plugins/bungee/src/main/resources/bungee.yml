@@ -1,5 +1,5 @@
-name: KopiSkins
+name: OnyxSkins
 version: '${version}'
-main: site.onyxclient.kopiskins.bungee.KopiSkinsBungee
-author: Kopi Studio
-description: Las skins de los jugadores en servidores en modo offline (premium y Kopi Client).
+main: site.onyxclient.onyxskins.bungee.OnyxSkinsBungee
+author: Onyx Studios
+description: Las skins de los jugadores en servidores en modo offline (premium y Onyx Client).

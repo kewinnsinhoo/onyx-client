@@ -1,6 +1,6 @@
 // Insignias del studio: las crea el studio y las da a mano (a quien gane un torneo, por ejemplo) o salen solas
 // (jugar X horas en una instancia, o jugarla). Los jugadores las ven en su perfil del launcher.
-// El Creador ve además las especiales de Kopi («Equipo Kopi», «Beta tester») y las da a mano.
+// El Creador ve además las especiales de Onyx («Equipo Onyx», «Beta tester») y las da a mano.
 (function () {
   const V = window.Views;
   const RAR = () => ({ common: t('Común'), rare: t('Rara'), epic: t('Épica'), legendary: t('Legendaria'), mythic: t('Mítica') });
@@ -32,7 +32,7 @@
           : html`<div class="card empty bdg-empty"><div class="bdg-demo">${['common', 'rare', 'epic', 'legendary'].map((x, n) => Badge.medal({ icon: ['star', 'flame', 'gem', 'trophy'][n], rarity: x, earned: true }, 54)).join('')}</div>
               <h4>${t('Aún no hay insignias')}</h4><p>${t('Crea una para el ganador de un torneo, para quien juegue 10 horas a tu evento o para quien estuvo el primer día.')}</p>
               ${can('editor') ? `<button class="btn primary" id="bdg-new2">${icon('plus')}${t('Nueva insignia')}</button>` : ''}</div>`}
-        ${special ? html`<div class="card bdg-special"><div class="card-head"><div><h3>${icon('crown')}${t('Insignias especiales de Kopi')}</h3>
+        ${special ? html`<div class="card bdg-special"><div class="card-head"><div><h3>${icon('crown')}${t('Insignias especiales de Onyx')}</h3>
             <p class="sub">${t('Solo las das tú, como Creador. Las ve todo el mundo en el perfil del jugador.')}</p></div></div>
             <div class="bdg-sp">${special.special.map(s => html`<div class="bdg-sprow">
               <span class="bdg-m">${Badge.medal({ ...s, earned: true }, 46)}</span>

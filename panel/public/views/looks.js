@@ -2,7 +2,7 @@
 // El dibujo viene de /js/cosmetics.js (el mismo en el launcher y en la web).
 (function () {
   const V = window.Views;
-  const K = window.KopiCosmetics;
+  const K = window.OnyxCosmetics;
   const isCreator = () => S.me && S.me.user.role === 'creator';
   const num = (n) => Number(n || 0).toLocaleString(I18N.locale());
   const ORDER = { mythic: 0, legendary: 1, epic: 2, rare: 3, common: 4 };
@@ -17,7 +17,7 @@
   const sample = (kind, it, big) => kind === 'frame'
     ? `<div class="lk-stage ${big ? 'big' : ''}">${K.wrap(`<img class="lk-face" src="${FACE}" alt="">`, it.id, big ? 112 : 70)}</div>`
     : `<div class="lk-stage lk-bgs ${big ? 'big' : ''}">${K.bgLayer(it.id)}<img class="lk-face sm" src="${FACE}" alt=""><span class="lk-bar"></span></div>`;
-  const how = (it) => it.free ? t('Gratis para todos') : it.badge ? t('Con la insignia «{b}»', { b: t(it.badge === 'kopi-creator' ? 'Creador' : 'Equipo Kopi') }) : null;
+  const how = (it) => it.free ? t('Gratis para todos') : it.badge ? t('Con la insignia «{b}»', { b: t(it.badge === 'kopi-creator' ? 'Creador' : 'Equipo Onyx') }) : null;
   const head = (name) => `<span class="cape-head"><span>${initials(name)}</span><img src="https://mc-heads.net/avatar/${encodeURIComponent(name)}/32" alt="" width="32" height="32" loading="lazy" onerror="this.remove()"></span>`;
 
   V.looks = async (view) => {

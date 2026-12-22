@@ -30,7 +30,7 @@ async function send({ message, screenshot, status, gameLog, crashReport, toPanel
   if (config.reportWebhook) {
     const form = new FormData();
     form.append('payload_json', JSON.stringify({
-      username: 'Kopi Client · Informes',
+      username: 'Onyx Client · Informes',
       embeds: [{
         title: 'Nuevo informe',
         description: (message || '(sin descripción)').slice(0, 3500),

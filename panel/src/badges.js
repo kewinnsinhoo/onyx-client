@@ -1,8 +1,8 @@
 // Insignias: se ganan jugando y se enseñan en el perfil del launcher (3 favoritas en la vitrina y en la tarjeta).
-//   - De Kopi (automáticas): horas jugadas, rachas de días, antigüedad, explorador, juego limpio, secretas…
+//   - De Onyx (automáticas): horas jugadas, rachas de días, antigüedad, explorador, juego limpio, secretas…
 //   - De eventos: jugar la instancia de un evento mientras está en marcha.
 //   - Del studio: las crea cada studio y las da a mano o solas (jugar X horas o jugar una instancia).
-//   - Especiales: «Equipo Kopi» y «Beta tester» las da el Creador; «Staff de studio» sale sola.
+//   - Especiales: «Equipo Onyx» y «Beta tester» las da el Creador; «Staff de studio» sale sola.
 // Todo se calcula en el servidor con las partidas: nadie puede darse una insignia desde el launcher.
 // La primera vez que se cumple una, se guarda la fecha (player_badges): así el launcher sabe cuáles son nuevas.
 import { json, fail, now, str, int, readJson, randomToken, NAME_RE } from './util.js';
@@ -13,7 +13,7 @@ const H = 3600e3, DAY = 864e5;
 const PIONEER_UNTIL = Date.UTC(2027, 0, 1); // quien empezó a jugar antes de 2027
 const ICONS = ['star', 'trophy', 'crown', 'flame', 'heart', 'shield', 'sword', 'gem', 'zap', 'rocket', 'music', 'gamepad', 'users', 'calendar', 'gift', 'sparkles', 'skull', 'target'];
 
-// Las de Kopi. «max» y «unit» = barra de progreso en el launcher. Los textos son claves de traducción (en español).
+// Las de Onyx. «max» y «unit» = barra de progreso en el launcher. Los textos son claves de traducción (en español).
 export const BUILTIN = [
   { id: 'hours-1', cat: 'time', icon: 'clock', rarity: 'common', name: 'Primer paso', desc: 'Juega 1 hora', max: 1, unit: 'h' },
   { id: 'hours-10', cat: 'time', icon: 'clock', rarity: 'common', name: 'Calentando', desc: 'Juega 10 horas', max: 10, unit: 'h' },
@@ -24,17 +24,17 @@ export const BUILTIN = [
   { id: 'streak-30', cat: 'streak', icon: 'flame', rarity: 'epic', name: 'Imparable', desc: 'Juega 30 días seguidos', max: 30, unit: 'd' },
   { id: 'explorer-5', cat: 'explore', icon: 'compass', rarity: 'common', name: 'Explorador', desc: 'Juega 5 instancias distintas', max: 5, unit: 'i' },
   { id: 'explorer-15', cat: 'explore', icon: 'compass', rarity: 'rare', name: 'Trotamundos', desc: 'Juega 15 instancias distintas', max: 15, unit: 'i' },
-  { id: 'fair-50', cat: 'fair', icon: 'shield', rarity: 'epic', name: 'Juego limpio', desc: 'Juega 50 horas con KopiGuard sin ninguna sanción', max: 50, unit: 'h' },
-  { id: 'supporter', cat: 'community', icon: 'heart', rarity: 'common', name: 'Apoyo a un studio', desc: 'Elige el studio que te trajo a Kopi' },
-  { id: 'pioneer', cat: 'seniority', icon: 'rocket', rarity: 'legendary', name: 'Pionero', desc: 'Empezaste a jugar con Kopi antes de 2027' },
-  { id: 'anniversary', cat: 'seniority', icon: 'cake', rarity: 'epic', name: 'Aniversario', desc: 'Un año jugando con Kopi', max: 365, unit: 'd' },
+  { id: 'fair-50', cat: 'fair', icon: 'shield', rarity: 'epic', name: 'Juego limpio', desc: 'Juega 50 horas con OnyxGuard sin ninguna sanción', max: 50, unit: 'h' },
+  { id: 'supporter', cat: 'community', icon: 'heart', rarity: 'common', name: 'Apoyo a un studio', desc: 'Elige el studio que te trajo a Onyx' },
+  { id: 'pioneer', cat: 'seniority', icon: 'rocket', rarity: 'legendary', name: 'Pionero', desc: 'Empezaste a jugar con Onyx antes de 2027' },
+  { id: 'anniversary', cat: 'seniority', icon: 'cake', rarity: 'epic', name: 'Aniversario', desc: 'Un año jugando con Onyx', max: 365, unit: 'd' },
   { id: 'night-owl', cat: 'secret', icon: 'moon', rarity: 'rare', name: 'Noctámbulo', desc: 'Juega entre las 3 y las 5 de la madrugada', secret: true },
   { id: 'early-bird', cat: 'secret', icon: 'sunrise', rarity: 'rare', name: 'Madrugador', desc: 'Juega entre las 5 y las 7 de la mañana', secret: true },
   { id: 'studio-staff', cat: 'special', icon: 'badge', rarity: 'rare', name: 'Staff de studio', desc: 'Eres staff de una instancia' },
-  { id: 'kopi-beta', cat: 'special', icon: 'flask', rarity: 'epic', name: 'Beta tester', desc: 'Ayudaste a probar Kopi antes que nadie', grant: true },
-  { id: 'kopi-team', cat: 'special', icon: 'sparkles', rarity: 'legendary', name: 'Equipo Kopi', desc: 'Forma parte del equipo de Kopi', grant: true },
-  // Única: la del creador de Kopi (rareza «mítica», con su propio dibujo)
-  { id: 'kopi-creator', cat: 'special', icon: 'crown', rarity: 'mythic', name: 'Creador', desc: 'Creó Kopi Client', grant: true }
+  { id: 'kopi-beta', cat: 'special', icon: 'flask', rarity: 'epic', name: 'Beta tester', desc: 'Ayudaste a probar Onyx antes que nadie', grant: true },
+  { id: 'kopi-team', cat: 'special', icon: 'sparkles', rarity: 'legendary', name: 'Equipo Onyx', desc: 'Forma parte del equipo de Onyx', grant: true },
+  // Única: la del creador de Onyx (rareza «mítica», con su propio dibujo)
+  { id: 'kopi-creator', cat: 'special', icon: 'crown', rarity: 'mythic', name: 'Creador', desc: 'Creó Onyx Client', grant: true }
 ];
 const BY_ID = Object.fromEntries(BUILTIN.map(b => [b.id, b]));
 
@@ -65,7 +65,7 @@ export function playerFacts(plays, { tz = 0, guarded = new Set(), at = Date.now(
   return { hours: ms / H, fairHours: fairMs / H, streak: best, instances: insts.size, first, night, early, ageDays: first ? (at - first) / DAY : 0 };
 }
 
-// Las de Kopi según los datos → [{ id, earned, cur }]
+// Las de Onyx según los datos → [{ id, earned, cur }]
 export function builtinState(f, extra = {}) {
   const v = {
     'hours-1': f.hours, 'hours-10': f.hours, 'hours-100': f.hours, 'hours-500': f.hours, 'hours-1000': f.hours,
@@ -282,7 +282,7 @@ export async function studioBadges(c, id, m, sub) {
   fail(404, 'not_found', 'Ruta no encontrada');
 }
 
-// ---------------------------------------------------------------- Creador: «Equipo Kopi» y «Beta tester»
+// ---------------------------------------------------------------- Creador: «Equipo Onyx» y «Beta tester»
 export async function creatorBadges(env, user, m, req) {
   const SPECIAL = BUILTIN.filter(b => b.grant).map(b => b.id);
   if (m === 'POST' || m === 'DELETE') {

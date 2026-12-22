@@ -1,4 +1,4 @@
-// Web de Kopi Client: casi todo son archivos tal cual. Lo único que pasa por aquí es /u/<nombre>
+// Web de Onyx Client: casi todo son archivos tal cual. Lo único que pasa por aquí es /u/<nombre>
 // (perfil público de un jugador): se pide el perfil al panel y se mete en la página, con el título y la
 // descripción para que el enlace se vea bonito al compartirlo (Discord, Twitter, WhatsApp…).
 const API = 'https://panel.onyxclient.site';
@@ -14,18 +14,18 @@ export function inject(html, name, data, origin) {
     const parts = [`${Math.round(data.stats && data.stats.hours || 0)} h jugadas`, `${(data.badges || []).length} insignias`];
     if (data.showcase && data.showcase.length) parts.push(data.showcase.map(b => b.name).join(' · '));
     const desc = parts.join(' · ');
-    meta = `<title>${esc(n)} · Kopi Client</title>
+    meta = `<title>${esc(n)} · Onyx Client</title>
 <meta name="description" content="${esc(desc)}">
-<meta property="og:title" content="${esc(n)} en Kopi Client">
+<meta property="og:title" content="${esc(n)} en Onyx Client">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(origin + '/u/' + n)}">
 <meta property="og:image" content="${esc(origin + '/img/og.png')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${esc(origin + '/u/' + n)}">`;
   } else {
-    meta = `<title>Perfil no encontrado · Kopi Client</title>
+    meta = `<title>Perfil no encontrado · Onyx Client</title>
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Kopi Client">
+<meta property="og:title" content="Onyx Client">
 <meta property="og:image" content="${esc(origin + '/img/og.png')}">`;
   }
   // Los datos van dentro como JSON (sin «<» para que no se pueda cerrar la etiqueta)

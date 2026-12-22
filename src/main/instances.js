@@ -1,4 +1,4 @@
-// Instancias: se añaden con un código de acceso, se sincronizan desde el panel de Kopi
+// Instancias: se añaden con un código de acceso, se sincronizan desde el panel de Onyx
 // (o desde GitHub para las antiguas) y se lanzan.
 const fs = require('fs');
 const path = require('path');
@@ -78,7 +78,7 @@ function view(i) {
     memoryMb: i.memoryMb || null,
     perfMode: !!i.perfMode,
     friendsMode: !!i.friendsMode,
-    guard: !!(m.guard && m.guard.enabled), // KopiGuard: el studio vigila las trampas en esta instancia
+    guard: !!(m.guard && m.guard.enabled), // OnyxGuard: el studio vigila las trampas en esta instancia
     // Novedades del studio (la más nueva primero) y hasta cuándo las ha visto el jugador.
     // Si nunca las vio, cuentan como vistas las de antes de añadir la instancia (no se le llena de avisos viejos).
     news: Array.isArray(m.news) ? m.news.slice(0, 10) : [],
@@ -130,7 +130,7 @@ async function redeem(code, account) {
     try {
       const r = await panel.redeem(account, code);
       if (!ofBrand(r.instance)) {
-        const other = new Error('Este código es de otro studio. Úsalo en Kopi Client.');
+        const other = new Error('Este código es de otro studio. Úsalo en Onyx Client.');
         other.code = 'other_studio';
         throw other;
       }
@@ -257,7 +257,7 @@ async function freshen(id, { account, settings, progress = () => {}, onLog = () 
     try {
       await syncFiles(inst, gameDir, 3, progress); // pocas descargas a la vez: que no moleste
       store.replace(d);
-      const sl = await prepKopiMods(inst, m, gameDir, account);
+      const sl = await prepOnyxMods(inst, m, gameDir, account);
       await game.prepare(root, { mc: m.minecraft, loader: sl.m.loader || { type: 'vanilla' }, java: m.java }, { concurrency: 3, progress, javaPath: settings && settings.javaPath, onLog });
     } finally { await lockMods(id, gameDir); }
     return true;
@@ -316,7 +316,7 @@ function lockLeftovers() {
 // Skins en instancias vanilla. Desde Minecraft 1.20.2 el juego sin cuenta premium no enseña las skins que manda
 // el servidor (ni las de nadie), y en vanilla no se puede poner el mod de skins. Así que a los NO premium se les
 // pone Fabric por debajo, solo con CustomSkinLoader: el servidor ve un cliente normal y ellos ven todas las skins.
-// Los premium siguen en vanilla (ya las ven). El studio lo puede apagar con «Skins de Kopi».
+// Los premium siguen en vanilla (ya las ven). El studio lo puede apagar con «Skins de Onyx».
 function skinLayer(m, account) {
   const type = (m && m.loader && m.loader.type) || 'vanilla';
   if (type !== 'vanilla' || !m || m.kopiSkins === false || !account || account.type === 'msa') return null;
@@ -325,15 +325,15 @@ function skinLayer(m, account) {
   return { type: 'fabric', version: 'latest', skinLayer: true };
 }
 
-// Los mods de Kopi de la partida, con la capa de skins si toca. Si la capa falla (sin Fabric para esa versión,
+// Los mods de Onyx de la partida, con la capa de skins si toca. Si la capa falla (sin Fabric para esa versión,
 // sin el mod…), se juega en vanilla como siempre. → { m (con el loader que se usará), layer }
-async function prepKopiMods(inst, m, gameDir, account) {
+async function prepOnyxMods(inst, m, gameDir, account) {
   const layer = skinLayer(m, account);
   if (layer) {
     try {
       await require('./game/versions').ensureLoaderProfile(root, m.minecraft, layer);
       const mm = { ...m, loader: layer };
-      const r = await kopiMods(inst, mm, gameDir, { skinLayer: true });
+      const r = await onyxMods(inst, mm, gameDir, { skinLayer: true });
       if (r.skins && (r.skins.status === 'ok' || r.skins.status === 'studio')) {
         log.info(`[skins] ${inst.id}: vanilla ${m.minecraft} con Fabric por debajo para ver las skins (no premium)`);
         return { m: mm, layer };
@@ -341,14 +341,15 @@ async function prepKopiMods(inst, m, gameDir, account) {
       log.info(`[skins] ${inst.id}: sin capa de skins (${r.skins && r.skins.status}), se juega en vanilla`);
     } catch (e) { log.warn('[skins] Capa de skins para vanilla:', e.message); }
   }
-  await kopiMods(inst, m, gameDir);
+  await onyxMods(inst, m, gameDir);
   return { m, layer: null };
 }
 
-// Mods que pone Kopi: modo rendimiento (si el jugador lo activó) y skins/capas (si el studio no lo desactivó).
+// Mods que pone Onyx: modo rendimiento (si el jugador lo activó) y skins/capas (si el studio no lo desactivó).
 // Fabric API: una sola copia para los dos (la gestiona skinmod).
-async function kopiMods(inst, m, gameDir, { skinLayer: layer = false } = {}) {
+async function onyxMods(inst, m, gameDir, { skinLayer: layer = false } = {}) {
   const deps = { fetchJson, downloadFile };
+  skinmod.renameOld(gameDir); // los que puso una versión anterior con el nombre antiguo
   const perf = await perfmode.ensure(gameDir, { mc: m.minecraft, loader: m.loader, enabled: !!inst.perfMode && !layer }, deps)
     .catch(e => { log.warn('[rendimiento]', e.message); return { needsFabricApi: false }; });
   // Jugar con amigos: el mod que abre tu mundo por internet
@@ -397,7 +398,7 @@ async function play(id, { account, settings, launcherVersion, progress, onLog, o
         try {
           await syncFiles(inst, gameDir, concurrency, progress);
           store.replace(d);
-          const sl = await prepKopiMods(inst, m, gameDir, account);
+          const sl = await prepOnyxMods(inst, m, gameDir, account);
           await game.prepare(root, { mc: gameInfo.minecraft, loader: sl.m.loader || gameInfo.loader, java: gameInfo.java }, { concurrency, progress, javaPath: settings.javaPath, onLog });
         } finally { await lockMods(id, gameDir); }
         const ready = new Error(e.code === 'locked' ? 'Todo descargado. Podrás jugar cuando el studio la abra.' : 'Todo descargado. La instancia abre el {date}');
@@ -417,9 +418,9 @@ async function play(id, { account, settings, launcherVersion, progress, onLog, o
     await unlockMods(id, gameDir, progress);
     await syncFiles(inst, gameDir, concurrency, progress);
     store.replace(d);
-    const sl = await prepKopiMods(inst, m, gameDir, account); // vanilla + no premium: Fabric por debajo para ver skins
+    const sl = await prepOnyxMods(inst, m, gameDir, account); // vanilla + no premium: Fabric por debajo para ver skins
     if (sl.layer) gameInfo.loader = sl.layer;
-    // KopiGuard: lo que no es del studio se mira antes de esconder los mods
+    // OnyxGuard: lo que no es del studio se mira antes de esconder los mods
     const guardOn = !!(session && m.guard && m.guard.enabled);
     const guardFirst = guardOn ? guard.foreign(gameDir, inst.managedFiles, { packsOk: !!m.guard.packsOk }) : null;
     gameInfo.jvmProps = await hideMods(id, gameDir, gameInfo.loader);
@@ -453,7 +454,7 @@ async function play(id, { account, settings, launcherVersion, progress, onLog, o
         stop(id);
       };
       if (guardOn) {
-        log.info(`[KopiGuard] Vigilando ${id}`);
+        log.info(`[OnyxGuard] Vigilando ${id}`);
         capture.setTarget({ pid: child && child.pid, hint: inst.name });
         guardRun = guard.start({
           gameDir, manifest: m, managed: inst.managedFiles, initial: guardFirst, onKick: kick, capture,

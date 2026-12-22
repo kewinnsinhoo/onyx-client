@@ -117,8 +117,8 @@ function install({ log, fetchImpl = globalThis.fetch, chromium = chromiumFetch, 
   if (typeof fetchImpl !== 'function' || (target === globalThis && installed)) return;
   if (target === globalThis) installed = true;
   const node = fetchImpl;
-  target.fetch = async function kopiFetch(url, opts = {}) {
-    if (opts && opts.kopiNoReport) { const { kopiNoReport, ...rest } = opts; return node(url, rest); } // el propio aviso al panel
+  target.fetch = async function onyxFetch(url, opts = {}) {
+    if (opts && opts.onyxNoReport) { const { onyxNoReport, ...rest } = opts; return node(url, rest); } // el propio aviso al panel
     const method = String((opts && opts.method) || 'GET').toUpperCase();
     // Orden: Chrome → Node → (descargas) otra vez Chrome tras una pausa
     const cf = chromium();

@@ -202,7 +202,7 @@
       bindIn('#l-about', i => { d.about = i.value; });
       bindIn('#l-accent', i => { d.look.accent = i.value; });
       bindIn('#l-play', i => { d.look.playColor = i.value; });
-      $('#l-reset', el).onclick = () => { d.look.playColor = '#c13fd6'; $('#l-play', el).value = '#c13fd6'; changed(); };
+      $('#l-reset', el).onclick = () => { d.look.playColor = '#cf1328'; $('#l-play', el).value = '#cf1328'; changed(); };
       $$('[data-flag]', el).forEach(c => c.onchange = () => { d.look[c.dataset.flag] = c.checked; changed(); });
       const setSlot = (k, v) => {
         d.look[k] = v || null;
@@ -251,9 +251,9 @@
           <div class="row" style="margin-top:16px;align-items:end"><div class="field"><span class="label">${t('Dirección')}</span><input class="input" id="g-addr" placeholder="play.tuservidor.com" value="${esc(d.server.address)}"></div>
             <div class="field" style="max-width:140px"><span class="label">${t('Puerto')}</span><input class="input" id="g-port" type="number" value="${d.server.port}"></div>
             <label class="check" style="height:40px"><input type="checkbox" id="g-auto" ${d.server.autoJoin ? 'checked' : ''}>${t('Entrar al servidor al abrir el juego')}</label></div></div>
-        <div class="card"><h3>${icon('user')}${t('Skins de Kopi')}</h3><p class="sub">${t('Con Fabric, Quilt, Forge o NeoForge, el launcher añade solo un mod para que todos vean las skins (premium y las de Kopi), aunque el servidor esté en modo offline. No hay que instalar nada en el servidor.')}</p>
+        <div class="card"><h3>${icon('user')}${t('Skins de Onyx')}</h3><p class="sub">${t('Con Fabric, Quilt, Forge o NeoForge, el launcher añade solo un mod para que todos vean las skins (premium y las de Onyx), aunque el servidor esté en modo offline. No hay que instalar nada en el servidor.')}</p>
           ${d.loader.type === 'vanilla' ? `<p class="help" style="margin-top:8px">${t('En Vanilla: a los jugadores no premium el launcher les pone Fabric por debajo, solo con el mod de skins, para que vean las skins de todos. Los premium siguen en Vanilla.')}</p>` : ''}
-          <label class="check" style="margin-top:12px"><input type="checkbox" id="g-skins" ${d.kopiSkins !== false ? 'checked' : ''}>${t('Activar las skins de Kopi en esta instancia')}</label></div>`;
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="g-skins" ${d.kopiSkins !== false ? 'checked' : ''}>${t('Activar las skins de Onyx en esta instancia')}</label></div>`;
       const lv = $('#g-lv', el);
       await versionSelect($('#g-mc', el), d.minecraft, false);
       const bindMc = () => { const s = $('#g-mc', el); s.onchange = s.oninput = () => { d.minecraft = s.value; d.loader.version = 'latest'; fillLoaderVersions(lv, d.loader.type, d.minecraft, 'latest'); changed(); }; };
@@ -309,12 +309,12 @@
       draw();
     }
 
-    // Protección: KopiGuard (anticheat)
+    // Protección: OnyxGuard (anticheat)
     function protect(el) {
       d.guard = d.guard || { enabled: false, autoKick: false, packsOk: false, webhook: '' };
       const draw = () => {
         const g = d.guard, off = d.loader.type === 'vanilla';
-        el.innerHTML = html`<div class="card"><div class="card-head"><div><h3>${icon('shield')}KopiGuard</h3><p class="sub">${t('El anticheat de Kopi. Mientras se juega, el launcher avisa en la página KopiGuard de lo que no debería pasar.')}</p></div><span class="grow"></span>${sw('gd-on', g.enabled)}</div>
+        el.innerHTML = html`<div class="card"><div class="card-head"><div><h3>${icon('shield')}OnyxGuard</h3><p class="sub">${t('El anticheat de Onyx. Mientras se juega, el launcher avisa en la página OnyxGuard de lo que no debería pasar.')}</p></div><span class="grow"></span>${sw('gd-on', g.enabled)}</div>
             <div class="g-list">
               <div><span class="badge g-type t-mod">${icon('package')}${t('Mod')}</span><span>${t('Alguien añade un mod que no es de la instancia.')}</span></div>
               <div><span class="badge g-type t-pack">${icon('image')}${t('Paquete')}</span><span>${t('Alguien añade un paquete de texturas o de shaders.')}</span></div>
@@ -381,8 +381,8 @@
       timer = setInterval(async () => { if (document.hidden || document.activeElement && document.activeElement.matches('[data-ch]')) return; try { s = await sapi('GET', `/streams/${encodeURIComponent(id)}`); draw(); } catch { /* nada */ } }, 60e3);
     }
 
-    // KopiGuard: el plugin del servidor y su clave
-    const PLUGIN_URL = 'https://github.com/kewinnsinhoo/onyx-client/releases/download/kopi-guard-v1.0.0/KopiGuard.jar';
+    // OnyxGuard: el plugin del servidor y su clave
+    const PLUGIN_URL = 'https://github.com/kewinnsinhoo/onyx-client/releases/download/onyx-guard-v1.1.0/OnyxGuard.jar';
     async function serverCard(box) {
       if (!can('admin') && !(S.me && S.me.user.role === 'creator')) { box.remove(); return; }
       let k = await sapi('GET', `/guard/key/${encodeURIComponent(id)}`), shown = false;
@@ -391,16 +391,16 @@
             <p class="sub">${t('Para pillar vuelo, velocidad, alcance, autoclicker y golpes a varios a la vez. Funciona en Paper, Purpur, Folia y Arclight (1.16.5 o más nuevo). No cuenta los empujones, explosiones, caídas, slime, tridente ni élitros.')}</p></div>
             <span class="grow"></span><span class="badge ${k.usedAt ? 'ok' : 'mute'}">${k.usedAt ? t('Conectado {t}', { t: timeAgo(k.usedAt) }) : t('Sin conectar')}</span></div>
           <ol class="g-steps">
-            <li>${t('Descarga el plugin y ponlo en la carpeta <b>plugins</b> del servidor.')} <a class="btn sm" href="${PLUGIN_URL}" target="_blank" rel="noopener">${icon('download')}KopiGuard.jar</a></li>
-            <li>${t('Reinicia el servidor y escribe en la consola:')}<div class="g-key"><code class="mono">${shown ? esc(`kopiguard key ${k.key}`) : 'kopiguard key ••••••••••••••••••••••••'}</code>
+            <li>${t('Descarga el plugin y ponlo en la carpeta <b>plugins</b> del servidor.')} <a class="btn sm" href="${PLUGIN_URL}" target="_blank" rel="noopener">${icon('download')}OnyxGuard.jar</a></li>
+            <li>${t('Reinicia el servidor y escribe en la consola:')}<div class="g-key"><code class="mono">${shown ? esc(`onyxguard key ${k.key}`) : 'onyxguard key ••••••••••••••••••••••••'}</code>
               <button class="btn ghost sm" id="gk-show">${icon(shown ? 'eyeOff' : 'eye')}${shown ? t('Ocultar') : t('Mostrar')}</button>
               <button class="btn sm" id="gk-copy">${icon('copy')}${t('Copiar')}</button></div></li>
-            <li>${t('Comprueba que va con <code>kopiguard test</code>.')}</li>
+            <li>${t('Comprueba que va con <code>onyxguard test</code>.')}</li>
           </ol>
           <div class="g-keyfoot"><span class="help">${t('La clave es como una contraseña: no la compartas. Si se filtra, crea otra.')}</span><span class="grow"></span>
             <button class="btn ghost sm" id="gk-new">${icon('refresh')}${t('Crear otra clave')}</button></div>`;
         $('#gk-show', box).onclick = () => { shown = !shown; draw(); };
-        $('#gk-copy', box).onclick = () => copy(`kopiguard key ${k.key}`);
+        $('#gk-copy', box).onclick = () => copy(`onyxguard key ${k.key}`);
         $('#gk-new', box).onclick = async () => {
           if (!(await confirmBox({ title: t('¿Crear otra clave?'), text: t('La clave actual deja de funcionar: tendrás que poner la nueva en el servidor.'), ok: t('Crear otra'), ico: 'refresh' }))) return;
           try { k = await sapi('POST', `/guard/key/${encodeURIComponent(id)}`, {}); shown = true; draw(); toast(t('Clave nueva creada')); } catch (e) { fail(e); }
@@ -544,7 +544,7 @@
       const r = await sapi('GET', `${base}/perf`);
       if (!r.sessions) {
         el.innerHTML = html`<div class="card empty"><div class="ic">${icon('zap')}</div><h4>${t('Aún no hay datos de rendimiento')}</h4>
-          <p>${t('Cuando la gente juegue con Kopi Client 1.8.1 o más nuevo, aquí verás cuánto tarda en cargar, cuánta memoria usa y si se cierra.')}</p></div>`;
+          <p>${t('Cuando la gente juegue con Onyx Client 1.8.1 o más nuevo, aquí verás cuánto tarda en cargar, cuánta memoria usa y si se cierra.')}</p></div>`;
         return;
       }
       const plural = (n, one, many) => (n === 1 ? t(one) : t(many, { n }));
@@ -595,7 +595,7 @@
           <p class="sub">${t('Últimos 30 días · {n} partidas de {p} jugadores', { n: r.sessions, p: r.players })}</p></div></div>
           ${r.tips.length ? `<div class="pf-tips">${r.tips.map(x => `<div class="pf-tip ${x.level}">${icon(x.level === 'ok' ? 'check' : x.level === 'bad' ? 'alert' : 'info')}<span>${esc(t(TIPS[x.code], { ...x.vars, mb: x.vars.mb ? gb(x.vars.mb) : '' }))}</span></div>`).join('')}</div>`
             : `<p class="help">${t('Aún hay pocas partidas para dar consejos.')}</p>`}
-          <p class="pf-note">${icon('info')}<span>${t('Minecraft no le da los FPS al launcher: esto es lo que Kopi mide desde fuera en cada partida.')}</span></p></div>
+          <p class="pf-note">${icon('info')}<span>${t('Minecraft no le da los FPS al launcher: esto es lo que Onyx mide desde fuera en cada partida.')}</span></p></div>
         <div class="st-kpis pf-kpis">
           ${kpi('clock', t('Tarda en cargar'), r.load ? `${r.load.median} s` : '—', r.load ? t('El 10 % más lento: {s} s', { s: r.load.p90 }) : t('Sin datos'))}
           ${kpi('cpu', t('Memoria que usa'), r.mem ? gb(r.mem.peak) : '—', r.mem ? t('de {a} asignados · máximo {m}', { a: gb(r.mem.alloc), m: gb(r.mem.max) }) : t('Sin datos'),

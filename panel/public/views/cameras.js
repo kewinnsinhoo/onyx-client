@@ -1,4 +1,4 @@
-// Cámaras en directo (KopiGuard): lo que ve cada jugador de las instancias con KopiGuard, solo la ventana
+// Cámaras en directo (OnyxGuard): lo que ve cada jugador de las instancias con OnyxGuard, solo la ventana
 // del juego. La cuadrícula se refresca cada pocos segundos; al pulsar a un jugador se le mira en grande
 // (imágenes seguidas y más nítidas). El panel no graba: solo guarda la última imagen mientras se juega.
 (function () {
@@ -23,15 +23,15 @@
       const grid = $('#cam-grid', view);
       const focusQ = document.activeElement && document.activeElement.id === 'cam-q';
       view.innerHTML = html`<div class="page cam-page">
-        <div class="page-head"><div><h1><span class="cam-dot"></span>${t('Cámaras en directo')}</h1><p>${t('Lo que ve cada jugador de tus instancias con KopiGuard. Solo la ventana del juego.')}</p></div>
+        <div class="page-head"><div><h1><span class="cam-dot"></span>${t('Cámaras en directo')}</h1><p>${t('Lo que ve cada jugador de tus instancias con OnyxGuard. Solo la ventana del juego.')}</p></div>
           <span class="grow"></span><span class="badge ${data.players.length ? 'ok' : 'mute'} cam-count">${icon('users')}${t('{n} jugando', { n: data.players.length })}</span></div>
         ${data.players.length ? html`<div class="g-bar cam-bar">
             <label class="g-search">${icon('search')}<input class="input" id="cam-q" placeholder="${t('Buscar jugador…')}" value="${esc(f.q)}"></label>
             ${insts.length > 1 ? `<select class="input g-sel" id="cam-inst"><option value="">${t('Todas las instancias')}</option>${insts.map(([id, n]) => `<option value="${esc(id)}" ${f.instance === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
           </div>
           <div class="cam-grid" id="cam-grid">${list.map(card).join('') || `<div class="card empty" style="grid-column:1/-1"><h4>${t('Nadie con ese nombre')}</h4></div>`}</div>`
-        : html`<div class="card empty"><div class="ic">${icon('video')}</div><h4>${data.guarded ? t('Nadie está jugando ahora') : t('Ninguna instancia tiene KopiGuard')}</h4>
-            <p>${data.guarded ? t('Cuando alguien entre a jugar en una instancia con KopiGuard, su cámara aparecerá aquí.') : t('Actívalo en el editor de una instancia → Protección.')}</p></div>`}
+        : html`<div class="card empty"><div class="ic">${icon('video')}</div><h4>${data.guarded ? t('Nadie está jugando ahora') : t('Ninguna instancia tiene OnyxGuard')}</h4>
+            <p>${data.guarded ? t('Cuando alguien entre a jugar en una instancia con OnyxGuard, su cámara aparecerá aquí.') : t('Actívalo en el editor de una instancia → Protección.')}</p></div>`}
         <p class="help g-note">${icon('info')}${t('La primera imagen tarda hasta 20 segundos. Las cámaras no se graban: el panel solo guarda la última imagen mientras se juega.')}</p>
       </div>`;
       const q = $('#cam-q', view);

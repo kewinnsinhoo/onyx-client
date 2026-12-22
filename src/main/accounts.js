@@ -147,7 +147,7 @@ function setLocalSkin(id, localSkin) {
   return publicView(acc);
 }
 
-// Clave secreta de una cuenta no premium para su skin en los servidores (Kopi Skins).
+// Clave secreta de una cuenta no premium para su skin en los servidores (Onyx Skins).
 // Solo este launcher la conoce: así nadie más puede cambiar la skin de ese nombre.
 function skinKeyOf(id) {
   const d = store.get();

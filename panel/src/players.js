@@ -1,7 +1,7 @@
 // Ficha del jugador (panel del studio): buscas un nombre y ves todo junto, solo de las instancias de tu studio.
 //   GET /players?q=…          → lista (los más recientes, o los que empiezan por «q»)
 //   GET /players/<nombre>     → la ficha: horas, sesiones, instancias, actividad de 30 días, insignias,
-//                               detecciones de KopiGuard, baneos, directos y si está jugando ahora.
+//                               detecciones de OnyxGuard, baneos, directos y si está jugando ahora.
 import { json, fail, now, str, playerKey, NAME_RE } from './util.js';
 import { badgesOf } from './badges.js';
 import { urlOf } from './streams.js';
@@ -69,7 +69,7 @@ export async function studioPlayers(c, name, m) {
     }
   }
   const totalMs = plays.reduce((a, p) => a + p.ms, 0);
-  // insignias: las de Kopi y las de este studio (no las de otros studios)
+  // insignias: las de Onyx y las de este studio (no las de otros studios)
   let badges = [];
   try {
     const b = await badgesOf(env, key, { tz: 0 });

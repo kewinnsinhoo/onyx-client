@@ -118,7 +118,7 @@ function diagnose(ctx) {
   if (/ZipException|invalid CEN header|zip END header not found|ZipError|error in opening zip file|Failed to read mod file|is not a valid mod file|truncated/i.test(all)) {
     return out('corrupt', {}, [{ type: 'repair' }]);
   }
-  // --- Los mods de rendimiento de Kopi chocan con los del studio
+  // --- Los mods de rendimiento de Onyx chocan con los del studio
   const stackPart = report || log.slice(-60 * 1024);
   if (ctx.perfMode && PERF_MODS.test(stackPart) && /Exception|Mixin|Error/i.test(stackPart)) {
     return out('perf', {}, [{ type: 'perf' }, { type: 'report' }]);

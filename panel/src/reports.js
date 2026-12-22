@@ -1,4 +1,4 @@
-// «Enviar informe» del launcher → canal de Discord del equipo de Kopi.
+// «Enviar informe» del launcher → canal de Discord del equipo de Onyx.
 //
 // El launcher manda el informe aquí (POST /api/l/report) y el panel lo reenvía al webhook de
 // Discord guardado como secreto en Cloudflare (DISCORD_REPORT_WEBHOOK). Así el enlace del webhook
@@ -36,7 +36,7 @@ export async function sendReport(env, P, b) {
   const shot = image(b && b.screenshot);
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
-    username: 'Kopi Client · Informes',
+    username: 'Onyx Client · Informes',
     allowed_mentions: { parse: [] }, // que nadie pueda hacer @everyone desde el texto
     embeds: [{
       title: '📝 Nuevo informe',

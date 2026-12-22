@@ -5,6 +5,18 @@
 window.CHANGELOG = [
   // Solo lo que a un jugador le haría decir «¡qué bueno!»: nada de cosas de studios, del panel ni de otros
   // launchers. Una versión sin nada así lleva items: [] (no sale ningún aviso al actualizar).
+  {
+    v: '1.9.0', date: '2026-12-22', own: true, items: [ // own: solo en Onyx Client, no en los launchers de marca
+      ['sparkles', '¡Ahora somos Onyx Client! Nombre nuevo, logo nuevo y todo el launcher en rojo y negro. Tus cuentas, instancias, capas y horas jugadas siguen igual.',
+        'We’re now Onyx Client! New name, new logo and the whole launcher in red and black. Your accounts, instances, capes and playtime are all still here.',
+        'Ara som Onyx Client! Nom nou, logo nou i tot el launcher en vermell i negre. Els teus comptes, instàncies, capes i hores jugades continuen igual.',
+        'On s’appelle maintenant Onyx Client ! Nouveau nom, nouveau logo et tout le launcher en rouge et noir. Tes comptes, instances, capes et heures de jeu sont toujours là.'],
+      ['cape', 'La capa Onyx estrena dibujo: la máscara, con los ojos que brillan. Si tenías la de antes, ya es tuya.',
+        'The Onyx cape has a new design: the mask, with glowing eyes. If you had the old one, it’s already yours.',
+        'La capa Onyx estrena dibuix: la màscara, amb els ulls que brillen. Si tenies la d’abans, ja és teva.',
+        'La cape Onyx a un nouveau dessin : le masque, aux yeux qui brillent. Si tu avais l’ancienne, elle est déjà à toi.']
+    ]
+  },
   { v: '1.8.28', date: '2026-12-09', items: [] },
   { v: '1.8.27', date: '2026-12-09', items: [] },
   { v: '1.8.26', date: '2026-12-06', items: [] },
@@ -42,10 +54,10 @@ window.CHANGELOG = [
   },
   {
     v: '1.8.14', date: '2026-11-25', items: [
-      ['sparkles', '¡15 capas de Kopi nuevas y animadas! Galaxia, Fénix, Ojo de dragón, Tormenta con rayos, Corona real, Navidad y muchas más. Míralas en Skins → Capas.',
-        '15 new animated Kopi capes! Galaxy, Phoenix, Dragon eye, Storm with lightning, Royal crown, Christmas and many more. See them in Skins → Capes.',
-        '15 capes de Kopi noves i animades! Galàxia, Fènix, Ull de drac, Tempesta amb llamps, Corona reial, Nadal i moltes més. Mira-les a Skins → Capes.',
-        '15 nouvelles capes Kopi animées ! Galaxie, Phénix, Œil de dragon, Tempête avec éclairs, Couronne royale, Noël et bien d’autres. Découvre-les dans Skins → Capes.']
+      ['sparkles', '¡15 capas de Onyx nuevas y animadas! Galaxia, Fénix, Ojo de dragón, Tormenta con rayos, Corona real, Navidad y muchas más. Míralas en Skins → Capas.',
+        '15 new animated Onyx capes! Galaxy, Phoenix, Dragon eye, Storm with lightning, Royal crown, Christmas and many more. See them in Skins → Capes.',
+        '15 capes d’Onyx noves i animades! Galàxia, Fènix, Ull de drac, Tempesta amb llamps, Corona reial, Nadal i moltes més. Mira-les a Skins → Capes.',
+        '15 nouvelles capes Onyx animées ! Galaxie, Phénix, Œil de dragon, Tempête avec éclairs, Couronne royale, Noël et bien d’autres. Découvre-les dans Skins → Capes.']
     ]
   },
   { v: '1.8.13', date: '2026-11-23', items: [] },
@@ -79,10 +91,10 @@ window.CHANGELOG = [
   },
   {
     v: '1.8.5', date: '2026-11-22', items: [
-      ['video', 'Cámaras de KopiGuard en vídeo de verdad: el staff te ve a 720p y 30 imágenes por segundo, sin retraso. Solo la ventana del juego, nunca la pantalla entera ni el sonido.',
-        'KopiGuard cameras as real video: the staff sees you at 720p and 30 frames per second, with no delay. Only the game window, never the whole screen or sound.',
-        'Càmeres de KopiGuard en vídeo de veritat: l’staff et veu a 720p i 30 imatges per segon, sense retard. Només la finestra del joc, mai la pantalla sencera ni el so.',
-        'Caméras KopiGuard en vraie vidéo : le staff te voit en 720p à 30 images par seconde, sans retard. Seulement la fenêtre du jeu, jamais tout l’écran ni le son.']
+      ['video', 'Cámaras de OnyxGuard en vídeo de verdad: el staff te ve a 720p y 30 imágenes por segundo, sin retraso. Solo la ventana del juego, nunca la pantalla entera ni el sonido.',
+        'OnyxGuard cameras as real video: the staff sees you at 720p and 30 frames per second, with no delay. Only the game window, never the whole screen or sound.',
+        'Càmeres d’OnyxGuard en vídeo de veritat: l’staff et veu a 720p i 30 imatges per segon, sense retard. Només la finestra del joc, mai la pantalla sencera ni el so.',
+        'Caméras OnyxGuard en vraie vidéo : le staff te voit en 720p à 30 images par seconde, sans retard. Seulement la fenêtre du jeu, jamais tout l’écran ni le son.']
     ]
   },
   {
@@ -208,18 +220,18 @@ window.CHANGELOG = [
 
   {
     v: '1.7.0', date: '2026-11-20', items: [
-      ['video', 'KopiGuard: en las instancias que lo usan, el studio puede ver una foto y un vídeo corto cuando salta algo, y ver el juego en directo. Solo la ventana del juego, nunca el resto de tu pantalla.',
-        'KopiGuard: in instances that use it, the studio can see a screenshot and a short video when something is detected, and watch the game live. Only the game window, never the rest of your screen.',
-        'KopiGuard: a les instàncies que el fan servir, el studio pot veure una foto i un vídeo curt quan salta alguna cosa, i veure el joc en directe. Només la finestra del joc, mai la resta de la pantalla.',
-        'KopiGuard : dans les instances qui l’utilisent, le studio peut voir une capture et une courte vidéo en cas de détection, et voir le jeu en direct. Seulement la fenêtre du jeu, jamais le reste de ton écran.']
+      ['video', 'OnyxGuard: en las instancias que lo usan, el studio puede ver una foto y un vídeo corto cuando salta algo, y ver el juego en directo. Solo la ventana del juego, nunca el resto de tu pantalla.',
+        'OnyxGuard: in instances that use it, the studio can see a screenshot and a short video when something is detected, and watch the game live. Only the game window, never the rest of your screen.',
+        'OnyxGuard: a les instàncies que el fan servir, el studio pot veure una foto i un vídeo curt quan salta alguna cosa, i veure el joc en directe. Només la finestra del joc, mai la resta de la pantalla.',
+        'OnyxGuard : dans les instances qui l’utilisent, le studio peut voir une capture et une courte vidéo en cas de détection, et voir le jeu en direct. Seulement la fenêtre du jeu, jamais le reste de ton écran.']
     ]
   },
   {
     v: '1.6.0', date: '2026-11-20', items: [
-      ['shield', 'Llega KopiGuard, el anticheat de los studios. Las instancias que lo usan llevan la etiqueta «KopiGuard».',
-        'Say hello to KopiGuard, the studios’ anticheat. Instances that use it show a “KopiGuard” label.',
-        'Arriba KopiGuard, l’anticheat dels studios. Les instàncies que el fan servir porten l’etiqueta «KopiGuard».',
-        'Voici KopiGuard, l’anticheat des studios. Les instances qui l’utilisent affichent l’étiquette « KopiGuard ».']
+      ['shield', 'Llega OnyxGuard, el anticheat de los studios. Las instancias que lo usan llevan la etiqueta «OnyxGuard».',
+        'Say hello to OnyxGuard, the studios’ anticheat. Instances that use it show a “OnyxGuard” label.',
+        'Arriba OnyxGuard, l’anticheat dels studios. Les instàncies que el fan servir porten l’etiqueta «OnyxGuard».',
+        'Voici OnyxGuard, l’anticheat des studios. Les instances qui l’utilisent affichent l’étiquette « OnyxGuard ».']
     ]
   },
   {
@@ -244,10 +256,10 @@ window.CHANGELOG = [
   },
   {
     v: '1.4.8', date: '2026-11-18', items: [
-      ['sparkles', 'Capas de Kopi: póntelas en el launcher y se ven animadas dentro del juego.',
-        'Kopi capes: put them on in the launcher and they show up animated in-game.',
-        'Capes de Kopi: posa-te-les al launcher i es veuen animades dins del joc.',
-        'Capes Kopi : mets-les dans le launcher et elles s’affichent animées en jeu.']
+      ['sparkles', 'Capas de Onyx: póntelas en el launcher y se ven animadas dentro del juego.',
+        'Onyx capes: put them on in the launcher and they show up animated in-game.',
+        'Capes d’Onyx: posa-te-les al launcher i es veuen animades dins del joc.',
+        'Capes Onyx : mets-les dans le launcher et elles s’affichent animées en jeu.']
     ]
   }
 ];

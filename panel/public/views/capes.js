@@ -1,8 +1,8 @@
-// Capas de Kopi (solo el Creador): ver las capas animadas, regalarlas a jugadores y quitarlas.
+// Capas de Onyx (solo el Creador): ver las capas animadas, regalarlas a jugadores y quitarlas.
 // El dibujo de cada capa viene de /js/cape-art.js (el mismo que usa el servidor para el juego).
 (function () {
   const V = window.Views;
-  const ART = window.KopiCapeArt;
+  const ART = window.OnyxCapeArt;
   const isCreator = () => S.me && S.me.user.role === 'creator';
   const num = (n) => Number(n || 0).toLocaleString(I18N.locale());
   const RARITY_ORDER = { legendary: 0, epic: 1, rare: 2, common: 3 };
@@ -65,14 +65,14 @@
     const total = capes.reduce((n, c) => n + c.owners, 0), wearing = capes.reduce((n, c) => n + c.wearing, 0);
     const stat = (ic, k, v) => html`<div class="card stat" style="margin:0"><span class="k"><i>${icon(ic)}</i>${k}</span><span class="v">${v}</span></div>`;
     view.innerHTML = html`<div class="page">
-      <div class="page-head"><div><h1>${t('Capas de Kopi')}</h1><p>${t('Capas animadas que solo tiene la gente de Kopi Client. Regálalas a quien quieras: el jugador se la pone desde el launcher y se ve dentro del juego.')}</p></div></div>
+      <div class="page-head"><div><h1>${t('Capas de Onyx')}</h1><p>${t('Capas animadas que solo tiene la gente de Onyx Client. Regálalas a quien quieras: el jugador se la pone desde el launcher y se ve dentro del juego.')}</p></div></div>
       <div class="grid g3" style="margin-bottom:16px">${stat('sparkles', t('Capas diferentes'), list.length)}${stat('gift', t('Capas regaladas'), num(total))}${stat('user', t('La llevan puesta'), num(wearing))}</div>
       <div class="cape-grid">${list.map(c => html`<button class="cape-card" data-open="${esc(c.id)}" style="--r:${rarity(c).color}">
         ${stage(c, '', rarityBadge(c))}
         <div class="cape-info"><b>${esc(t(c.name))}</b></div>
         <small>${stats[c.id].owners ? players(stats[c.id].owners) : t('Nadie la tiene todavía')}${stats[c.id].wearing ? ` · ${stats[c.id].wearing === 1 ? t('1 la lleva') : t('{n} la llevan', { n: num(stats[c.id].wearing) })}` : ''}</small>
       </button>`).join('')}</div>
-      <div class="note" style="margin-top:18px">${icon('info')}<span>${t('Dentro del juego se ve animada en las instancias con Fabric 1.21.1 o más nuevo, y quieta en las demás. Solo la ven quienes juegan con Kopi Client.')}</span></div>
+      <div class="note" style="margin-top:18px">${icon('info')}<span>${t('Dentro del juego se ve animada en las instancias con Fabric 1.21.1 o más nuevo, y quieta en las demás. Solo la ven quienes juegan con Onyx Client.')}</span></div>
     </div>`;
     mountAll(view);
     $$('[data-open]', view).forEach(b => b.onclick = () => openCape(ART.get(b.dataset.open), () => V.capes(view)));

@@ -13,7 +13,7 @@
     if (!b) return;
     document.body.classList.add('branded');
     document.title = b.name;
-    if (window.I18N && I18N.brand) I18N.brand(b.name); // los textos dicen el nombre de la marca en vez de Kopi
+    if (window.I18N && I18N.brand) I18N.brand(b.name); // los textos dicen el nombre de la marca en vez de Onyx
     const ok = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
     if (ok(b.accent)) {
       // Luz de un color (0 negro … 1 blanco): con colores claros (p. ej. blanco) el texto de los botones va oscuro
@@ -30,7 +30,7 @@
       st.setProperty('--accent-soft', `rgba(${r},${g},${bl},.14)`);
       st.setProperty('--accent-grad', `linear-gradient(135deg, ${mix(a, '#ffffff', 0.18)} 0%, ${a} 55%, ${a2} 100%)`);
       st.setProperty('--accent-shadow', `0 10px 28px -8px rgba(${r2},${g2},${b2},.65)`);
-      // Fondo, bordes y textos con el tono de la marca (si no, quedaba el morado de Kopi)
+      // Fondo, bordes y textos con el tono de la marca (si no, quedaba el rojo de Onyx)
       const tint = (base, k) => mix(base, a, k);
       const rgb = (h) => hexRgb(h).join(' ');
       st.setProperty('--k1', rgb(a));
@@ -58,14 +58,14 @@
       document.body.classList.add('has-brand-bg');
     }
   }
-  // Logo de arriba: el del studio (si lo tiene) o su nombre escrito; en Kopi, el de Kopi
+  // Logo de arriba: el del studio (si lo tiene) o su nombre escrito; en Onyx, el de Onyx
   window.brandMark = (cls = '') => {
     const b = S.info && S.info.brand;
-    if (!b) return `<img class="${cls}" src="assets/logo-wordmark.png" alt="Kopi Client">`;
+    if (!b) return `<img class="${cls}" src="assets/logo-wordmark.png" alt="Onyx Client">`;
     return b.logo ? `<img class="${cls} brand-logo" src="${esc(b.logo)}" alt="${esc(b.name)}">` : `<b class="${cls} brand-name">${esc(b.name)}</b>`;
   };
 
-  // Dibujo grande de fondo (inicio de sesión, tarjeta del perfil): el pulpo de Kopi o, en un launcher de marca,
+  // Dibujo grande de fondo (inicio de sesión, tarjeta del perfil): la máscara de Onyx o, en un launcher de marca,
   // su logo (o su icono si no tiene logo)
   window.brandArt = () => {
     const b = S.info && S.info.brand;
@@ -110,7 +110,7 @@
   // Una cara con el marco que lleva el jugador (solo la cuenta activa tiene marco)
   const framedHead = (acc, size, radius = 0) => {
     const h = Skin3D.head(skinOf(acc), size, radius);
-    return acc && S.account && acc.id === S.account.id && myFrame() && window.KopiCosmetics ? KopiCosmetics.wrap(h, myFrame(), size) : h;
+    return acc && S.account && acc.id === S.account.id && myFrame() && window.OnyxCosmetics ? OnyxCosmetics.wrap(h, myFrame(), size) : h;
   };
   async function loadAccounts() {
     S.accounts = await onyx.accounts.list();
@@ -154,7 +154,7 @@
     const box = $('#splash');
     $('#splash .bar').classList.add('hidden');
     const msg = reason === 'dmg'
-      ? t('Kopi Client está abierto desde el instalador. Arrástralo a Aplicaciones y ábrelo desde ahí: así se actualizará solo.')
+      ? t('Onyx Client está abierto desde el instalador. Arrástralo a Aplicaciones y ábrelo desde ahí: así se actualizará solo.')
       : t('La versión {v} no se pudo instalar sola. Descárgala e instálala encima: no pierdes nada.', { v: version || '' });
     $('#splash .label').innerHTML = html`<div class="upd-fail"><p>${msg}</p><div class="row">
       <button class="btn btn-primary" data-a="get">${icon('download')}${t('Descargar a mano')}</button>
@@ -347,7 +347,7 @@
         ${item('help', 'alert', 'Ayuda y comentarios')}${item('about', 'info', 'Acerca de')}
         ${item('accounts', 'refresh', 'Cambiar de cuenta')}${item('logout', 'logout', 'Cerrar sesión')}
       </nav>
-      <div class="dr-foot">${b ? (b.logo ? `<img src="${esc(b.logo)}" alt="">` : `<b>${esc(b.name)}</b>`) : '<img src="assets/logo-studio.png" alt="Kopi Studio">'}
+      <div class="dr-foot">${b ? (b.logo ? `<img src="${esc(b.logo)}" alt="">` : `<b>${esc(b.name)}</b>`) : '<img src="assets/logo-studio.png" alt="Onyx Studios">'}
         <button class="dr-terms" data-a="terms">${t('Términos y condiciones')}</button></div>
     </aside>`;
     document.body.appendChild(d);
@@ -440,7 +440,7 @@
   const clText = (item) => item[LANG_COL[S.settings.language] || 1] || item[1];
   function changesModal(entries, { updated } = {}) {
     if (!entries.length) return;
-    const app = S.info.name || 'Kopi Client';
+    const app = S.info.name || 'Onyx Client';
     const fmt = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(I18N.locale ? I18N.locale() : undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; } };
     const [first, ...rest] = entries;
     modal((m, close) => {
@@ -458,6 +458,8 @@
       m.querySelector('[data-a=ok]').onclick = close;
     }, { wide: true });
   }
+  // Lo que solo es de Onyx Client (own) no sale en los launchers de marca
+  const changesFor = () => (window.CHANGELOG || []).filter(e => !(e.own && S.info.brand));
   // Al abrir el launcher: si se ha actualizado, enseña una vez lo nuevo de las versiones que no había visto
   async function whatsNew() {
     const cur = S.info.version, seen = S.settings.lastSeenVersion;
@@ -466,7 +468,7 @@
     if (!seen && !S.settings.onboarded) { await saveSettings({ lastSeenVersion: cur }).catch(() => {}); return; }
     if (seen && vcmp(cur, seen) <= 0) return;
     // Venía de una versión sin este aviso: solo lo de esta versión
-    const list = CHANGELOG.filter(e => e.items.length && vcmp(e.v, cur) <= 0 && (seen ? vcmp(e.v, seen) > 0 : vcmp(e.v, cur) === 0)).slice(0, 4);
+    const list = changesFor().filter(e => e.items.length && vcmp(e.v, cur) <= 0 && (seen ? vcmp(e.v, seen) > 0 : vcmp(e.v, cur) === 0)).slice(0, 4);
     await saveSettings({ lastSeenVersion: cur }).catch(() => {});
     if (list.length) setTimeout(() => changesModal(list, { updated: true }), 700);
   }
@@ -510,7 +512,7 @@
     });
   }
 
-  const allChanges = () => changesModal((window.CHANGELOG || []).filter(e => e.items.length && vcmp(e.v, S.info.version) <= 0), { updated: false });
+  const allChanges = () => changesModal(changesFor().filter(e => e.items.length && vcmp(e.v, S.info.version) <= 0), { updated: false });
 
   // ---------- novedades de la instancia ----------
   // Solo lo que escribe el studio (las listas automáticas de mods que cambian ya no se enseñan)
@@ -565,7 +567,7 @@
     incompatible: ['package', 'Hay mods que no se llevan bien', 'Algunos mods de la instancia no funcionan juntos.'],
     duplicate: ['package', 'Hay un mod repetido', 'La instancia tiene dos copias del mismo mod.'],
     corrupt: ['download', 'Un archivo está dañado', 'Algún archivo de la instancia se descargó mal o se ha roto.'],
-    perf: ['zap', 'El modo rendimiento choca con un mod', 'Los mods de rendimiento de Kopi no se llevan bien con algún mod de esta instancia.'],
+    perf: ['zap', 'El modo rendimiento choca con un mod', 'Los mods de rendimiento de Onyx no se llevan bien con algún mod de esta instancia.'],
     mixin: ['package', 'Un mod choca con otro', 'Dos mods de la instancia chocan entre sí.'],
     driver: ['monitor', 'Fallo del controlador de la tarjeta gráfica', 'El controlador de tu tarjeta gráfica se ha cerrado. Casi siempre se arregla actualizándolo.'],
     jvm: ['alert', 'Java se ha cerrado de golpe', 'Puede ser la tarjeta gráfica, un mod o el propio PC.'],
@@ -641,10 +643,10 @@
       const remote = await onyx.data.get('notifications.json');
       const list = Array.isArray(remote) ? remote : (remote && remote.items) || [];
       const local = S.notifications.filter(n => n.local);
-      // En un launcher de marca, los avisos de Kopi hablan de la marca («¡Bienvenido a Nova Launcher!» · Nova Studios)
+      // En un launcher de marca, los avisos de Onyx hablan de la marca («¡Bienvenido a Nova Launcher!» · Nova Studios)
       const b = S.info && S.info.brand;
       const own = (n) => ({ ...n, title: t(n.title || ''), body: n.body ? t(n.body) : n.body,
-        author: b && /^kopi( studios?| client)?$/i.test(String(n.author || '').trim()) ? (b.studioName || b.name) : n.author });
+        author: b && /^(onyx|kopi)( studios?| client)?$/i.test(String(n.author || '').trim()) ? (b.studioName || b.name) : n.author });
       S.notifications = [...local, ...list.map(n => own({ ...n, time: n.date ? Date.parse(n.date) : null }))];
     } catch { /* nada */ }
     updateBell();
@@ -780,7 +782,7 @@
   // ---------- por qué se cerró el juego (no siempre es que el studio cerrara la instancia) ----------
   function kickedNotice(why) {
     const r = (why && why.reason) || 'closed';
-    const text = r === 'guard' ? (why.detail ? t('KopiGuard cerró el juego: vio «{detail}» en tu PC. Ciérralo y vuelve a entrar. Si es un error, avisa al staff.', { detail: why.detail }) : t('KopiGuard cerró el juego por algo que vio en tu PC. Si es un error, avisa al staff.'))
+    const text = r === 'guard' ? (why.detail ? t('OnyxGuard cerró el juego: vio «{detail}» en tu PC. Ciérralo y vuelve a entrar. Si es un error, avisa al staff.', { detail: why.detail }) : t('OnyxGuard cerró el juego por algo que vio en tu PC. Si es un error, avisa al staff.'))
       : r === 'staff' ? t('Alguien del staff te ha sacado de la partida.')
         : r === 'ban' ? t('Te han sancionado en esta instancia.')
           : r === 'removed' ? t('Esta instancia ya no existe.')

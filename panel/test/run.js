@@ -118,7 +118,7 @@ async function test(name, fn) {
   catch (e) { console.error('  ✗ ' + name + '\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 }
 
-console.log('Kopi Panel — pruebas');
+console.log('Onyx Panel — pruebas');
 let creator, other, iid, code1;
 
 await test('utilidades y modelo', async () => {
@@ -132,7 +132,7 @@ await test('utilidades y modelo', async () => {
   assert.strictEqual(d.name, 'Mi evento');
   assert.strictEqual(d.look.backgroundAnimated, null, 'animado sin fijo se quita');
   assert.strictEqual(d.look.accent, '#ff00aa');
-  assert.strictEqual(d.look.playColor, '#5b67e8');
+  assert.strictEqual(d.look.playColor, '#cf1328');
   assert.deepStrictEqual(d.files.map(f => f.path), ['mods/a.jar']);
   assert.strictEqual(d.files[0].sha1, 'a'.repeat(40));
   assert.deepStrictEqual(d.access.staff, ['Kewinn']);
@@ -157,11 +157,11 @@ await test('login con Discord: el Creador recibe su studio', async () => {
   assert.strictEqual(me.data.user.role, 'creator');
   assert.strictEqual(me.data.studios[0].id, 'onyx-studios');
   assert.strictEqual(me.data.studios[0].role, 'owner');
-  assert.strictEqual(me.data.studios[0].name, 'Kopi Studio');
-  // Onyx pasó a llamarse Kopi: el nombre antiguo se cambia solo al entrar
-  await env.DB.prepare("UPDATE studios SET name = 'Onyx Studios' WHERE id = 'onyx-studios'").run();
+  assert.strictEqual(me.data.studios[0].name, 'Onyx Studios');
+  // El nombre antiguo del studio principal se cambia solo al entrar
+  await env.DB.prepare("UPDATE studios SET name = 'Kopi Studio' WHERE id = 'onyx-studios'").run();
   await login('111', 'kew');
-  assert.strictEqual((await call('GET', '/api/me', { cookie: creator })).data.studios[0].name, 'Kopi Studio');
+  assert.strictEqual((await call('GET', '/api/me', { cookie: creator })).data.studios[0].name, 'Onyx Studios');
 });
 
 await test('sin sesión o sin invitación no se entra', async () => {
@@ -397,7 +397,7 @@ await test('eventos y calendario público', async () => {
   assert.strictEqual(mine.data.events.find(x => x.title === 'Dedsafio 4').instance_name, 'Dedsafio');
   const pub = await call('GET', '/api/public/events');
   assert.deepStrictEqual(pub.data.events.map(x => x.title), ['Dedsafio 4'], 'solo los públicos');
-  assert.strictEqual(pub.data.events[0].studio, 'Kopi Studio');
+  assert.strictEqual(pub.data.events[0].studio, 'Onyx Studios');
   assert.strictEqual(pub.headers.get('Access-Control-Allow-Origin'), '*');
   const upd = await call('PATCH', `/api/s/onyx-studios/events/${e.data.id}`, { cookie: creator, body: { title: 'Dedsafio 4: Final' } });
   assert.strictEqual(upd.status, 200);
@@ -485,7 +485,7 @@ await test('Creador: resumen, studios, límites, suspender, usuarios, jugadores'
   assert.strictEqual(cb.headers.get('Location'), '/#/login?error=blocked');
   await call('PATCH', '/api/onyx/users/222', { cookie: creator, body: { blocked: false } });
   other = await login('222', 'otro');
-  // buscar jugador en todo Kopi
+  // buscar jugador en todo Onyx
   const pl = (await call('GET', '/api/onyx/players?q=ana', { cookie: creator })).data.players;
   assert.ok(pl.some(x => x.key === 'ana'));
   // actividad del studio (solo admins) y global
@@ -502,7 +502,7 @@ await test('Creador: avisos del launcher, mantenimiento y baneo global', async (
   await call('POST', `/api/s/${nova.id}/notices`, { cookie: other, body: { title: 'Evento el sábado', kind: 'event' } });
   assert.strictEqual((await call('POST', '/api/onyx/notices', { cookie: creator, body: { title: 'x', url: 'http://inseguro' } })).status, 400);
   const pubAll = (await call('GET', '/api/public/notices')).data.notices;
-  assert.deepStrictEqual(pubAll.map(x => x.title), ['Nueva versión 1.3'], 'sin studios solo los de todo Kopi');
+  assert.deepStrictEqual(pubAll.map(x => x.title), ['Nueva versión 1.3'], 'sin studios solo los de todo Onyx');
   const pubNova = (await call('GET', `/api/public/notices?studios=${nova.id}`)).data.notices;
   assert.strictEqual(pubNova.length, 2);
   assert.strictEqual(pubNova.find(x => x.kind === 'event').author, 'Nova Estudios');
@@ -515,7 +515,7 @@ await test('Creador: avisos del launcher, mantenimiento y baneo global', async (
   assert.strictEqual(pm.data.message, 'Volvemos en 10 minutos');
   await call('PATCH', '/api/onyx/settings', { cookie: creator, body: { maintenance: { on: false } } });
   assert.strictEqual((await call('POST', '/api/l/play', { headers: z, body: { instance: iid } })).data.ok, true);
-  // baneo en todo Kopi
+  // baneo en todo Onyx
   await call('POST', '/api/onyx/bans', { cookie: creator, body: { kind: 'name', value: 'Zoe' } });
   assert.strictEqual((await call('POST', '/api/l/play', { headers: z, body: { instance: iid } })).data.reason, 'banned');
   assert.ok(!(await call('GET', '/api/l/instances', { headers: z })).data.instances.length);
@@ -531,7 +531,7 @@ await test('Launchers de marca: permiso, ficha, compilar y descargas', async () 
   assert.strictEqual((await call('GET', `/api/s/${nova.id}/brand`, { cookie: other })).data.allowed, false);
   assert.strictEqual((await call('PUT', `/api/s/${nova.id}/brand`, { cookie: other, body: { name: 'Nova Launcher' } })).status, 403);
   await call('PATCH', `/api/onyx/studios/${nova.id}`, { cookie: creator, body: { brandAllowed: true } });
-  assert.strictEqual((await call('PUT', `/api/s/${nova.id}/brand`, { cookie: other, body: { name: 'Kopi Fake' } })).status, 400, 'no puede llamarse Kopi');
+  assert.strictEqual((await call('PUT', `/api/s/${nova.id}/brand`, { cookie: other, body: { name: 'Onyx Fake' } })).status, 400, 'no puede llamarse Onyx');
   const sv = await call('PUT', `/api/s/${nova.id}/brand`, { cookie: other, body: { name: 'Nova Launcher', accent: '#F59E0B', discord: 'http://inseguro', web: 'https://nova.gg' } });
   assert.strictEqual(sv.status, 201, JSON.stringify(sv.data));
   const id = sv.data.id;
@@ -583,25 +583,25 @@ await test('Launchers de marca: permiso, ficha, compilar y descargas', async () 
   delete env.GITHUB_TOKEN; delete env.GITHUB_FETCH;
 });
 
-await test('Launcher de marca: el creador de Kopi compila en su studio (sin permiso previo) y GitHub puede fabricarlo', async () => {
+await test('Launcher de marca: el creador de Onyx compila en su studio (sin permiso previo) y GitHub puede fabricarlo', async () => {
   const studios = (await call('GET', '/api/onyx/studios', { cookie: creator })).data.studios;
-  const kopi = studios.find(x => x.name === 'Kopi Studio') || studios.find(x => !x.brandAllowed);
-  await call('PATCH', `/api/onyx/studios/${kopi.id}`, { cookie: creator, body: { brandAllowed: false } });
-  assert.strictEqual((await call('GET', `/api/s/${kopi.id}/brand`, { cookie: creator })).data.allowed, true, 'el creador siempre puede');
-  const sv = await call('PUT', `/api/s/${kopi.id}/brand`, { cookie: creator, body: { name: 'Kopi Prueba Marca' } });
+  const onyx = studios.find(x => x.name === 'Onyx Studios') || studios.find(x => !x.brandAllowed);
+  await call('PATCH', `/api/onyx/studios/${onyx.id}`, { cookie: creator, body: { brandAllowed: false } });
+  assert.strictEqual((await call('GET', `/api/s/${onyx.id}/brand`, { cookie: creator })).data.allowed, true, 'el creador siempre puede');
+  const sv = await call('PUT', `/api/s/${onyx.id}/brand`, { cookie: creator, body: { name: 'Onyx Prueba Marca' } });
   assert.ok(sv.status === 201 || sv.status === 200 || sv.status === 400, JSON.stringify(sv.data));
   let id = sv.data.id;
-  if (sv.status === 400) { const r2 = await call('PUT', `/api/s/${kopi.id}/brand`, { cookie: creator, body: { name: 'Lince Launcher' } }); id = r2.data.id; }
-  const icon = await call('POST', `/api/s/${kopi.id}/media?name=icon.png`, { cookie: creator, raw: new Uint8Array([137, 80, 78, 71, 1, 2, 3]), headers: { 'Content-Type': 'image/png' } });
-  await call('PUT', `/api/s/${kopi.id}/brand`, { cookie: creator, body: { icon: icon.data.url } });
+  if (sv.status === 400) { const r2 = await call('PUT', `/api/s/${onyx.id}/brand`, { cookie: creator, body: { name: 'Lince Launcher' } }); id = r2.data.id; }
+  const icon = await call('POST', `/api/s/${onyx.id}/media?name=icon.png`, { cookie: creator, raw: new Uint8Array([137, 80, 78, 71, 1, 2, 3]), headers: { 'Content-Type': 'image/png' } });
+  await call('PUT', `/api/s/${onyx.id}/brand`, { cookie: creator, body: { icon: icon.data.url } });
   assert.strictEqual((await call('GET', `/api/public/brands/${id}/build`)).status, 403, 'antes de compilar: sin permiso');
   env.GITHUB_TOKEN = 'tok';
   env.GITHUB_FETCH = async (u) => (u.endsWith('/dispatches') ? new Response(null, { status: 204 }) : u.includes('/runs') ? new Response('{"workflow_runs":[]}', { status: 200 }) : new Response('{}', { status: 404 }));
-  const b = await call('POST', `/api/s/${kopi.id}/brand/build`, { cookie: creator });
+  const b = await call('POST', `/api/s/${onyx.id}/brand/build`, { cookie: creator });
   assert.strictEqual(b.status, 200, JSON.stringify(b.data));
   const pub = await call('GET', `/api/public/brands/${id}/build`);
   assert.strictEqual(pub.status, 200, 'GitHub ya puede leer la marca para fabricarla');
-  assert.strictEqual((await call('GET', '/api/onyx/studios', { cookie: creator })).data.studios.find(x => x.id === kopi.id).brandAllowed, true);
+  assert.strictEqual((await call('GET', '/api/onyx/studios', { cookie: creator })).data.studios.find(x => x.id === onyx.id).brandAllowed, true);
   delete env.GITHUB_TOKEN; delete env.GITHUB_FETCH;
 });
 
@@ -628,7 +628,7 @@ await test('Launcher de marca: el Creador lo mueve a otro studio (conserva enlac
   delete env.GITHUB_TOKEN; delete env.GITHUB_FETCH;
 });
 
-await test('Kopi Skins: skins en los servidores (premium y no premium)', async () => {
+await test('Onyx Skins: skins en los servidores (premium y no premium)', async () => {
   // opción de la instancia (activada por defecto; las instancias antiguas sin el campo también)
   assert.strictEqual(defaults().kopiSkins, true);
   assert.strictEqual(sanitize({ kopiSkins: false }).kopiSkins, false);
@@ -681,7 +681,7 @@ await test('Kopi Skins: skins en los servidores (premium y no premium)', async (
   // Mojang bloquea la búsqueda por nombre y sessionserver: se usa Ashcon
   const dream = await call('GET', '/api/public/skin/Dream');
   assert.deepStrictEqual([dream.data.source, dream.data.name, dream.data.signature], ['premium', 'Dream', 'firma-ashcon']);
-  // premium que entró con Kopi: su UUID verificado, sin buscar por nombre
+  // premium que entró con Onyx: su UUID verificado, sin buscar por nombre
   const steve = await call('GET', '/api/public/skin/steve?debug=1');
   assert.strictEqual(steve.data.premium, true, JSON.stringify(steve.data));
   assert.deepStrictEqual(steve.data.trace[0], ['kopi', 'uuid']);
@@ -752,10 +752,10 @@ function readPng(buf) {
   return { w, h, px: (x, y) => { const i = y * (w * 4 + 1) + 1 + x * 4; return '#' + [...raw.subarray(i, i + 3)].map(v => v.toString(16).padStart(2, '0')).join('') + (raw[i + 3] === 255 ? '' : '/' + raw[i + 3]); } };
 }
 
-await test('Capas de Kopi: el dibujo del panel es el mismo que el del launcher', async () => {
+await test('Capas de Onyx: el dibujo del panel es el mismo que el del launcher', async () => {
   const sb = { window: {}, document: {}, matchMedia: () => ({ matches: true }) };
   vm.runInNewContext(fs.readFileSync(path.join(here, '..', '..', 'src', 'renderer', 'js', 'capes.js'), 'utf8'), sb);
-  const L = sb.window.KopiCapes, A = globalThis.KopiCapeArt;
+  const L = sb.window.OnyxCapes, A = globalThis.OnyxCapeArt;
   const info = (list) => JSON.stringify(list.map(c => [c.id, c.name, c.rarity, c.frames, c.fps]));
   assert.strictEqual(info(L.list), info(A.CAPES));
   for (const c of L.list) for (let f = 0; f < c.frames; f++) {
@@ -778,9 +778,9 @@ await test('Capas de Kopi: el dibujo del panel es el mismo que el del launcher',
 });
 
 await test('Marcos y fondos de perfil: gratis, de insignia, regalados y puestos', async () => {
-  const K = globalThis.KopiCosmetics || (await import('../public/js/cosmetics.js'), globalThis.KopiCosmetics);
+  const K = globalThis.OnyxCosmetics || (await import('../public/js/cosmetics.js'), globalThis.OnyxCosmetics);
   // el dibujo es el mismo en el launcher, el panel y la web
-  const same = ['src/renderer/js/cosmetics.js', 'web/assets/kopi-cosmetics.js'].map(f => fs.readFileSync(path.join(here, '..', '..', f), 'utf8'));
+  const same = ['src/renderer/js/cosmetics.js', 'web/assets/onyx-cosmetics.js'].map(f => fs.readFileSync(path.join(here, '..', '..', f), 'utf8'));
   const mine = fs.readFileSync(path.join(here, '..', 'public', 'js', 'cosmetics.js'), 'utf8');
   assert.ok(same.every(x => x === mine), 'las tres copias de cosmetics.js son iguales');
   for (const f of K.FRAMES) assert.ok(f.id === 'none' || /<svg/.test(K.frameSvg(f.id)), f.id);
@@ -825,8 +825,8 @@ await test('Marcos y fondos de perfil: gratis, de insignia, regalados y puestos'
   assert.ok(!r.worn || !(await call('GET', '/api/l/looks', { headers: p })).data.owned.frame.includes('creator'), 'los demás no');
 });
 
-await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () => {
-  const A = globalThis.KopiCapeArt;
+await test('Capas de Onyx: regalar, ponérsela y verla en el juego', async () => {
+  const A = globalThis.OnyxCapeArt;
   // solo el Creador
   assert.strictEqual((await call('GET', '/api/onyx/capes', { cookie: other })).status, 403);
   const list = await call('GET', '/api/onyx/capes', { cookie: creator });
@@ -873,25 +873,25 @@ await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () =>
   assert.strictEqual(res.headers.get('Access-Control-Allow-Origin'), '*');
   const sp = readPng(await res.arrayBuffer());
   assert.deepStrictEqual([sp.w, sp.h], [64, 32 * 40]);
-  const kopi = A.get('kopi');
+  const onyx = A.get('kopi');
   for (const i of [0, 7, 39]) {
-    const f = spriteFrameAt(kopi, i), grid = A.pixels(kopi, f);
+    const f = spriteFrameAt(onyx, i), grid = A.pixels(onyx, f);
     for (const [x, y] of [[0, 0], [4, 1], [2, 5], [9, 15], [5, 11]]) assert.strictEqual(sp.px(1 + x, 32 * i + 1 + y), grid[y][x], `fotograma ${i} píxel ${x},${y}`);
     assert.strictEqual(sp.px(24 + 3, 32 * i + 2 + 19), grid[15][3], 'élitros: la última fila se alarga');
   }
   assert.strictEqual(sp.px(63, 31), '#000000/0', 'lo que no es capa queda transparente');
-  assert.strictEqual(sp.px(12, 1), A.mix(A.pixels(kopi, 0)[0][0], '#000000', 0.45), 'la cara de dentro, más oscura');
+  assert.strictEqual(sp.px(12, 1), A.mix(A.pixels(onyx, 0)[0][0], '#000000', 0.45), 'la cara de dentro, más oscura');
   assert.strictEqual((await call('GET', '/capes/Steve.png')).status, 200);
   assert.strictEqual((await call('GET', '/capes/../x.png')).status, 404);
   assert.strictEqual((await call('GET', '/capes/a.png')).status, 404);
 
-  // CustomSkinLoader: la capa QUIETA en el perfil (aunque no tenga skin de Kopi)
+  // CustomSkinLoader: la capa QUIETA en el perfil (aunque no tenga skin de Onyx)
   const csl = await call('GET', '/csl/CapaOff.json');
   assert.deepStrictEqual([csl.status, csl.data.username, csl.data.skins], [200, 'CapaOff', undefined]);
   assert.match(csl.data.cape, /^[0-9a-f]{64}$/);
   const still = readPng(await (await worker.fetch(new Request(`${ORIGIN}/csl/textures/${csl.data.cape}`), env, {})).arrayBuffer());
   assert.deepStrictEqual([still.w, still.h], [64, 32]);
-  assert.strictEqual(still.px(1, 1), A.pixels(kopi, 0)[0][0]);
+  assert.strictEqual(still.px(1, 1), A.pixels(onyx, 0)[0][0]);
   assert.strictEqual((await call('GET', '/csl/textures/' + 'ab'.repeat(32))).status, 404);
 
   // cambiar a otra, quitársela
@@ -913,8 +913,8 @@ await test('Capas de Kopi: regalar, ponérsela y verla en el juego', async () =>
   const view = fs.readFileSync(path.join(here, '..', 'public', 'views', 'capes.js'), 'utf8');
   const server = fs.readFileSync(path.join(here, '..', 'src', 'capes.js'), 'utf8').split('// ---------------------------------------------------------------- Creador')[1];
   const keys = [...view.matchAll(/(?<![\w.$])t\('((?:[^'\\]|\\.)+)'/g), ...server.matchAll(/fail\(\d+, '\w+', '((?:[^'\\]|\\.)+)'\)/g)].map(x => x[1]);
-  keys.push(...A.CAPES.map(c => c.name).filter(n => n !== 'Kopi'), ...Object.values(A.RARITY).map(r => r.label), 'Capas de Kopi');
-  const LK = globalThis.KopiCosmetics || (await import('../public/js/cosmetics.js'), globalThis.KopiCosmetics);
+  keys.push(...A.CAPES.map(c => c.name).filter(n => n !== 'Onyx'), ...Object.values(A.RARITY).map(r => r.label), 'Capas de Onyx');
+  const LK = globalThis.OnyxCosmetics || (await import('../public/js/cosmetics.js'), globalThis.OnyxCosmetics);
   keys.push(...LK.FRAMES.map(x => x.name), ...LK.BGS.map(x => x.name), ...Object.values(LK.RARITY).map(r => r.label), 'Marcos y fondos', 'Marcos', 'Fondos');
   assert.ok(keys.length > 30, 'textos: ' + keys.length);
   for (const k of keys) assert.ok(sb.I18N.has(k), 'falta traducir: ' + k);
@@ -1070,7 +1070,7 @@ await test('Ruleta diaria: una al día, premios que no tienes, nunca exclusivos'
   }
 });
 
-await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', async () => {
+await test('OnyxGuard: avisos del launcher, Discord, expulsar y sancionar', async () => {
   // una instancia nueva para no mezclar con las otras pruebas
   const made = await call('POST', '/api/s/onyx-studios/instances', { cookie: creator, body: { name: 'Guardia' } });
   const gid = made.data.id;
@@ -1082,7 +1082,7 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
   let play = (await call('POST', '/api/l/play', { headers: p, body: { instance: gid } })).data;
   assert.strictEqual(play.beatEvery, 60);
   assert.strictEqual((await call('POST', '/api/l/guard', { headers: p, body: { play: play.play, events: [{ type: 'mod', detail: 'x' }] } })).data.ignored, true);
-  // encender KopiGuard (con expulsión automática y aviso a Discord)
+  // encender OnyxGuard (con expulsión automática y aviso a Discord)
   const hook = 'https://discord.com/api/webhooks/123/abc_DEF';
   let r = await call('PATCH', `/api/s/onyx-studios/instances/${gid}`, { cookie: creator, body: { data: { guard: { enabled: true, autoKick: true, webhook: hook } } } });
   assert.deepStrictEqual(r.data.data.guard, { enabled: true, autoKick: true, packsOk: false, webhook: hook });
@@ -1094,7 +1094,7 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
   assert.ok(man.guard.programs.some(x => x.m === 'autoclicker'));
   assert.ok(!JSON.stringify(man).includes('webhooks'), 'el webhook no sale nunca hacia el launcher');
   play = (await call('POST', '/api/l/play', { headers: p, body: { instance: gid } })).data;
-  assert.strictEqual(play.beatEvery, 20, 'latidos más seguidos con KopiGuard');
+  assert.strictEqual(play.beatEvery, 20, 'latidos más seguidos con OnyxGuard');
   // el launcher avisa: un mod añadido (Discord recibe el aviso)
   const sent = [];
   const realFetch = globalThis.fetch;
@@ -1103,7 +1103,7 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
     r = await call('POST', '/api/l/guard', { headers: p, body: { play: play.play, events: [{ type: 'mod', severity: 'high', detail: 'Mod añadido: mods/xray.jar', items: ['mods/xray.jar', 'mods/otro.jar'], mods: ['sodium.jar'] }] } });
     assert.deepStrictEqual([r.data.saved, r.data.kick], [1, false]);
     assert.strictEqual(sent.length, 1);
-    assert.match(sent[0].embeds[0].title, /KopiGuard · Mod/);
+    assert.match(sent[0].embeds[0].title, /OnyxGuard · Mod/);
     assert.strictEqual(sent[0].allowed_mentions.parse.length, 0);
     // la misma detección otra vez (en 10 min): no se repite
     r = await call('POST', '/api/l/guard', { headers: p, body: { play: play.play, events: [{ type: 'mod', severity: 'high', detail: 'Mod añadido: mods/xray.jar' }] } });
@@ -1163,7 +1163,7 @@ await test('KopiGuard: avisos del launcher, Discord, expulsar y sancionar', asyn
   assert.ok(JSON.stringify((await call('GET', '/api/s/onyx-studios/activity', { cookie: creator })).data).includes('guard.sanction'));
 });
 
-await test('KopiGuard: foto, vídeo y cámaras en directo', async () => {
+await test('OnyxGuard: foto, vídeo y cámaras en directo', async () => {
   const made = await call('POST', '/api/s/onyx-studios/instances', { cookie: creator, body: { name: 'Cámaras' } });
   const gid = made.data.id;
   await call('PATCH', `/api/s/onyx-studios/instances/${gid}`, { cookie: creator, body: { state: 'open', data: { access: { public: true }, guard: { enabled: true, webhook: 'https://discord.com/api/webhooks/123/abc_DEF' } } } });
@@ -1283,7 +1283,7 @@ await test('Estadísticas del studio: jugadores, horas, nuevos, vuelven, mapa de
   assert.strictEqual((await call('GET', '/api/s/onyx-studios/stats', { cookie: other })).status, 403);
 });
 
-await test('KopiGuard: plugin del servidor (clave, avisos, foto del launcher)', async () => {
+await test('OnyxGuard: plugin del servidor (clave, avisos, foto del launcher)', async () => {
   const made = await call('POST', '/api/s/onyx-studios/instances', { cookie: creator, body: { name: 'Servidor' } });
   const gid = made.data.id;
   await call('PATCH', `/api/s/onyx-studios/instances/${gid}`, { cookie: creator, body: { state: 'open', data: { access: { public: true }, guard: { enabled: false } } } });
@@ -1294,16 +1294,16 @@ await test('KopiGuard: plugin del servidor (clave, avisos, foto del launcher)', 
   assert.strictEqual((await call('GET', `/api/s/onyx-studios/guard/key/${gid}`, { cookie: other })).status, 403);
   const send = (body) => call('POST', '/api/srv/guard', { body: { key: k.data.key, ...body } });
   assert.strictEqual((await call('POST', '/api/srv/guard', { body: { key: 'kg_' + 'x'.repeat(30), check: 'fly', player: 'A' } })).status, 401);
-  // con KopiGuard apagado no se guarda nada
+  // con OnyxGuard apagado no se guarda nada
   assert.strictEqual((await send({ check: 'fly', player: 'Volador', detail: 'Vuela' })).data.ignored, 'off');
   await call('PATCH', `/api/s/onyx-studios/instances/${gid}`, { cookie: creator, body: { data: { guard: { enabled: true } } } });
-  assert.strictEqual((await send({ ping: true })).data.instance.length > 0, true, '/kopiguard test');
-  // un jugador sin Kopi Client: se guarda sin partida
+  assert.strictEqual((await send({ ping: true })).data.instance.length > 0, true, '/onyxguard test');
+  // un jugador sin Onyx Client: se guarda sin partida
   let r = await send({ check: 'speed', player: 'Rapido', detail: 'Va demasiado rápido: 14,2 bloques/s (máx. 9,5)', severity: 'medium', data: { vl: 12, ping: 40, tps: 20, world: 'world', x: 1, y: 64, z: 2 } });
   assert.deepStrictEqual([r.data.saved, r.data.kopi], [1, false]);
   assert.strictEqual((await send({ check: 'speed', player: 'Rapido', detail: 'Va demasiado rápido: 14,2 bloques/s (máx. 9,5)' })).data.ignored, 'same');
   assert.strictEqual((await send({ check: 'nada', player: 'Rapido', detail: 'x' })).status, 400);
-  // un jugador con Kopi Client: la detección es de su partida y el launcher manda foto y vídeo
+  // un jugador con Onyx Client: la detección es de su partida y el launcher manda foto y vídeo
   const p = await player('Volador', false);
   const play = (await call('POST', '/api/l/play', { headers: p, body: { instance: gid } })).data;
   r = await send({ check: 'fly', player: 'Volador', detail: 'Vuela sin élitros ni permiso', severity: 'high', data: { vl: 30 } });
@@ -1497,7 +1497,7 @@ await test('Insignias: launcher, vitrina, studio (a mano y solas) y especiales d
   assert.strictEqual(r.data.holders, 2);
   r = await call('GET', '/api/l/badges', { headers: h });
   const sb = r.data.badges.filter(b => b.custom).map(b => `${b.name}:${b.earned}:${b.studio}`).sort();
-  assert.deepStrictEqual(sb, ['Ganador IGNITE:true:Kopi Studio', 'Superviviente:true:Kopi Studio']);
+  assert.deepStrictEqual(sb, ['Ganador IGNITE:true:Onyx Studios', 'Superviviente:true:Onyx Studios']);
   r = await call('GET', '/api/s/onyx-studios/badges', { cookie: creator });
   assert.strictEqual(r.data.badges.find(b => b.id === auto.id).holders, 1, 'la automática ya la tiene 1');
   assert.strictEqual((await call('POST', '/api/s/onyx-studios/badges', { cookie: other, body: { name: 'Hack' } })).status, 403);
@@ -1599,7 +1599,7 @@ await test('Cuenta atrás: opciones del studio y próximo evento en el launcher'
   assert.strictEqual(r.data.instances.find(i => i.id === iid).schedule.countdown, false);
 });
 
-await test('Ficha del jugador: búsqueda, horas, instancias, KopiGuard y baneos (solo del studio)', async () => {
+await test('Ficha del jugador: búsqueda, horas, instancias, OnyxGuard y baneos (solo del studio)', async () => {
   const t = Date.now(), H = 3600e3;
   const made = await call('POST', '/api/s/onyx-studios/instances', { cookie: creator, body: { name: 'Ficha' } });
   const iid = made.data.id;

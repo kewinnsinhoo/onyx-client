@@ -93,10 +93,10 @@ function interactiveLogin(BrowserWindow, parent, clientId) {
 const http = require('http');
 
 const PAGE_TXT = {
-  es: ['Sesión iniciada', 'Ya puedes cerrar esta pestaña y volver a Kopi Client.', 'No se pudo iniciar sesión', 'Vuelve a Kopi Client e inténtalo otra vez.'],
-  en: ['Signed in', 'You can close this tab and go back to Kopi Client.', 'Could not sign in', 'Go back to Kopi Client and try again.'],
-  ca: ['Sessió iniciada', 'Ja pots tancar aquesta pestanya i tornar a Kopi Client.', 'No s’ha pogut iniciar la sessió', 'Torna a Kopi Client i torna-ho a provar.'],
-  fr: ['Connecté', 'Tu peux fermer cet onglet et revenir sur Kopi Client.', 'Connexion impossible', 'Reviens sur Kopi Client et réessaie.']
+  es: ['Sesión iniciada', 'Ya puedes cerrar esta pestaña y volver a Onyx Client.', 'No se pudo iniciar sesión', 'Vuelve a Onyx Client e inténtalo otra vez.'],
+  en: ['Signed in', 'You can close this tab and go back to Onyx Client.', 'Could not sign in', 'Go back to Onyx Client and try again.'],
+  ca: ['Sessió iniciada', 'Ja pots tancar aquesta pestanya i tornar a Onyx Client.', 'No s’ha pogut iniciar la sessió', 'Torna a Onyx Client i torna-ho a provar.'],
+  fr: ['Connecté', 'Tu peux fermer cet onglet et revenir sur Onyx Client.', 'Connexion impossible', 'Reviens sur Onyx Client et réessaie.']
 };
 const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -105,7 +105,7 @@ function brandLook() {
   let b = null;
   try { b = require('../config').brand; } catch { /* pruebas */ }
   const ok = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
-  if (!b) return { name: 'Kopi Client', grad: 'linear-gradient(135deg,#ffa6ea,#e055c9 55%,#9b3fe0)', ink: '#fff', tag: '#ffb0ec' };
+  if (!b) return { name: 'Onyx Client', grad: 'linear-gradient(135deg,#ff6a72,#e3192f 55%,#8f0c1e)', ink: '#fff', tag: '#ff9aa0' };
   const a = ok(b.accent) ? b.accent : '#ffffff';
   const n = parseInt(a.slice(1), 16), lum = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255;
   return { name: b.name || 'Launcher', grad: a, ink: lum > 0.55 ? '#15111b' : '#fff', tag: a };
@@ -113,7 +113,7 @@ function brandLook() {
 
 function resultPage(ok, lang, detail) {
   const L = brandLook();
-  const T = (PAGE_TXT[lang] || PAGE_TXT.es).map(x => x.replace(/Kopi Client/g, L.name));
+  const T = (PAGE_TXT[lang] || PAGE_TXT.es).map(x => x.replace(/Onyx Client/g, L.name));
   const title = ok ? T[0] : T[2];
   const text = ok ? T[1] : T[3];
   const mark = ok
@@ -122,16 +122,16 @@ function resultPage(ok, lang, detail) {
   return `<!DOCTYPE html><html lang="${escHtml(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escHtml(title)} · ${escHtml(L.name)}</title><style>
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fbeefb;
-background-color:#0a0710;background-image:radial-gradient(900px 520px at 20% -10%,rgba(193, 63, 214,.35),transparent 60%),radial-gradient(700px 500px at 110% 110%,rgba(245, 142, 224,.14),transparent 60%);background-repeat:no-repeat;color-scheme:dark}
-.card{width:min(420px,92vw);padding:40px 34px 34px;border-radius:24px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(240, 170, 235,.14);
+body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fbf2f2;
+background-color:#080506;background-image:radial-gradient(900px 520px at 20% -10%,rgba(207, 19, 40,.35),transparent 60%),radial-gradient(700px 500px at 110% 110%,rgba(255, 75, 87,.14),transparent 60%);background-repeat:no-repeat;color-scheme:dark}
+.card{width:min(420px,92vw);padding:40px 34px 34px;border-radius:24px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255, 170, 174,.14);
 box-shadow:0 30px 80px -20px rgba(0,0,0,.8);backdrop-filter:blur(14px);animation:in .5s cubic-bezier(.2,.8,.2,1)}
 .brand{font-weight:800;letter-spacing:.14em;font-size:13px;color:${L.tag};margin-bottom:26px;text-transform:uppercase}
 .ico{width:68px;height:68px;margin:0 auto 20px;border-radius:22px;display:flex;align-items:center;justify-content:center;
 color:${ok ? L.ink : '#ff7a8a'};background:${ok ? L.grad : 'rgba(255,122,138,.12)'};
-box-shadow:${ok ? '0 14px 34px -10px rgba(193, 63, 214,.8)' : 'none'}}
-.ico svg{width:34px;height:34px}h1{margin:0 0 10px;font-size:24px}p{margin:0;color:#e0c9e0;line-height:1.5;font-size:15px}
-small{display:block;margin-top:16px;color:#a58aa6;font-size:12.5px;word-break:break-word}
+box-shadow:${ok ? '0 14px 34px -10px rgba(207, 19, 40,.8)' : 'none'}}
+.ico svg{width:34px;height:34px}h1{margin:0 0 10px;font-size:24px}p{margin:0;color:#dfcdce;line-height:1.5;font-size:15px}
+small{display:block;margin-top:16px;color:#a88f91;font-size:12.5px;word-break:break-word}
 @keyframes in{from{opacity:0;transform:translateY(12px) scale(.98)}}
 </style></head><body><div class="card"><div class="brand">${escHtml(L.name)}</div>
 <div class="ico"><svg viewBox="0 0 24 24">${mark}</svg></div><h1>${escHtml(title)}</h1><p>${escHtml(text)}</p>

@@ -15,7 +15,7 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
 app.whenReady().then(async () => {
   await check('GET con User-Agent y tiempo límite (Modrinth API)', async () => {
-    const r = await fetch('https://api.modrinth.com/v2/project/sodium', { headers: { 'User-Agent': 'KopiClient/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+    const r = await fetch('https://api.modrinth.com/v2/project/sodium', { headers: { 'User-Agent': 'OnyxClient/1.0', Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
     assert(r.ok, 'HTTP ' + r.status); assert((await r.json()).slug === 'sodium', 'json raro');
   });
   await check('Redirección de GitHub y texto (latest-mac.yml)', async () => {
@@ -39,8 +39,8 @@ app.whenReady().then(async () => {
     assert(r.status >= 400 && r.status < 500, 'esperaba 4xx y fue ' + r.status);
   });
   await check('Web que no existe → error claro (sin «fetch failed»)', async () => {
-    try { await fetch('https://no-existe.kopi-prueba.invalid/x'); throw new Error('no falló'); } catch (e) {
-      assert(e.code === 'net' && e.vars && e.vars.host === 'no-existe.kopi-prueba.invalid', 'error: ' + e.message);
+    try { await fetch('https://no-existe.onyx-prueba.invalid/x'); throw new Error('no falló'); } catch (e) {
+      assert(e.code === 'net' && e.vars && e.vars.host === 'no-existe.onyx-prueba.invalid', 'error: ' + e.message);
       assert(!/fetch failed/.test(e.message), 'sigue diciendo fetch failed');
       console.log('  (tipo: ' + e.kind + ')');
     }
@@ -59,7 +59,7 @@ app.whenReady().then(async () => {
   await check('DNS seguro', async () => {
     const on = await net.secureDns({ log: console });
     console.log('  DNS seguro activado:', on);
-    const r = await fetch('https://api.modrinth.com/v2/project/lithium', { headers: { 'User-Agent': 'KopiClient' } });
+    const r = await fetch('https://api.modrinth.com/v2/project/lithium', { headers: { 'User-Agent': 'OnyxClient' } });
     assert(r.ok, 'con DNS seguro no conecta: HTTP ' + r.status);
   });
   await check('Se usó la conexión de Chrome', async () => assert(chrome >= 6, 'Chrome se usó ' + chrome + ' veces'));

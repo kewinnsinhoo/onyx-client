@@ -83,8 +83,8 @@ contextBridge.exposeInMainWorld('onyx', {
     live: (id) => call('streams:live', id)
   },
   capes: {
-    kopi: () => call('capes:kopi'),
-    kopiWear: (id) => call('capes:kopiWear', id)
+    mine: () => call('capes:mine'),
+    wear: (id) => call('capes:wear', id)
   },
   looks: {
     get: () => call('looks:get'),

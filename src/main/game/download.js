@@ -3,9 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const UA = 'KopiClient/1.0 (+https://github.com)';
+const UA = 'OnyxClient/1.0 (+https://github.com)';
 
-// Copias de reserva (el panel de Kopi sirve Fabric/Quilt): si una web no contesta se usa su copia, y si la copia
+// Copias de reserva (el panel de Onyx sirve Fabric/Quilt): si una web no contesta se usa su copia, y si la copia
 // funciona se usa primero durante el resto de la sesión para no esperar otra vez.
 const MIRRORS = []; // [{ from, to }]
 const preferMirror = new Set();
@@ -50,7 +50,7 @@ async function fetchJsonFrom(url, opts = {}, retries = 3) {
   for (let i = 0; i <= retries; i++) {
     try {
       const res = await fetch(url, {
-        ...rest, ...(i >= 2 ? { kopiNoReport: true } : {}),
+        ...rest, ...(i >= 2 ? { onyxNoReport: true } : {}),
         signal: AbortSignal.timeout(timeoutMs),
         headers: { 'User-Agent': UA, ...(rest.headers || {}) }
       });

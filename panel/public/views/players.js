@@ -1,6 +1,6 @@
 // Jugadores del studio: buscador y ficha de cada jugador (#/players y #/players/<nombre>).
 // En la ficha está todo junto: horas, sesiones, instancias, actividad de 30 días, insignias,
-// detecciones de KopiGuard, baneos y directos. Solo con lo que ha pasado en las instancias de este studio.
+// detecciones de OnyxGuard, baneos y directos. Solo con lo que ha pasado en las instancias de este studio.
 (function () {
   const V = window.Views;
   const H = 36e5;
@@ -78,14 +78,14 @@
               ${f.bans.length ? `<span class="chip ban">${icon('ban')}${esc(studioBan ? t('Baneado del studio') : t('Baneado en {i}', { i: f.bans.map(b => b.instance).join(', ') }))}</span>` : ''}
               ${f.staff.length ? `<span class="chip staff">${icon('shield')}${esc(t('Staff de {i}', { i: f.staff.join(', ') }))}</span>` : ''}
               ${live ? `<a class="chip live" href="${esc(live.url)}" target="_blank" rel="noopener"><i></i>${esc(t('En directo en {p}', { p: PLAT[live.platform] }))}</a>` : ''}
-              ${f.referral ? `<span class="chip ref">${icon('heart')}${t('Llegó a Kopi por vuestro studio')}</span>` : ''}
+              ${f.referral ? `<span class="chip ref">${icon('heart')}${t('Llegó a Onyx por vuestro studio')}</span>` : ''}
             </div>
             <div class="pl-groups">${f.groups.map(g => `<span class="gr-chip" style="--gc:${esc(g.color)}"><i></i>${esc(g.name)}${can('editor') ? `<button data-ungr="${esc(g.id)}" title="${t('Sacar del grupo')}">${icon('x')}</button>` : ''}</span>`).join('')}
               ${can('editor') ? `<button class="gr-chip add" id="pl-addgr">${icon('plus')}${t('Añadir a un grupo')}</button>` : ''}</div>
           </div>
           <span class="grow"></span>
           <div class="pl-acts">
-            <a class="btn" href="#/guard?q=${encodeURIComponent(f.name)}">${icon('shield')}${t('Ver en KopiGuard')}</a>
+            <a class="btn" href="#/guard?q=${encodeURIComponent(f.name)}">${icon('shield')}${t('Ver en OnyxGuard')}</a>
             ${can('admin') ? `<button class="btn ${studioBan ? '' : 'danger'}" id="pl-ban">${icon('ban')}${studioBan ? t('Quitar baneo') : t('Banear del studio')}</button>` : ''}
           </div>
         </div>
@@ -118,7 +118,7 @@
         </div>
 
         <div class="card">
-          <div class="card-head"><div><h3>${icon('shield')}KopiGuard</h3><p class="sub">${g.total === 1 ? t('1 detección en vuestras instancias') : g.total ? t('{n} detecciones en vuestras instancias', { n: g.total }) : t('Ninguna detección: juega limpio.')}</p></div>
+          <div class="card-head"><div><h3>${icon('shield')}OnyxGuard</h3><p class="sub">${g.total === 1 ? t('1 detección en vuestras instancias') : g.total ? t('{n} detecciones en vuestras instancias', { n: g.total }) : t('Ninguna detección: juega limpio.')}</p></div>
             <span class="grow"></span>${g.total ? `<a class="btn sm" href="#/guard?q=${encodeURIComponent(f.name)}">${t('Ver todas')}${icon('chevRight')}</a>` : ''}</div>
           ${g.total ? html`<div class="pl-gst">${Object.entries(ST).map(([k, [cls, l]]) => `<span class="badge ${cls}">${esc(t(l))} · ${g.byStatus[k] || 0}</span>`).join('')}${g.high ? `<span class="badge danger">${icon('alert')}${esc(g.high === 1 ? t('1 grave') : t('{n} graves', { n: g.high }))}</span>` : ''}</div>
             <div class="pl-glist">${g.recent.map(e => html`<div class="pl-g"><i class="sev" style="background:${SEV[e.severity] || SEV.low}"></i>
@@ -130,7 +130,7 @@
         ${f.reports.total ? html`<div class="card">
           <div class="card-head"><div><h3>${icon('flag')}${t('Reportes')}</h3><p class="sub">${esc(f.reports.total === 1 ? t('Le han denunciado 1 vez') : t('Le han denunciado {n} veces ({m} jugadores distintos)', { n: f.reports.total, m: f.reports.reporters }))}</p></div>
             <span class="grow"></span><a class="btn sm" href="#/reports?status=all">${t('Ver todos')}${icon('chevRight')}</a></div>
-          <div class="pl-glist">${f.reports.recent.map(r => html`<div class="pl-g"><i class="sev" style="background:${r.status === 'new' ? '#f58ee0' : '#8b93a7'}"></i>
+          <div class="pl-glist">${f.reports.recent.map(r => html`<div class="pl-g"><i class="sev" style="background:${r.status === 'new' ? '#ff4b57' : '#8b93a7'}"></i>
             <div class="grow"><b>${esc(t({ cheats: 'Trampas', abuse: 'Insultos o acoso', grief: 'Romper construcciones', exploit: 'Aprovechar fallos', other: 'Otro motivo' }[r.reason] || r.reason))}${r.text ? ` · <span class="muted">${esc(r.text)}</span>` : ''}</b>
               <small>${esc(t('Denunciado por {n}', { n: r.by }))} · ${esc(fmtDateTime(r.at))}</small></div>
             <span class="badge ${{ new: 'accent', reviewed: 'ok', dismissed: 'mute', actioned: 'danger' }[r.status] || 'mute'}">${esc(t({ new: 'Nuevo', reviewed: 'Revisado', dismissed: 'Descartado', actioned: 'Con medidas' }[r.status] || r.status))}</span></div>`).join('')}</div>

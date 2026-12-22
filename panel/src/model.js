@@ -19,7 +19,7 @@ export function defaults() {
     look: {
       background: null, logo: null, icon: null,
       backgroundAnimated: null, logoAnimated: null, iconAnimated: null,
-      accent: '#8e9bff', playColor: '#5b67e8',
+      accent: '#ff4b57', playColor: '#cf1328',
       vignette: true, hideTitle: false, hideTech: false, hideAuthor: false, snow: false,
       music: { url: null, volume: 40, loop: true },
       sponsor: { name: '', logo: null, url: null }
@@ -31,8 +31,8 @@ export function defaults() {
     sync: { mode: 'keep', playerPaths: [{ path: 'options.txt', mode: 'once' }] },
     schedule: { predownload: false, opensAt: null, closesAt: null, kickOnClose: false, countdown: true, countdownText: '' }, // cuenta atrás grande en el launcher hasta que abra
     server: { address: '', port: 25565, autoJoin: false },
-    kopiSkins: true,          // el launcher pone CustomSkinLoader: se ven las skins (premium y de Kopi) en cualquier servidor
-    guard: guardDefaults(),   // KopiGuard (anticheat): apagado hasta que el studio lo active
+    kopiSkins: true,          // el launcher pone CustomSkinLoader: se ven las skins (premium y de Onyx) en cualquier servidor
+    guard: guardDefaults(),   // OnyxGuard (anticheat): apagado hasta que el studio lo active
     news: [],                 // Novedades: lo que escribe el studio
     lockedMessage: ''
   };

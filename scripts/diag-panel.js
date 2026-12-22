@@ -6,7 +6,7 @@ const P = 'https://panel.onyxclient.site';
   await show('status', `${P}/api/public/status`);
   await show('neterrs', `${P}/api/public/neterrs?h=48`);
   await show('hello', `${P}/api/hello`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ install: 'diag', version: '1.8.6', platform: 'linux' }) });
-  const a = JSON.parse(await show('auth', `${P}/api/l/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'KopiDiagnostico' }) }) || '{}');
+  const a = JSON.parse(await show('auth', `${P}/api/l/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'OnyxDiagnostico' }) }) || '{}');
   const H = { Authorization: `Bearer ${a.token}`, 'Content-Type': 'application/json' };
   for (const r of ['instances', 'me', 'public', 'badges', 'streams', 'news', 'notifications', 'friends', 'skins', 'events']) await show('GET ' + r, `${P}/api/l/${r}`, { headers: H });
   try { const li = JSON.parse(await (await fetch(`${P}/api/l/instances`, { headers: H })).text()); console.log('INSTANCIAS que ve un jugador cualquiera:'); for (const i of li.instances || []) console.log(`  · ${i.name} [${i.id}] studio=${i.studio && i.studio.id} (${i.studio && i.studio.name}) icono=${i.icon ? 'sí' : 'no'}`); } catch (e) { console.log('ERR lista', e.message); }

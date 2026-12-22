@@ -10,7 +10,7 @@ import { json, fail, now, readJson } from './util.js';
 import { checkOwner } from './capes.js';
 import { ownedLooks } from './looks.js';
 
-const CAPES = globalThis.KopiCapeArt, LOOKS = globalThis.KopiCosmetics;
+const CAPES = globalThis.OnyxCapeArt, LOOKS = globalThis.OnyxCosmetics;
 export const SPIN_ODDS = [['none', 45], ['rare', 42], ['epic', 10], ['legendary', 3]]; // %, suman 100
 const NO_CAPES = new Set(['tachamanika', 'tachanaki2', 'nickoovxs', 'ganadorsorteo']); // capas de una persona: no salen en la ruleta
 const MIN_GAP = 6 * 3600e3;

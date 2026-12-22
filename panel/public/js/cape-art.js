@@ -1,6 +1,6 @@
-// Capas de Kopi: el DIBUJO de cada capa (pixel art 10×16, animado). Lo usan:
+// Capas de Onyx: el DIBUJO de cada capa (pixel art 10×16, animado). Lo usan:
 //  - el servidor del panel (src/capes.js), que fabrica la imagen que se ve dentro del juego;
-//  - la página «Capas de Kopi» del panel (miniaturas animadas).
+//  - la página «Capas de Onyx» del panel (miniaturas animadas).
 // Es una copia exacta de los dibujos del launcher (src/renderer/js/capes.js). Una prueba comprueba
 // que las dos copias pintan lo mismo: si cambias una capa, cámbiala en los dos sitios.
 (function () {
@@ -13,39 +13,36 @@
   // ---------------------------------------------------------------- las capas
   const CAPES = [
     {
-      id: 'kopi', name: 'Kopi', rarity: 'legendary', frames: 8, fps: 6,
+      id: 'kopi', name: 'Onyx', rarity: 'legendary', frames: 8, fps: 6, // (el id es el de siempre: así nadie pierde la capa)
+      // La máscara de Onyx: cuernos, frente pintada, ojos que laten y brasas que suben
       draw(px, f) {
-        const bg = vgrad('#2a0f3d', '#11061d');
+        const bg = vgrad('#0a0506', '#3a0810');
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px(x, y, bg(y));
-        // destellos
-        [[1, 1, 0], [8, 9, 3], [0, 13, 5], [9, 15, 1]].forEach(([x, y, p]) => {
+        [[2, 0], [7, 3], [4, 6], [0, 2], [9, 5]].forEach(([x, p]) => {
           const k = (f + p) % 8;
-          if (k < 2) px(x, y, k ? '#c084fc' : '#fde7ff');
+          if (k < 5) px(x, 15 - k, ['#ff5a3c', '#ff2d3a', '#c41428', '#7d0d1a', '#45090f'][k]);
         });
-        // cabeza del pulpo
-        const head = ['..XXXXXX..', '.XXXXXXXX.', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX'];
-        head.forEach((row, r) => [...row].forEach((c, x) => {
-          if (c !== 'X') return;
-          const edge = x === 0 || x === 9 || r === 6 || row[x - 1] === '.' || row[x + 1] === '.';
-          px(x, r + 1, edge ? '#d9479c' : '#ff6fbf');
+        const C = { W: '#efe6e6', G: '#a99a9c', D: '#6b5a5d', R: '#d3142a', r: '#8a0d1c', K: '#120608' };
+        const glow = 0.5 - 0.5 * Math.cos(f / 8 * TAU);
+        [ 'W........W',
+          'W........W',
+          'GW......WG',
+          'RGW.WW.WGR',
+          '.rRWRRWRr.',
+          '.WRWRRWRW.',
+          '.GWRWWRWG.',
+          '.KKKWWKKK.',
+          'DKEEGGEEKD',
+          '.WRKWWKRW.',
+          '.GWWGGWWG.',
+          'WGrKKKKrGW',
+          '.WKWKKWKW.',
+          '..GWWWWG..',
+          '...rRRr...'
+        ].forEach((row, y) => [...row].forEach((c, x) => {
+          if (c === '.') return;
+          px(x, y, c === 'E' ? mix('#b30f22', '#ff8a8f', glow) : C[c]);
         }));
-        px(3, 2, '#ffc6e6'); px(4, 2, '#ffc6e6'); px(2, 3, '#ffc6e6');
-        const blink = f === 5;
-        [2, 7].forEach(x => {
-          if (blink) { px(x, 5, '#3b0a2c'); return; }
-          px(x, 4, '#ffffff'); px(x, 5, '#1a0b26');
-        });
-        px(4, 6, '#a8337a'); px(5, 6, '#a8337a');
-        // tentáculos que ondulan
-        [0, 2, 4, 6, 8].forEach((base, i) => {
-          const len = 5 + (i % 3);
-          for (let r = 0; r < len; r++) {
-            const y = 8 + r;
-            const sway = Math.round(Math.sin(f / 8 * TAU + r * 0.75 + i * 1.3) * Math.min(1, r / 2));
-            const x = Math.max(0, Math.min(9, base + (i < 2 ? 0 : 1) + sway));
-            px(x, y, r === len - 1 ? '#c23f8c' : r % 2 && i % 2 ? '#ffc2e3' : '#ff6fbf');
-          }
-        });
       }
     },
     {
@@ -1157,7 +1154,7 @@
       }
     })),
     {
-      id: 'pink', name: 'Kopi Rosa', rarity: 'common', frames: 1, fps: 1,
+      id: 'pink', name: 'Rosa', rarity: 'common', frames: 1, fps: 1,
       draw(px) {
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px(x, y, (x + y) % 4 < 2 ? '#f472b6' : '#c026d3');
         for (let x = 0; x < W; x++) px(x, 0, '#fbcfe8');
@@ -1179,5 +1176,5 @@
     return out;
   }
 
-  globalThis.KopiCapeArt = { W, H, CAPES, RARITY, mix, rgb, pixels, get: (id) => CAPES.find(c => c.id === id) || null };
+  globalThis.OnyxCapeArt = { W, H, CAPES, RARITY, mix, rgb, pixels, get: (id) => CAPES.find(c => c.id === id) || null };
 })();

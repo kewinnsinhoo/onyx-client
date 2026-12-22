@@ -10,7 +10,7 @@ const skinmod = require('../src/main/skinmod');
 const { fetchJson, downloadFile } = require('../src/main/game/download');
 
 const MC = process.argv[2] || '1.21.1';
-const root = path.join(os.tmpdir(), 'kopi-prueba');
+const root = path.join(os.tmpdir(), 'onyx-prueba');
 const layer = { type: 'fabric', version: 'latest', skinLayer: true };
 const offlineUuid = (n) => { const h = crypto.createHash('md5').update('OfflinePlayer:' + n).digest(); h[6] = (h[6] & 0x0f) | 0x30; h[8] = (h[8] & 0x3f) | 0x80; const x = h.toString('hex'); return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`; };
 
@@ -26,7 +26,7 @@ const offlineUuid = (n) => { const h = crypto.createHash('md5').update('OfflineP
   const finish = (ok, why) => { if (done) return; done = true; console.log(`\n[prueba] ${ok ? 'BIEN' : 'MAL'}: ${why}`); try { child.kill('SIGKILL'); } catch { /* */ } setTimeout(() => process.exit(ok ? 0 : 1), 1500); };
   const child = await game.launch(root, {
     instance: { id: 'prueba', minecraft: MC, loader: layer, memoryMb: 2048 },
-    account: { type: 'offline', name: 'KopiPrueba', uuid: offlineUuid('KopiPrueba') },
+    account: { type: 'offline', name: 'OnyxPrueba', uuid: offlineUuid('OnyxPrueba') },
     settings: { fastDownload: true }, launcherVersion: 'prueba',
     progress: (p) => { if (p.stage !== 'assets') console.log('[prueba]', p.stage, p.done != null ? `${p.done}/${p.total}` : ''); },
     onLog: (t) => {

@@ -1,10 +1,10 @@
-// Estado de Discord ("Jugando a Kopi Client"): qué se muestra en cada momento.
+// Estado de Discord ("Jugando a Onyx Client"): qué se muestra en cada momento.
 const { DiscordRPC } = require('./discord-rpc');
 
 const { config } = require('./config');
-// Logo para Discord: el icono de la marca (lo deja la fábrica en brand.json) o el de Kopi
-const LOGO_URL = (config.brand && /^https:/.test(config.brand.iconUrl || '')) ? config.brand.iconUrl : 'https://onyxclient.site/img/kopi-icon.png';
-const APP = config.appName || 'Kopi Client';
+// Logo para Discord: el icono de la marca (lo deja la fábrica en brand.json) o el de Onyx
+const LOGO_URL = (config.brand && /^https:/.test(config.brand.iconUrl || '')) ? config.brand.iconUrl : 'https://onyxclient.site/img/onyx-icon.png';
+const APP = config.appName || 'Onyx Client';
 
 // Textos en [es, en, ca, fr]
 const TXT = {
@@ -54,7 +54,7 @@ function buildActivity(state, ctx) {
     const inst = state.instance || {};
     const name = inst.name || inst.id || 'Minecraft';
     act.details = fit(state.kind === 'launching' ? tr('launching', lang, { name }) : name);
-    // «Kopi Studio · Minecraft 1.21.1 · Fabric»: así se ve de qué servidor es
+    // «Onyx Studios · Minecraft 1.21.1 · Fabric»: así se ve de qué servidor es
     const studio = inst.studio && inst.studio.name ? String(inst.studio.name) : '';
     act.state = fit(studio ? `${studio} · ${versionLine(inst)}` : versionLine(inst));
     act.timestamps = { start: state.startedAt || Date.now() };

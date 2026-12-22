@@ -1,4 +1,4 @@
-// Configuración de Cloudflare (Workers con archivos estáticos) para la web de Kopi Client.
+// Configuración de Cloudflare (Workers con archivos estáticos) para la web de Onyx Client.
 // En Cloudflare: Advanced settings → Path = web
 // Todo son archivos tal cual, salvo /u/<nombre> (perfil público): eso lo sirve worker.js.
 {

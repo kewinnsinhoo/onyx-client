@@ -1,4 +1,4 @@
-// KopiGuard: el anticheat de las instancias (se activa en cada instancia → Protección).
+// OnyxGuard: el anticheat de las instancias (se activa en cada instancia → Protección).
 //
 // Mientras se juega, el launcher vigila y avisa aquí (POST /api/l/guard):
 //   mod      → un mod añadido a mods/
@@ -6,7 +6,7 @@
 //   file     → un archivo del studio cambiado, o uno nuevo en config/
 //   program  → un programa de trampas abierto (autoclicker, inyector…). El launcher solo manda los que
 //              coinciden con la lista de abajo: nunca la lista completa de programas del jugador.
-// El studio lo ve en su página KopiGuard: revisar, descartar, sancionar (banear en esa instancia) o
+// El studio lo ve en su página OnyxGuard: revisar, descartar, sancionar (banear en esa instancia) o
 // expulsar (el launcher cierra el juego en el siguiente latido). Opcional: aviso a un canal de Discord.
 import { json, fail, now, str, int, randomToken, NAME_RE, readJson } from './util.js';
 import { audit } from './onyx.js';
@@ -146,9 +146,9 @@ export async function guardMedia(env, P, req, q) {
 // Foto o vídeo de una detección al canal de Discord (como archivo adjunto)
 async function discordMedia(hook, instance, ev, kind, bytes) {
   const file = kind === 'shot' ? 'deteccion.jpg' : 'deteccion.webm';
-  const title = `KopiGuard · ${TYPE_NAME[ev.type] || 'Detección'} · ${kind === 'shot' ? 'foto' : 'vídeo'}`;
+  const title = `OnyxGuard · ${TYPE_NAME[ev.type] || 'Detección'} · ${kind === 'shot' ? 'foto' : 'vídeo'}`;
   const payload = {
-    username: 'KopiGuard', allowed_mentions: { parse: [] },
+    username: 'OnyxGuard', allowed_mentions: { parse: [] },
     embeds: [{
       title, description: clip(ev.detail || '', 200), color: SEV_COLOR[ev.severity] || 0x60a5fa,
       fields: [{ name: 'Jugador', value: clip(ev.player_name || '?', 40), inline: true }, { name: 'Instancia', value: clip(instance, 60), inline: true }],
@@ -240,20 +240,20 @@ const TYPE_NAME = { mod: 'Mod', pack: 'Paquete', file: 'Archivo', program: 'Prog
 const SEV_COLOR = { high: 0xef4444, medium: 0xf59e0b, low: 0x60a5fa };
 async function discord(hook, instance, player, events) {
   const embeds = events.slice(0, 10).map(e => ({
-    title: `KopiGuard · ${TYPE_NAME[e.type]}${e.autoKick ? ' · expulsado' : ''}`,
+    title: `OnyxGuard · ${TYPE_NAME[e.type]}${e.autoKick ? ' · expulsado' : ''}`,
     description: clip(e.detail, 300) + ((e.data.items || []).length > 1 ? `\n${e.data.items.slice(1, 6).map(x => '• ' + clip(x, 120)).join('\n')}` : ''),
     color: SEV_COLOR[e.severity],
     fields: [{ name: 'Jugador', value: clip(player, 40), inline: true }, { name: 'Instancia', value: clip(instance, 60), inline: true },
       ...(e.data.process ? [{ name: 'Programa', value: clip(e.data.process.name, 100), inline: true }] : [])],
     timestamp: new Date().toISOString()
   }));
-  await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'KopiGuard', allowed_mentions: { parse: [] }, embeds }) });
+  await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'OnyxGuard', allowed_mentions: { parse: [] }, embeds }) });
 }
 
 // ---------------------------------------------------------------- studio
 // ---------------------------------------------------------------- plugin del servidor → panel
 // POST /api/srv/guard  { key, player, uuid, check, detail, severity, data: { vl, ping, tps, world, x, y, z } }
-// El plugin (Paper/Purpur/Arclight) vigila movimiento y combate. Si el jugador juega con Kopi Client,
+// El plugin (Paper/Purpur/Arclight) vigila movimiento y combate. Si el jugador juega con Onyx Client,
 // la detección va a su partida y el launcher manda foto y vídeo del momento.
 const SRV_CHECKS = { fly: 'move', speed: 'move', reach: 'combat', cps: 'combat', aura: 'combat' };
 const SRV_PER_HOUR = 300;
@@ -267,7 +267,7 @@ export async function serverReport(env, ctx, b) {
   const t = now();
   if (!k.used_at || k.used_at < t - 60e3) await env.DB.prepare('UPDATE guard_keys SET used_at = ? WHERE key = ?').bind(t, key).run();
   if (!g || !g.enabled) return json({ ok: true, ignored: 'off' });
-  if (b.ping) return json({ ok: true, instance: data.name }); // /kopiguard test
+  if (b.ping) return json({ ok: true, instance: data.name }); // /onyxguard test
   const type = SRV_CHECKS[b.check];
   const name = clip(b.player, 16).trim();
   if (!type || !/^[A-Za-z0-9_]{2,16}$/.test(name)) fail(400, 'data', 'Aviso no válido');
@@ -279,7 +279,7 @@ export async function serverReport(env, ctx, b) {
   if ((recent.n || 0) >= SRV_PER_HOUR) return json({ ok: true, ignored: 'limit' });
   const same = await env.DB.prepare('SELECT 1 FROM guard_events WHERE instance_id = ? AND player_key = ? AND type = ? AND detail = ? AND created_at > ?').bind(k.instance_id, pkey, type, detail, t - 120e3).first();
   if (same) return json({ ok: true, ignored: 'same' });
-  // ¿Está jugando con Kopi Client ahora mismo? Entonces la detección es de su partida
+  // ¿Está jugando con Onyx Client ahora mismo? Entonces la detección es de su partida
   const play = await env.DB.prepare('SELECT * FROM plays WHERE instance_id = ? AND player_key = ? AND ended_at IS NULL AND last_seen > ? ORDER BY started_at DESC LIMIT 1').bind(k.instance_id, pkey, t - 90e3).first();
   let media = null;
   if (play && severity !== 'low') {
@@ -342,7 +342,7 @@ async function liveApi(c, play, m, need, sub) {
   const t = now();
   const { names, guarded } = await instanceNames(env, studio.id);
   if (!play) {
-    // la página de cámaras: quién está jugando ahora en instancias con KopiGuard
+    // la página de cámaras: quién está jugando ahora en instancias con OnyxGuard
     const w = await env.DB.prepare('SELECT at FROM guard_watch WHERE studio_id = ?').bind(studio.id).first();
     if (!w || w.at < t - 10e3) await env.DB.prepare('INSERT INTO guard_watch (studio_id, at) VALUES (?, ?) ON CONFLICT(studio_id) DO UPDATE SET at = excluded.at').bind(studio.id, t).run();
     const rows = guarded.length ? (await env.DB.prepare(`SELECT p.id, p.instance_id, p.player_name, p.started_at, l.at AS frame_at, l.none, l.hd FROM plays p LEFT JOIN guard_live l ON l.play_id = p.id
@@ -491,7 +491,7 @@ export async function guardApi(c, id, m, need, sub, extra) {
 }
 
 // Por qué se cerró el juego, para que el launcher lo diga claro (y no «el studio ha cerrado la instancia» siempre).
-// reason: guard (KopiGuard lo vio solo) · staff (alguien del studio le sacó) · ban · closed · removed
+// reason: guard (OnyxGuard lo vio solo) · staff (alguien del studio le sacó) · ban · closed · removed
 export async function kickWhy(env, playId, reason) {
   if (reason !== 'guard') return { reason };
   const e = await env.DB.prepare('SELECT type, detail FROM guard_events WHERE play_id = ? AND kicked = 1 ORDER BY created_at DESC LIMIT 1').bind(playId).first();

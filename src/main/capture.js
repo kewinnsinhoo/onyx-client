@@ -1,4 +1,4 @@
-// KopiGuard: fotos, vídeos cortos e imágenes para las cámaras en directo. Solo la ventana de Minecraft:
+// OnyxGuard: fotos, vídeos cortos e imágenes para las cámaras en directo. Solo la ventana de Minecraft:
 // nunca la pantalla entera ni el sonido. Se usa una ventana oculta del launcher que mira esa ventana
 // (desktopCapturer + getUserMedia) y la dibuja en un lienzo (fotos) o la graba (MediaRecorder, WebM).
 // Si algo falla (sin permiso en macOS, Wayland, el juego no tiene ventana…), devuelve null y ya está.
@@ -138,7 +138,7 @@ async function sources(size) {
 function pick(list) {
   if (hwnd) { const s = list.find(x => String(x.id).startsWith(`window:${hwnd}:`)); if (s) return s; }
   const name = (s) => String(s.name || '').trim();
-  const other = /launcher|kopi client|chrome|edge|firefox|opera|brave|safari|discord|youtube|twitch|obs/i; // nunca el navegador, el chat o el launcher
+  const other = /launcher|onyx client|chrome|edge|firefox|opera|brave|safari|discord|youtube|twitch|obs/i; // nunca el navegador, el chat o el launcher
   const ok = list.filter(s => !other.test(name(s)));
   return ok.find(s => /^minecraft\*?(\s+\d|$)/i.test(name(s)))  // «Minecraft* 1.21.1 - …»
     || (target.hint.length > 2 ? ok.find(s => name(s).toLowerCase().includes(target.hint.toLowerCase())) : null)
@@ -150,7 +150,7 @@ async function findSource() {
   if (!hwnd) hwnd = await windowOfPid(target.pid);
   const s = pick(await sources());
   source = s ? s.id : null; sourceAt = Date.now();
-  if (!source) log.warn('[KopiGuard] No se encuentra la ventana del juego');
+  if (!source) log.warn('[OnyxGuard] No se encuentra la ventana del juego');
   return source;
 }
 
@@ -169,10 +169,10 @@ async function thumb(w, q) {
 async function page() {
   if (win && !win.isDestroyed() && ready) return ready;
   const { BrowserWindow, session } = electron();
-  const ses = session.fromPartition('kopi-capture');
+  const ses = session.fromPartition('onyx-capture');
   ses.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media'));
   ses.setPermissionCheckHandler((wc, perm) => perm === 'media');
-  win = new BrowserWindow({ show: false, width: 320, height: 200, skipTaskbar: true, webPreferences: { partition: 'kopi-capture', backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win = new BrowserWindow({ show: false, width: 320, height: 200, skipTaskbar: true, webPreferences: { partition: 'onyx-capture', backgroundThrottling: false, contextIsolation: true, nodeIntegration: false, sandbox: true } });
   // Una página del propio launcher (file://): la captura solo funciona en páginas seguras (una data: no lo es)
   ready = win.loadFile(path.join(__dirname, '..', 'renderer', 'capture.html')).then(() => win.webContents.executeJavaScript(PAGE));
   win.on('closed', () => { win = null; ready = null; });
@@ -207,7 +207,7 @@ async function streaming() {
 }
 
 let lastWarn = '';
-const quiet = (what) => (e) => { const msg = `[KopiGuard] ${what}: ${e && e.message}`; if (msg !== lastWarn) log.warn(msg); lastWarn = msg; return null; }; // sin repetir el mismo aviso
+const quiet = (what) => (e) => { const msg = `[OnyxGuard] ${what}: ${e && e.message}`; if (msg !== lastWarn) log.warn(msg); lastWarn = msg; return null; }; // sin repetir el mismo aviso
 
 // Foto de la detección (JPEG, hasta 1280 px). null si no se ve el juego.
 async function shot() {

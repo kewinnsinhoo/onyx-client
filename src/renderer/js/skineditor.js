@@ -52,7 +52,7 @@
     '#000000', '#3f3f3f', '#7f7f7f', '#bfbfbf', '#ffffff', '#5a3825', '#8b5a2b', '#c68642',
     '#e0ac69', '#f1c27d', '#ffdbac', '#ffb6a3', '#7a0000', '#d11f1f', '#ff6b35', '#ffb000',
     '#ffe14d', '#3c9b2e', '#7ed957', '#0f6e6e', '#2ec4b6', '#1d3fbf', '#4a90ff', '#9ad0ff',
-    '#5b2a86', '#a259ff', '#ff5fa2', '#f58ee0'
+    '#5b2a86', '#a259ff', '#ff5fa2', '#ff4b57'
   ];
   const hex = (r, g, b) => '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
   const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -87,7 +87,7 @@
     let slim = variant === 'slim';
     let P = parts(slim);
     let img = null;               // ImageData 64×64
-    let tool = 'pen', layer = 'base', mirror = false, color = '#f58ee0', zoom = 8;
+    let tool = 'pen', layer = 'base', mirror = false, color = '#ff4b57', zoom = 8;
     const recent = [];
     const undo = [], redo = [];
     let viewer = null, dirty = false, pushT = 0;
@@ -146,7 +146,7 @@
         g.imageSmoothingEnabled = false;
         // cuadros de fondo (transparente)
         for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-          g.fillStyle = (x + y) % 2 ? '#1c1424' : '#241a2e';
+          g.fillStyle = (x + y) % 2 ? '#1c1213' : '#2a1a1c';
           g.fillRect(x * zoom, y * zoom, zoom, zoom);
         }
         const tmp = document.createElement('canvas'); tmp.width = tmp.height = 64;
@@ -157,7 +157,7 @@
           for (const lay of ['base', 'over']) {
             for (const [fx, fy, fw, fh] of Object.values(p[lay])) {
               if (lay !== layer) { g.fillStyle = 'rgba(10,6,14,.62)'; g.fillRect(fx * zoom, fy * zoom, fw * zoom, fh * zoom); }
-              g.strokeStyle = lay === layer ? 'rgba(245,142,224,.55)' : 'rgba(255,255,255,.08)';
+              g.strokeStyle = lay === layer ? 'rgba(255,75,87,.55)' : 'rgba(255,255,255,.08)';
               g.lineWidth = 1;
               g.strokeRect(fx * zoom + .5, fy * zoom + .5, fw * zoom - 1, fh * zoom - 1);
             }

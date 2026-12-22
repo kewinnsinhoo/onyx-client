@@ -1,4 +1,4 @@
-// KopiGuard (anticheat): lo que han visto los launchers mientras se jugaba en las instancias del studio.
+// OnyxGuard (anticheat): lo que han visto los launchers mientras se jugaba en las instancias del studio.
 // Arriba los números; luego filtros (tipo, estado, gravedad, texto, instancia, fechas), la lista y el
 // detalle de cada detección con sus botones: revisar, descartar, sancionar y expulsar.
 (function () {
@@ -37,10 +37,10 @@
       const r = last, total = Object.values(r.types).reduce((a, b) => a + b, 0);
       const stat = (ic, k, v, s) => html`<div class="card stat g-stat"><span class="k"><i>${icon(ic)}</i>${k}</span><span class="v">${v}</span>${s ? `<small>${s}</small>` : ''}</div>`;
       view.innerHTML = html`<div class="page g-page">
-        <div class="page-head"><div><h1>${icon('shield')}KopiGuard</h1><p>${t('El anticheat de tus instancias: lo que ve el launcher mientras se juega.')}</p></div>
+        <div class="page-head"><div><h1>${icon('shield')}OnyxGuard</h1><p>${t('El anticheat de tus instancias: lo que ve el launcher mientras se juega.')}</p></div>
           <span class="grow"></span><button class="btn ghost" id="g-reload">${icon('refresh')}${t('Actualizar')}</button></div>
         <div class="grid g3" style="margin-bottom:16px">
-          ${stat('shield', t('Instancias con KopiGuard'), r.stats.guarded)}
+          ${stat('shield', t('Instancias con OnyxGuard'), r.stats.guarded)}
           ${stat('activity', t('Detecciones'), r.stats.total)}
           ${stat('logout', t('Expulsiones'), r.stats.kicks24h, t('Últimas 24 h'))}
         </div>
@@ -52,7 +52,7 @@
             <div class="seg sm">${STATUS.map(([k, l]) => `<button class="${f.status === k ? 'on' : ''}" data-status="${k}">${esc(t(l))}</button>`).join('')}</div>
             <select class="input g-sel" id="g-sev"><option value="">${t('Cualquier gravedad')}</option>${Object.entries(SEV).map(([k, [, l]]) => `<option value="${k}" ${f.severity === k ? 'selected' : ''}>${esc(t(l))}</option>`).join('')}</select>
             <label class="g-search">${icon('search')}<input class="input" id="g-q" placeholder="${t('Buscar jugador o detalle…')}" value="${esc(f.q)}"></label>
-            <select class="input g-sel" id="g-inst"><option value="">${t('Todas las instancias')}</option>${r.instances.map(i => `<option value="${esc(i.id)}" ${f.instance === i.id ? 'selected' : ''}>${esc(i.name)}${i.guarded ? '' : ' · ' + esc(t('sin KopiGuard'))}</option>`).join('')}</select>
+            <select class="input g-sel" id="g-inst"><option value="">${t('Todas las instancias')}</option>${r.instances.map(i => `<option value="${esc(i.id)}" ${f.instance === i.id ? 'selected' : ''}>${esc(i.name)}${i.guarded ? '' : ' · ' + esc(t('sin OnyxGuard'))}</option>`).join('')}</select>
             <label class="g-date"><span>${t('Desde')}</span><input class="input" type="date" id="g-from" value="${f.from}"></label>
             <label class="g-date"><span>${t('Hasta')}</span><input class="input" type="date" id="g-to" value="${f.to}"></label>
             ${anyFilter() ? `<button class="btn sm ghost" id="g-clear">${icon('x')}${t('Quitar filtros')}</button>` : ''}
@@ -68,9 +68,9 @@
             </tr>`).join('')}</tbody></table></div>
             <div class="g-foot"><span>${t('Mostrando {n}', { n: rows.length })}</span>${more ? `<button class="btn sm" id="g-more">${t('Cargar más')}</button>` : ''}</div>`
           : html`<div class="empty"><div class="ic">${icon('shield')}</div><h4>${anyFilter() ? t('Nada con estos filtros') : t('Todo limpio')}</h4>
-              <p>${anyFilter() ? t('Prueba a quitar algún filtro.') : r.stats.guarded ? t('Cuando el launcher vea algo raro mientras se juega, aparecerá aquí.') : t('Activa KopiGuard en una instancia: editor de la instancia → Protección.')}</p></div>`}
+              <p>${anyFilter() ? t('Prueba a quitar algún filtro.') : r.stats.guarded ? t('Cuando el launcher vea algo raro mientras se juega, aparecerá aquí.') : t('Activa OnyxGuard en una instancia: editor de la instancia → Protección.')}</p></div>`}
         </div>
-        <p class="help g-note">${icon('info')}${t('KopiGuard se activa en cada instancia, en su editor → Protección. De los programas abiertos, el launcher solo avisa de los de trampas.')}</p>
+        <p class="help g-note">${icon('info')}${t('OnyxGuard se activa en cada instancia, en su editor → Protección. De los programas abiertos, el launcher solo avisa de los de trampas.')}</p>
       </div>`;
       $('#g-reload', view).onclick = () => load().catch(fail);
       $$('[data-type]', view).forEach(b => b.onclick = () => { f.type = b.dataset.type; load().catch(fail); });
@@ -95,7 +95,7 @@
 
   // Foto y vídeo de la detección (el launcher los sube justo después de avisar)
   function mediaBlock(e) {
-    if (e.data && e.data.server && !e.data.kopi) return ''; // lo vio el servidor y no jugaba con Kopi Client: no hay foto
+    if (e.data && e.data.server && !e.data.kopi) return ''; // lo vio el servidor y no jugaba con Onyx Client: no hay foto
     const m = e.media, base = `/api/s/${encodeURIComponent(S.studio.id)}/guard/${encodeURIComponent(e.id)}`;
     if (!m) return `<div class="g-sec g-media">${icon('image')}<div><b>${t('Sin captura')}</b><small>${t('Las detecciones leves (y a partir de la sexta de una partida) no llevan foto ni vídeo.')}</small></div></div>`;
     if (!m.shot && !m.video) return `<div class="g-sec g-media">${icon('image')}<div><b>${t('Captura y vídeo')}</b><small>${t('Todavía no han llegado. Si el jugador tenía el juego minimizado, no habrá.')}</small></div></div>`;
@@ -115,7 +115,7 @@
         const { event: e } = await sapi('GET', `/guard/${encodeURIComponent(id)}`);
         const d = e.data || {}, p = d.process;
         const canEdit = can('editor') || (S.me && S.me.user.role === 'creator');
-        m.innerHTML = html`<div class="mh"><h3>${icon('shield')}${t('Detección de KopiGuard')}</h3><button class="btn ghost icon sm" data-x title="${t('Cerrar')}">${icon('x')}</button></div>
+        m.innerHTML = html`<div class="mh"><h3>${icon('shield')}${t('Detección de OnyxGuard')}</h3><button class="btn ghost icon sm" data-x title="${t('Cerrar')}">${icon('x')}</button></div>
           <div class="mb g-dbody">
             <div class="g-who">${head(e.player)}<div><a href="#/players/${encodeURIComponent(e.player)}"><b>${esc(e.player)}</b></a><small>${esc(e.instanceName)} · ${esc(fmtDateTime(e.at))}</small></div>
               <span class="grow"></span>${e.playing ? `<span class="badge ok">${icon('activity')}${t('Jugando ahora')}</span>` : ''}</div>
@@ -130,7 +130,7 @@
               ${d.server.tps != null ? `<div class="g-kv"><span>TPS</span><b>${esc(String(d.server.tps))}</b></div>` : ''}
               ${d.server.world ? `<div class="g-kv"><span>${t('Dónde')}</span><code>${esc(d.server.world)} · ${esc([d.server.x, d.server.y, d.server.z].join(', '))}</code></div>` : ''}
               ${d.server.info ? `<div class="g-kv"><span>${t('Más')}</span><span>${esc(d.server.info)}</span></div>` : ''}
-              <div class="g-kv"><span>Kopi Client</span><b>${d.kopi ? t('Sí') : t('No (no hay foto ni vídeo)')}</b></div></div>` : ''}
+              <div class="g-kv"><span>Onyx Client</span><b>${d.kopi ? t('Sí') : t('No (no hay foto ni vídeo)')}</b></div></div>` : ''}
             ${p ? html`<div class="g-sec"><span class="label">${t('Datos técnicos')}</span>
               <div class="g-kv"><span>${t('Programa')}</span><b>${esc(p.name)}</b></div>
               ${p.path ? `<div class="g-kv"><span>${t('Ruta')}</span><code>${esc(p.path)}</code></div>` : ''}

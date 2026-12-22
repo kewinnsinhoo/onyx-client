@@ -6,7 +6,7 @@
 //   - Al abrir el launcher se cierra lo que se quedó abierto (apagón, el launcher se cerró con el juego…).
 // La llave es una por ordenador, protegida por el sistema (Windows/macOS) si se puede: copiar la carpeta
 // vault/ a otro PC no sirve de nada. Si la llave se pierde, los mods se vuelven a descargar al jugar.
-// Los mods que pone Kopi (kopi-skins-*, kopi-perf-*) son públicos y no hace falta guardarlos.
+// Los mods que pone Onyx (onyx-skins-*, onyx-perf-*) son públicos y no hace falta guardarlos.
 // Ojo: mientras el juego está abierto los mods tienen que estar sin cifrar (Minecraft los necesita).
 // En Fabric ni siquiera entonces están en mods/: stage() los abre en una carpeta temporal con nombre al azar
 // (cada mod con su nombre original), y Fabric los carga desde ahí con -Dfabric.addMods. Al cerrar se borra.
@@ -20,7 +20,7 @@ const log = require('./logger');
 
 const MAGIC = Buffer.from('KOPV1');
 const HEAD = MAGIC.length + 12, TAG = 16;
-const PUBLIC = /^kopi-(skins|perf|friends)-/;
+const PUBLIC = /^(onyx|kopi)-(skins|perf|friends)-/;
 
 let base = null, protector = null, cachedKey = null;
 
@@ -59,7 +59,7 @@ function sealBuffer(buf, k) {
   return Buffer.concat([MAGIC, iv, c.update(buf), c.final(), c.getAuthTag()]);
 }
 function openBuffer(buf, k) {
-  if (buf.length < HEAD + TAG || !buf.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('No es un archivo de Kopi');
+  if (buf.length < HEAD + TAG || !buf.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('No es un archivo de Onyx');
   const d = crypto.createDecipheriv('aes-256-gcm', k, buf.subarray(MAGIC.length, HEAD));
   d.setAuthTag(buf.subarray(buf.length - TAG));
   return Buffer.concat([d.update(buf.subarray(HEAD, buf.length - TAG)), d.final()]);
@@ -82,10 +82,10 @@ async function openFile(src, dst, k) {
   const fd = fs.openSync(src, 'r');
   const head = Buffer.alloc(HEAD), tag = Buffer.alloc(TAG);
   try { fs.readSync(fd, head, 0, HEAD, 0); fs.readSync(fd, tag, 0, TAG, size - TAG); } finally { fs.closeSync(fd); }
-  if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('No es un archivo de Kopi');
+  if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('No es un archivo de Onyx');
   const d = crypto.createDecipheriv('aes-256-gcm', k, head.subarray(MAGIC.length));
   d.setAuthTag(tag);
-  const tmp = dst + '.kopi-tmp';
+  const tmp = dst + '.onyx-tmp';
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   try {
     await pipeline(size - TAG > HEAD ? fs.createReadStream(src, { start: HEAD, end: size - TAG - 1 }) : require('stream').Readable.from([]), d, fs.createWriteStream(tmp));
@@ -108,7 +108,7 @@ function writeIndex(id, idx) {
   fs.renameSync(f + '.tmp', f);
 }
 
-// Los mods que se guardan bajo llave: todos los .jar de mods/ (también en subcarpetas) menos los públicos de Kopi
+// Los mods que se guardan bajo llave: todos los .jar de mods/ (también en subcarpetas) menos los públicos de Onyx
 function plainMods(gameDir) {
   const out = [];
   const walk = (rel) => {

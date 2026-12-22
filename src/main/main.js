@@ -1,6 +1,6 @@
-// Proceso principal de Kopi Client.
+// Proceso principal de Onyx Client.
 const { app, BrowserWindow, ipcMain, shell, dialog, nativeImage, clipboard, safeStorage } = require('electron');
-// KopiGuard (Windows): la captura moderna de ventanas (WGC) hace que Windows pinte un borde amarillo alrededor
+// OnyxGuard (Windows): la captura moderna de ventanas (WGC) hace que Windows pinte un borde amarillo alrededor
 // del juego mientras se le mira. Con estas dos funciones apagadas, Chromium usa la captura clásica, sin borde.
 if (process.platform === 'win32') app.commandLine.appendSwitch('disable-features', 'AllowWgcWindowCapturer,AllowWgcScreenCapturer');
 const path = require('path');
@@ -18,15 +18,15 @@ const presence = require('./presence');
 const data = require('./data');
 const instances = require('./instances');
 const panel = require('./panel');
-// Launchers de marca: cada recompilación lleva versión propia (Kopi 1.8.8 → 1.8.8037) para que llegue como
-// actualización; al jugador se le enseña la de Kopi («1.8.8»), que es la de las novedades
+// Launchers de marca: cada recompilación lleva versión propia (Onyx 1.8.8 → 1.8.8037) para que llegue como
+// actualización; al jugador se le enseña la de Onyx («1.8.8»), que es la de las novedades
 const shownVersion = () => { const v = app.getVersion(); const m = /^(\d+)\.(\d+)\.(\d{4,})$/.exec(v); return m ? `${m[1]}.${m[2]}.${Math.floor(Number(m[3]) / 1000)}` : v; };
 const referrals = require('./referrals');
 const report = require('./report');
 
 // Un launcher de marca tiene su propia carpeta de ajustes y cuentas
 if (config.brand) app.setPath('userData', path.join(app.getPath('appData'), config.appName || `onyx-${config.brand.id}`));
-// Kopi Client (antes Onyx Client) sigue usando la carpeta de siempre: así nadie pierde cuentas ni ajustes
+// Onyx Client usa la carpeta de siempre: así nadie pierde cuentas ni ajustes
 else app.setPath('userData', path.join(app.getPath('appData'), 'Onyx Client'));
 const userData = app.getPath('userData');
 const ROOT = gameRoot();
@@ -60,7 +60,7 @@ function createWindow() {
     titleBarStyle: isMac ? 'hidden' : undefined,
     trafficLightPosition: isMac ? { x: 16, y: 18 } : undefined,
     backgroundColor: '#000000',
-    title: config.appName || 'Kopi Client',
+    title: config.appName || 'Onyx Client',
     icon: path.join(__dirname, '..', 'renderer', 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),
@@ -72,7 +72,7 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   win.once('ready-to-show', () => win.show());
-  win.on('closed', () => { try { require('./capture').destroy(); } catch { /* nada */ } }); // la ventana oculta de KopiGuard no deja cerrar el launcher
+  win.on('closed', () => { try { require('./capture').destroy(); } catch { /* nada */ } }); // la ventana oculta de OnyxGuard no deja cerrar el launcher
   win.on('maximize', () => send('window:state', { maximized: true }));
   win.on('unmaximize', () => send('window:state', { maximized: false }));
   // Los enlaces externos se abren en el navegador
@@ -90,7 +90,7 @@ app.whenReady().then(() => {
   { const b = panel.base(); if (b) { const { addMirror } = require('./game/download');
     addMirror('https://meta.fabricmc.net/', `${b}/mirror/fabric-meta/`); addMirror('https://maven.fabricmc.net/', `${b}/mirror/fabric-maven/`);
     addMirror('https://meta.quiltmc.org/', `${b}/mirror/quilt-meta/`); addMirror('https://maven.quiltmc.org/repository/release/', `${b}/mirror/quilt-maven/`); } }
-  net.setReporter((info) => { const b = panel.base(); if (!b) return null; return fetch(`${b}/api/l/neterr`, { method: 'POST', kopiNoReport: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...info, version: app.getVersion(), os: process.platform }), signal: AbortSignal.timeout(10000) }); });
+  net.setReporter((info) => { const b = panel.base(); if (!b) return null; return fetch(`${b}/api/l/neterr`, { method: 'POST', onyxNoReport: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...info, version: app.getVersion(), os: process.platform }), signal: AbortSignal.timeout(10000) }); });
   if (process.platform === 'win32') app.setAppUserModelId(config.brand ? `site.onyxclient.brand.${config.brand.id}` : 'com.onyxstudios.client');
   accounts.init(userData);
   skins.init(userData);
@@ -109,7 +109,7 @@ app.whenReady().then(() => {
   } catch (e) { log.warn('[mods bajo llave] Sin llave del sistema:', e.message); }
   // Lo que se quedó abierto (apagón, el launcher se cerró con el juego…) vuelve bajo llave
   instances.lockLeftovers().catch(e => log.warn('[mods bajo llave]', e.message));
-  log.info(`${config.appName || 'Kopi Client'} ${app.getVersion()} en ${os.type()} ${os.release()} ${process.arch}${config.brand ? ` (marca ${config.brand.id})` : ''}`);
+  log.info(`${config.appName || 'Onyx Client'} ${app.getVersion()} en ${os.type()} ${os.release()} ${process.arch}${config.brand ? ` (marca ${config.brand.id})` : ''}`);
   // Un launcher de marca apoya a su studio desde el principio (referido)
   if (config.brand && config.brand.studio && !settingsStore.get().referral) {
     settingsStore.set({ referral: { code: config.brand.studio.toUpperCase(), name: config.brand.studioName || config.appName, studio: config.brand.studio, linkedAt: Date.now(), sent: false, auto: true } });
@@ -150,7 +150,7 @@ function panelAccount() {
   return { id: a.id, type: a.type, name: a.name, uuid: a.uuid, getToken: () => accounts.ensureFresh(a.id).then(x => x.accessToken) };
 }
 
-// Kopi Skins: la skin de una cuenta no premium se sube al panel para verse en los servidores
+// Onyx Skins: la skin de una cuenta no premium se sube al panel para verse en los servidores
 function syncOfflineSkin(id) {
   const raw = id ? accounts.getRaw(id) : null;
   if (!raw || raw.type === 'msa') return Promise.resolve();
@@ -264,8 +264,8 @@ handle('win:maximize', () => (win.isMaximized() ? win.unmaximize() : win.maximiz
 handle('win:close', () => win.close());
 handle('app:quit', () => app.quit());
 handle('app:info', async () => ({
-  name: config.appName || 'Kopi Client',
-  studio: config.studioName || 'Kopi Studio',
+  name: config.appName || 'Onyx Client',
+  studio: config.studioName || 'Onyx Studios',
   brand: config.brand ? await brandInfo() : null,
   version: shownVersion(),
   core: '1.0.0',
@@ -289,9 +289,15 @@ handle('app:openPath', (kind) => {
   fs.mkdirSync(p, { recursive: true });
   return shell.openPath(p);
 });
-// Solo las imágenes que guarda el launcher (Imágenes/Kopi Client), nunca archivos de las instancias
+// Donde el launcher guarda imágenes. La carpeta del nombre antiguo se renombra sola (con todo lo que tenga dentro)
+function picturesDir() {
+  const dir = path.join(app.getPath('pictures'), 'Onyx Client'), old = path.join(app.getPath('pictures'), 'Kopi Client');
+  try { if (!config.brand && !fs.existsSync(dir) && fs.existsSync(old)) fs.renameSync(old, dir); } catch { /* en uso: se crea la nueva */ }
+  return dir;
+}
+// Solo las imágenes que guarda el launcher (Imágenes/Onyx Client), nunca archivos de las instancias
 handle('app:showItem', (p) => {
-  const dir = path.join(app.getPath('pictures'), 'Kopi Client');
+  const dir = picturesDir();
   const full = path.resolve(String(p || ''));
   if (!full.startsWith(dir + path.sep)) throw new Error('Esta carpeta está protegida');
   shell.showItemInFolder(full);
@@ -365,7 +371,7 @@ handle('discord:link', async (opts) => {
   }
   const before = await panel.discordStatus(acc).catch(() => ({}));
   const r = await panel.discordLink(acc);
-  if (!r || !/^https:\/\//.test(r.url)) throw new Error('El panel de Kopi no respondió bien. Inténtalo más tarde.');
+  if (!r || !/^https:\/\//.test(r.url)) throw new Error('El panel de Onyx no respondió bien. Inténtalo más tarde.');
   openDiscordLink(r.url, inApp);
   const t0 = Date.now();
   while (Date.now() - t0 < 4 * 60e3) {
@@ -410,7 +416,7 @@ handle('skins:apply', async ({ data: dataUrl, url, variant }) => {
     // Cuentas offline: la skin solo se ve en el launcher.
     const local = dataUrl || (url ? await skins.toDataUrl(url) : null);
     const view = accounts.setLocalSkin(acc.id, local ? { data: local, variant } : null);
-    syncOfflineSkin(acc.id); // y en los servidores con Kopi Skins
+    syncOfflineSkin(acc.id); // y en los servidores con Onyx Skins
     return view;
   }
   if (dataUrl) await skins.uploadSkin(acc.accessToken, Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'), variant);
@@ -427,16 +433,16 @@ handle('skins:setCape', async (capeId) => {
   await skins.setCape(acc.accessToken, capeId);
   return accounts.refreshProfile(acc.id);
 });
-// Capas de Kopi (regaladas desde el panel): cuáles tiene la cuenta activa y cuál lleva puesta
-handle('capes:kopi', async () => {
+// Capas de Onyx (regaladas desde el panel): cuáles tiene la cuenta activa y cuál lleva puesta
+handle('capes:mine', async () => {
   const acc = panelAccount();
   if (!acc || !panel.enabled()) return { owned: [], worn: null };
-  return panel.kopiCapes(acc);
+  return panel.onyxCapes(acc);
 });
-handle('capes:kopiWear', async (id) => {
+handle('capes:wear', async (id) => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
-  return panel.wearKopiCape(acc, accounts.skinKeyOf(acc.id), id);
+  return panel.wearOnyxCape(acc, accounts.skinKeyOf(acc.id), id);
 });
 // Marcos y fondos de perfil: cuáles tiene la cuenta activa y cuáles lleva puestos
 handle('looks:get', async () => {
@@ -496,11 +502,11 @@ handle('profile:setPublic', async (on) => panel.setPublicProfile(streamAcc(), on
 // Insignias
 handle('badges:list', async () => { const a = panelAccount(); return a && panel.enabled() ? panel.badges(a) : null; });
 handle('badges:showcase', async (ids) => panel.setShowcase(streamAcc(), Array.isArray(ids) ? ids.slice(0, 3) : []));
-// Perfil: la tarjeta como imagen (se guarda en Imágenes/Kopi Client y, si se pide, se copia)
+// Perfil: la tarjeta como imagen (se guarda en Imágenes/Onyx Client y, si se pide, se copia)
 handle('profile:card', async (rect, copy) => {
   const img = await win.webContents.capturePage({ x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) });
   if (copy) { clipboard.writeImage(img); return null; }
-  const dir = path.join(app.getPath('pictures'), 'Kopi Client');
+  const dir = picturesDir();
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `perfil-${Date.now()}.png`);
   fs.writeFileSync(file, img.toPNG());
@@ -511,7 +517,7 @@ handle('skins:screenshot', async (rect) => {
   const img = await win.webContents.capturePage(rect ? {
     x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height)
   } : undefined);
-  const dir = path.join(app.getPath('pictures'), 'Kopi Client');
+  const dir = picturesDir();
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `skin-${Date.now()}.png`);
   fs.writeFileSync(file, img.toPNG());
@@ -526,7 +532,7 @@ handle('data:get', async (name) => {
   return data.getJson(name, { fallback: null });
 });
 
-// Avisos de la campana: los del panel (de Kopi y de los studios de tus instancias) + los de onyx-data
+// Avisos de la campana: los del panel (de Onyx y de los studios de tus instancias) + los de onyx-data
 async function notifications() {
   const base = await data.getJson('notifications.json', { fallback: [] }).catch(() => []);
   const list = Array.isArray(base) ? base : (base && base.items) || [];
@@ -561,14 +567,14 @@ handle('instances:update', (id) => instances.update(id, {
   progress: (p) => send('instances:progress', { id, ...p, updating: true })
 }).finally(() => send('instances:progress', { id, stage: 'exited', updating: true })));
 handle('instances:importPack', async (id) => {
-  const r = await dialog.showOpenDialog(win, { title: 'Instalar desde .onyxpack', filters: [{ name: 'Kopi Pack', extensions: ['onyxpack', 'zip'] }], properties: ['openFile'] });
+  const r = await dialog.showOpenDialog(win, { title: 'Instalar desde .onyxpack', filters: [{ name: 'Onyx Pack', extensions: ['onyxpack', 'zip'] }], properties: ['openFile'] });
   if (r.canceled || !r.filePaths[0]) return null;
   return instances.importPack(id, r.filePaths[0]);
 });
 handle('instances:play', async (id, opts) => {
   const settings = settingsStore.get();
   const account = await accounts.ensureFresh();
-  syncOfflineSkin(account.id); // la skin no premium, lista para los servidores con Kopi Skins
+  syncOfflineSkin(account.id); // la skin no premium, lista para los servidores con Onyx Skins
   gameLogBuffer = [];
   lastFriendsAddr = null;
   lastPlayed = id;

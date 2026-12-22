@@ -1,17 +1,18 @@
-name: KopiSkins
+name: OnyxSkins
 version: '${version}'
-main: site.onyxclient.kopiskins.paper.KopiSkinsPaper
+main: site.onyxclient.onyxskins.paper.OnyxSkinsPaper
 api-version: '1.13'
 folia-supported: true
-description: Las skins de los jugadores en servidores en modo offline (premium y Kopi Client).
-author: Kopi Studio
+softdepend: [KopiSkins]
+description: Las skins de los jugadores en servidores en modo offline (premium y Onyx Client).
+author: Onyx Studios
 website: https://onyxclient.site
 commands:
-  kopiskins:
-    description: Recargar Kopi Skins o volver a pedir la skin de un jugador
-    usage: /kopiskins reload | /kopiskins refresh <jugador>
-    permission: kopiskins.admin
+  onyxskins:
+    description: Recargar Onyx Skins o volver a pedir la skin de un jugador
+    usage: /onyxskins reload | /onyxskins refresh <jugador>
+    permission: onyxskins.admin
 permissions:
-  kopiskins.admin:
-    description: Usar /kopiskins
+  onyxskins.admin:
+    description: Usar /onyxskins
     default: op

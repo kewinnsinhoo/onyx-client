@@ -1,4 +1,4 @@
-// Kopi Panel: servidor (Cloudflare Worker). Sirve la API del panel, la del launcher y los archivos subidos.
+// Onyx Panel: servidor (Cloudflare Worker). Sirve la API del panel, la del launcher y los archivos subidos.
 import { mirror } from './mirror.js';
 import {
   json, HttpError, fail, now, randomCode, randomToken, sha256, sha1Bytes, CODE_RE, normalizeCode, NAME_RE,
@@ -16,7 +16,7 @@ import { launcherLooks, creatorLooks } from './looks.js';
 import { launcherSpin } from './spin.js';
 import { launcherDiscord, authLink, linkCallback, discordCheck } from './discord.js';
 import { statsApi } from './studio-stats.js';
-import { hello, launcherStats } from './kopistats.js';
+import { hello, launcherStats } from './onyxstats.js';
 import { guardReport, guardApi, guardMedia, guardFrame, camWanted, serverReport, rtcPending, guardRtcAnswer, kickWhy } from './guard.js';
 import { sendReport } from './reports.js';
 import { launcherStreams, studioStreams, refreshDue } from './streams.js';
@@ -51,7 +51,7 @@ export default {
       console.error(e);
       // La base de datos llegó a su límite del día (plan gratis de Cloudflare): se explica en vez de «error interno»
       if (/daily row (write|read) limit|exceeded D1/i.test(String(e && e.message))) {
-        return json({ error: 'db_limit', message: 'El panel de Kopi ha llegado a su límite de hoy. Vuelve a funcionar solo en unas horas (a las 00:00 UTC).' }, 503);
+        return json({ error: 'db_limit', message: 'El panel de Onyx ha llegado a su límite de hoy. Vuelve a funcionar solo en unas horas (a las 00:00 UTC).' }, 503);
       }
       return json({ error: 'server', message: 'Error interno del servidor' }, 500);
     }
@@ -88,7 +88,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/m/')) return serveMedia(p, env);
   if (p.startsWith('/mirror/')) return mirror(req, ctx, p.slice(8)); // Fabric/Quilt de reserva para el launcher
   if (p.startsWith('/csl/')) { await ensureSchema(env.DB); return cslApi(env, p.slice(5)); }
-  // Capas de Kopi animadas dentro del juego (mod Cape Provider): /capes/<nombre>.png
+  // Capas de Onyx animadas dentro del juego (mod Cape Provider): /capes/<nombre>.png
   if (p.startsWith('/capes/') && (m === 'GET' || m === 'HEAD')) { await ensureSchema(env.DB); return capesPublic(env, p.slice(7)); }
   // Página pública de descarga de un launcher de marca: panel.onyxclient.site/l/<id>
   if (/^\/l\/[a-z][a-z0-9-]{1,31}\/?$/.test(p) && env.ASSETS) return downloadPage(env, u);
@@ -103,7 +103,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/api/l/')) return launcherApi(req, env, u, p.slice(7), m, ctx);
   // El launcher al abrirse (anónimo): para contar instalaciones, activos y países
   if (p === '/api/hello' && m === 'POST') return hello(env, req, await readJson(req, 4096));
-  // El plugin KopiGuard del servidor (se identifica con la clave de su instancia)
+  // El plugin OnyxGuard del servidor (se identifica con la clave de su instancia)
   if (p === '/api/srv/guard' && m === 'POST') return serverReport(env, ctx, await readJson(req, 16 * 1024));
   if (p.startsWith('/api/public/')) return publicApi(req, env, u, p.slice(12).split('/').filter(Boolean), m);
   if (p.startsWith('/api/')) {
@@ -189,13 +189,13 @@ async function startSession(env, user, next) {
   ] });
 }
 
-// El Creador siempre tiene el studio principal "Kopi Studio"
+// El Creador siempre tiene el studio principal "Onyx Studios"
 async function ensureCreatorStudio(env, userId) {
   const row = await env.DB.prepare("SELECT id FROM studios WHERE id = 'onyx-studios'").first();
   const t = now();
-  if (!row) await env.DB.prepare("INSERT INTO studios (id, name, created_by, created_at) VALUES ('onyx-studios', 'Kopi Studio', ?, ?)").bind(userId, t).run();
-  // Onyx pasó a llamarse Kopi: el studio principal se renombra solo (si nadie le puso otro nombre)
-  else await env.DB.prepare("UPDATE studios SET name = 'Kopi Studio' WHERE id = 'onyx-studios' AND name = 'Onyx Studios'").run();
+  if (!row) await env.DB.prepare("INSERT INTO studios (id, name, created_by, created_at) VALUES ('onyx-studios', 'Onyx Studios', ?, ?)").bind(userId, t).run();
+  // El nombre antiguo del studio principal se cambia solo (si nadie le puso otro)
+  else await env.DB.prepare("UPDATE studios SET name = 'Onyx Studios' WHERE id = 'onyx-studios' AND name IN ('Kopi Studio', 'Kopi Studios')").run();
   await env.DB.prepare("INSERT OR IGNORE INTO members (studio_id, user_id, role, added_at) VALUES ('onyx-studios', ?, 'owner', ?)").bind(userId, t).run();
 }
 
@@ -821,10 +821,10 @@ async function launcherApi(req, env, u, path, m, ctx) {
   const SUSPENDED = { ok: false, reason: 'suspended', message: 'El studio de esta instancia está suspendido' };
 
   if (parts[0] === 'referral' && m === 'POST') return addReferral(env, P, (await readJson(req)).studio);
-  // Kopi Skins: la skin de la cuenta no premium, para verla en los servidores
+  // Onyx Skins: la skin de la cuenta no premium, para verla en los servidores
   if (parts[0] === 'skin' && m === 'POST') return uploadSkin(env, P, await readJson(req, 128 * 1024));
   if (parts[0] === 'skin' && m === 'DELETE') return deleteSkin(env, P, await readJson(req));
-  // Capas de Kopi: las que tiene el jugador y cuál lleva puesta
+  // Capas de Onyx: las que tiene el jugador y cuál lleva puesta
   if (parts[0] === 'capes' || parts[0] === 'cape') { const r = await launcherCapes(env, P, parts, m, req); if (r) return r; }
   // Marcos y fondos de perfil: los que tiene y los que lleva puestos
   if (parts[0] === 'looks' || parts[0] === 'look') { const r = await launcherLooks(env, P, parts, m, req); if (r) return r; }
@@ -840,7 +840,7 @@ async function launcherApi(req, env, u, path, m, ctx) {
   if (parts[0] === 'channels' || parts[0] === 'live') { const r = await launcherStreams(env, P, parts, m, req); if (r) return r; }
   // «Enviar informe» → canal de Discord del equipo (webhook guardado como secreto en Cloudflare)
   if (parts[0] === 'report' && m === 'POST') return sendReport(env, P, await readJson(req, 12 * 1024 * 1024));
-  // KopiGuard: el launcher avisa de lo que ha visto mientras se juega
+  // OnyxGuard: el launcher avisa de lo que ha visto mientras se juega
   if (parts[0] === 'guard' && parts[1] === 'media' && m === 'POST') return guardMedia(env, P, req, u.searchParams);
   if (parts[0] === 'guard' && parts[1] === 'frame' && m === 'POST') return guardFrame(env, P, await readJson(req, 1024 * 1024));
   if (parts[0] === 'guard' && parts[1] === 'rtc' && m === 'POST') return guardRtcAnswer(env, P, await readJson(req, 64 * 1024));
@@ -906,13 +906,13 @@ async function launcherApi(req, env, u, path, m, ctx) {
       if (!dc.ok) return json(dc, 403);
     }
     const mt = await maintenance(env);
-    if (mt.on && !g.staff) return json({ ok: false, reason: 'maintenance', message: mt.message || 'Kopi está en mantenimiento. Vuelve en un rato.' }, 403);
+    if (mt.on && !g.staff) return json({ ok: false, reason: 'maintenance', message: mt.message || 'Onyx está en mantenimiento. Vuelve en un rato.' }, 403);
     await env.DB.prepare('UPDATE plays SET ended_at = ? WHERE instance_id = ? AND player_key = ? AND ended_at IS NULL').bind(t, row.id, P.key).run();
     const id = randomToken(12);
     await env.DB.prepare('INSERT INTO plays (id, instance_id, studio_id, player_key, player_name, started_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(id, row.id, row.studio_id, P.key, P.name, t, t).run();
     if (has) await env.DB.prepare('UPDATE access SET last_ip = ? WHERE instance_id = ? AND player_key = ?').bind(ip, row.id, P.key).run();
-    // con KopiGuard, latidos más seguidos: una expulsión se nota en menos de 20 s
+    // con OnyxGuard, latidos más seguidos: una expulsión se nota en menos de 20 s
     return json({ ok: true, play: id, staff: !!g.staff, beatEvery: data.guard && data.guard.enabled ? 20 : 60 });
   }
 
@@ -931,7 +931,7 @@ async function launcherApi(req, env, u, path, m, ctx) {
     await env.DB.prepare('UPDATE plays SET last_seen = ? WHERE id = ? AND last_seen < ?').bind(t, pl.id, t - 45e3).run();
     // ¿Hay que sacarle? (instancia cerrada con "sacar al cerrar", baneado o bloqueada sin ser staff)
     const row = await env.DB.prepare('SELECT * FROM instances WHERE id = ?').bind(pl.instance_id).first();
-    let why = !row || row.deleted_at ? 'removed' : pl.kick_reason || null; // expulsado desde KopiGuard, por el staff o sancionado
+    let why = !row || row.deleted_at ? 'removed' : pl.kick_reason || null; // expulsado desde OnyxGuard, por el staff o sancionado
     if (row && !why) {
       const data = JSON.parse(row.data);
       const staff = data.access.staff.some(n => n.toLowerCase() === P.key);

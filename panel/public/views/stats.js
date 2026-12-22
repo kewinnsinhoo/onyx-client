@@ -102,7 +102,7 @@
           <div class="g-table"><table class="table"><thead><tr><th>#</th><th>${t('Jugador')}</th><th>${t('Horas')}</th><th>${t('Días')}</th><th>${t('Partidas')}</th><th>${t('Última vez')}</th></tr></thead><tbody>
           ${r.top.map((p, i) => html`<tr><td class="st-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</td><td><span class="g-player">${head(p.name)}<b>${esc(p.name)}</b></span></td>
             <td><b>${hours(p.hours)}</b></td><td>${p.days}</td><td>${p.plays}</td><td class="nowrap" title="${esc(fmtDateTime(p.last))}">${timeAgo(p.last)}</td></tr>`).join('')}</tbody></table></div></div>`
-        : html`<div class="card empty"><div class="ic">${icon('chart')}</div><h4>${t('Todavía no hay partidas en este periodo')}</h4><p>${t('Cuando la gente juegue a tus instancias desde Kopi Client, aquí verás cuántos, cuándo y cuánto tiempo.')}</p></div>`}
+        : html`<div class="card empty"><div class="ic">${icon('chart')}</div><h4>${t('Todavía no hay partidas en este periodo')}</h4><p>${t('Cuando la gente juegue a tus instancias desde Onyx Client, aquí verás cuántos, cuándo y cuánto tiempo.')}</p></div>`}
       </div>`;
       $$('[data-days]', view).forEach(b => b.onclick = () => { f.days = Number(b.dataset.days); load().catch(fail); });
       $('#st-inst', view).onchange = (e) => { f.instance = e.target.value; load().catch(fail); };

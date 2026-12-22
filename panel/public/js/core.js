@@ -1,4 +1,4 @@
-// Kopi Panel — núcleo: iconos, API, avisos, ventanas, rutas y estructura.
+// Onyx Panel — núcleo: iconos, API, avisos, ventanas, rutas y estructura.
 (function () {
   const S = window.S = { me: null, studio: null, route: null, dirty: null };
   const Views = window.Views = {};
@@ -268,7 +268,7 @@
     { id: 'launchers', i: 'rocket', t: 'Launchers' },
     { h: 'Jugadores' },
     { id: 'stats', i: 'chart', t: 'Estadísticas' },
-    { id: 'guard', i: 'shield', t: 'KopiGuard' },
+    { id: 'guard', i: 'shield', t: 'OnyxGuard' },
     { id: 'cameras', i: 'video', t: 'Cámaras' },
     { id: 'badges', i: 'badge', t: 'Insignias' },
     { id: 'players', i: 'users', t: 'Fichas' },
@@ -282,17 +282,17 @@
     { id: 'referrals', i: 'link', t: 'Referidos' },
     { id: 'trash', i: 'trash', t: 'Papelera' },
     { id: 'settings', i: 'settings', t: 'Ajustes' },
-    { h: 'Kopi' },
-    { id: 'onyx', i: 'crown', t: 'Resumen de Kopi', creator: true },
+    { h: 'Onyx' },
+    { id: 'onyx', i: 'crown', t: 'Resumen de Onyx', creator: true },
     { id: 'usage', i: 'chart', t: 'Uso del launcher', creator: true },
     { id: 'studios', i: 'building', t: 'Studios', creator: true },
     { id: 'users', i: 'shield', t: 'Usuarios', creator: true },
     { id: 'players', i: 'user', t: 'Jugadores', creator: true },
-    { id: 'capes', i: 'sparkles', t: 'Capas de Kopi', creator: true },
+    { id: 'capes', i: 'sparkles', t: 'Capas de Onyx', creator: true },
     { id: 'looks', i: 'image', t: 'Marcos y fondos', creator: true },
     { id: 'broadcast', i: 'megaphone', t: 'Avisos del launcher', creator: true },
     { id: 'moderation', i: 'ban', t: 'Moderación', creator: true },
-    { id: 'audit', i: 'history', t: 'Actividad de Kopi', creator: true },
+    { id: 'audit', i: 'history', t: 'Actividad de Onyx', creator: true },
     { id: 'status', i: 'activity', t: 'Estado de los servicios', href: '/status' }
   ];
   window.roleName = (r) => ({ owner: t('Dueño'), admin: t('Administrador'), editor: t('Editor'), viewer: t('Lector') }[r] || r);
@@ -307,7 +307,7 @@
     const isCreator = S.me.user.role === 'creator';
     const side = $('.side');
     side.innerHTML = html`
-      <div class="brand"><img src="/img/icon.png" alt=""><b>Kopi Panel</b></div>
+      <div class="brand"><img src="/img/icon.png" alt=""><b>Onyx Panel</b></div>
       <nav class="nav">${NAV.filter(n => (!n.creator || isCreator) && (!n.admin || can('admin'))).map(n => n.h
         ? `<h6>${esc(t(n.h))}</h6>`
         : `<a href="${n.href || '#/' + (n.id === 'home' ? '' : n.id)}" ${n.href ? 'target="_blank" rel="noopener"' : ''} class="${(n.match || [n.id]).includes(active) ? 'on' : ''}">${icon(n.i)}<span>${esc(t(n.t))}</span>${n.soon ? `<span class="soon">${t('Pronto')}</span>` : ''}</a>`).join('')}

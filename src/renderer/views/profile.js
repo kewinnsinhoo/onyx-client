@@ -1,5 +1,5 @@
-// Mi perfil: una tarjeta con la skin en 3D (con la capa de Kopi puesta, animada), el nombre y lo que
-// has jugado; debajo, dónde más juegas y tus capas de Kopi. La tarjeta se puede guardar o copiar como imagen.
+// Mi perfil: una tarjeta con la skin en 3D (con la capa de Onyx puesta, animada), el nombre y lo que
+// has jugado; debajo, dónde más juegas y tus capas de Onyx. La tarjeta se puede guardar o copiar como imagen.
 (function () {
   const { html, esc, toast, busy } = UI;
   const V = window.Views = window.Views || {};
@@ -20,8 +20,8 @@
     const played = S.instances.filter(i => (i.playTime || 0) > 0).sort((a, b) => b.playTime - a.playTime);
     const total = S.instances.reduce((n, i) => n + (i.playTime || 0), 0);
     const last = S.instances.reduce((n, i) => Math.max(n, i.lastPlayed || 0), 0);
-    const K = KopiCapes.list;
-    const kopi = { owned: [], worn: null };
+    const K = OnyxCapes.list;
+    const myCapes = { owned: [], worn: null };
     let ch = { twitch: '', tiktok: '', kick: '' }, chLoaded = false, draft = {};
     let bd = S.badges; // insignias (del panel)
     let pub = null;     // perfil público en la web: { public, url }
@@ -34,9 +34,9 @@
     let viewer = null, capeTimer = 0;
 
     // ---- Marcos y fondos: los tuyos (pulsa para ponértelo) y los que aún no tienes (con cómo conseguirlos)
-    const LK = window.KopiCosmetics;
+    const LK = window.OnyxCosmetics;
     const LORDER = { mythic: 0, legendary: 1, epic: 2, rare: 3, common: 4 };
-    const howTo = (it) => it.badge ? t('Con la insignia «{b}»', { b: t(it.badge === 'kopi-creator' ? 'Creador' : 'Equipo Kopi') }) : t('Regalo de Kopi');
+    const howTo = (it) => it.badge ? t('Con la insignia «{b}»', { b: t(it.badge === 'kopi-creator' ? 'Creador' : 'Equipo Onyx') }) : t('Regalo de Onyx');
     function looksSection() {
       if (!LK) return '';
       const L = S.look || { owned: { frame: [], bg: [] }, worn: {} };
@@ -70,8 +70,8 @@
     function render() {
       // lo que estabas escribiendo no se pierde si la página se vuelve a pintar
       root.querySelectorAll('[data-ch]').forEach(i => { if (!i.disabled) draft[i.dataset.ch] = i.value; });
-      const mine = K.filter(c => kopi.owned.includes(c.id));
-      const worn = kopi.worn && KopiCapes.get(kopi.worn);
+      const mine = K.filter(c => myCapes.owned.includes(c.id));
+      const worn = myCapes.worn && OnyxCapes.get(myCapes.worn);
       const max = played.length ? played[0].playTime : 1;
       root.innerHTML = html`<div class="page pf-page">
         <div class="page-head"><h1 class="title">${t('Mi perfil')}</h1>
@@ -80,12 +80,12 @@
             <button class="btn btn-primary" id="pf-save">${icon('download')}${t('Guardar tarjeta')}</button>
           </div></div>
 
-        <div class="pf-card ${App.myBg() ? 'has-bg' : ''}" id="pf-card" style="${worn ? `--pf:${KopiCapes.RARITY[worn.rarity].color}` : ''}">
-          ${App.myBg() ? KopiCosmetics.bgLayer(App.myBg()) : ''}
+        <div class="pf-card ${App.myBg() ? 'has-bg' : ''}" id="pf-card" style="${worn ? `--pf:${OnyxCapes.RARITY[worn.rarity].color}` : ''}">
+          ${App.myBg() ? OnyxCosmetics.bgLayer(App.myBg()) : ''}
           <img class="pf-mark${S.info.brand ? ' is-brand' : ''}" src="${esc(brandArt())}" alt="">
           <div class="pf-viewer" id="pf-viewer"></div>
           <div class="pf-info">
-            <span class="pf-kicker">${t('Jugador de Kopi Client')}</span>
+            <span class="pf-kicker">${t('Jugador de Onyx Client')}</span>
             ${App.myFrame() ? `<div class="pf-namerow">${App.framedHead(acc, 48, 0)}<h2 class="pf-name">${esc(acc ? acc.name : 'Steve')}</h2></div>` : `<h2 class="pf-name">${esc(acc ? acc.name : 'Steve')}</h2>`}
             <div class="pf-tags">
               ${isMsa ? `<span class="badge premium">${icon('check')}Premium</span>` : `<span class="badge accent">${icon('user')}${t('Sin premium')}</span>`}
@@ -96,7 +96,7 @@
             <div class="pf-stats">
               <div><span>${t('Tiempo jugado')}</span><b>${fmtTime(total)}</b></div>
               <div><span>${t('Instancias jugadas')}</span><b>${played.length}</b></div>
-              <div><span>${t('Capas de Kopi')}</span><b>${mine.length}<small> / ${K.length}</small></b></div>
+              <div><span>${t('Capas de Onyx')}</span><b>${mine.length}<small> / ${K.length}</small></b></div>
             </div>
             ${last ? `<span class="pf-last">${icon('clock')}${t('Última partida: {when}', { when: UI.timeAgo(last) })}</span>` : ''}
           </div>
@@ -115,10 +115,10 @@
             : `<div class="pf-empty">${icon('box')}<span>${t('Aún no has jugado a ninguna instancia.')}</span></div>`}
           </section>
           <section class="card pf-sec">
-            <div class="pf-h"><b>${t('Tus capas de Kopi')}</b><button class="link-btn" id="pf-capes">${t('Ver capas')}${icon('chevronRight')}</button></div>
-            ${mine.length ? html`<div class="pf-capes">${mine.map(c => html`<div class="pf-capecard ${kopi.worn === c.id ? 'on' : ''}" style="--rc:${KopiCapes.RARITY[c.rarity].color}">
-              <canvas data-kc="${c.id}"></canvas><b>${t(c.name)}</b><small>${kopi.worn === c.id ? t('La llevas puesta') : t(KopiCapes.RARITY[c.rarity].label)}</small></div>`).join('')}</div>`
-            : `<div class="pf-empty">${icon('sparkles')}<span>${t('Aún no tienes capas de Kopi. Pronto podrás ganarlas jugando.')}</span></div>`}
+            <div class="pf-h"><b>${t('Tus capas de Onyx')}</b><button class="link-btn" id="pf-capes">${t('Ver capas')}${icon('chevronRight')}</button></div>
+            ${mine.length ? html`<div class="pf-capes">${mine.map(c => html`<div class="pf-capecard ${myCapes.worn === c.id ? 'on' : ''}" style="--rc:${OnyxCapes.RARITY[c.rarity].color}">
+              <canvas data-kc="${c.id}"></canvas><b>${t(c.name)}</b><small>${myCapes.worn === c.id ? t('La llevas puesta') : t(OnyxCapes.RARITY[c.rarity].label)}</small></div>`).join('')}</div>`
+            : `<div class="pf-empty">${icon('sparkles')}<span>${t('Aún no tienes capas de Onyx. Pronto podrás ganarlas jugando.')}</span></div>`}
           </section>
         </div>
 
@@ -176,18 +176,18 @@
         catch (err) { toast(t(err.message, err.vars), 'error'); busy(save, false); }
       };
 
-      // la skin en 3D, andando, con la capa puesta (la de Kopi animada; si no, la oficial)
+      // la skin en 3D, andando, con la capa puesta (la de Onyx animada; si no, la oficial)
       if (viewer) { clearInterval(capeTimer); viewer.destroy(); }
       viewer = new Skin3D.SkinViewer(root.querySelector('#pf-viewer'), { scale: 7, rotY: -32, rotX: -4, walk: true, zoom: 0.8 });
       viewer.setSkin(App.skinOf(acc), App.variantOf(acc));
       if (worn) {
         let f = 0;
-        const show = () => viewer.setCape(KopiCapes.texture(worn, f++).toDataURL());
+        const show = () => viewer.setCape(OnyxCapes.texture(worn, f++).toDataURL());
         show();
         if (worn.frames > 1) capeTimer = setInterval(show, 1000 / worn.fps);
       } else viewer.setCape(activeCape ? activeCape.url.replace(/^http:/, 'https:') : null);
 
-      root.querySelectorAll('canvas[data-kc]').forEach(cv => KopiCapes.mount(cv, KopiCapes.get(cv.dataset.kc)));
+      root.querySelectorAll('canvas[data-kc]').forEach(cv => OnyxCapes.mount(cv, OnyxCapes.get(cv.dataset.kc)));
       root.querySelectorAll('[data-inst]').forEach(b => b.onclick = () => App.go('instance', { id: b.dataset.inst }));
       root.querySelector('#pf-capes').onclick = () => App.go('skins', { tab: 'capes' });
       root.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.lk.split(':'); wearLook(k, id); });
@@ -248,11 +248,11 @@
     const onLook = () => { if (root.isConnected) render(); };
     document.addEventListener('onyx:look', onLook);
     App.loadLooks().catch(() => {});
-    // Las capas de Kopi vienen del panel: cuando lleguen, se vuelve a pintar
-    onyx.capes.kopi().then(r => {
+    // Las capas de Onyx vienen del panel: cuando lleguen, se vuelve a pintar
+    onyx.capes.mine().then(r => {
       if (!root.isConnected || !r) return;
-      kopi.owned = r.owned || []; kopi.worn = r.worn || null;
-      if (kopi.owned.length || kopi.worn) render();
+      myCapes.owned = r.owned || []; myCapes.worn = r.worn || null;
+      if (myCapes.owned.length || myCapes.worn) render();
     }).catch(() => { /* sin panel o sin conexión */ });
     return () => { clearInterval(capeTimer); document.removeEventListener('onyx:look', onLook); if (viewer) viewer.destroy(); };
   };

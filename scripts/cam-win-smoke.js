@@ -1,4 +1,4 @@
-// Prueba real en Windows: graba una ventana «Minecraft» con el código del launcher (capture.js), como hace KopiGuard
+// Prueba real en Windows: graba una ventana «Minecraft» con el código del launcher (capture.js), como hace OnyxGuard
 // con el juego, y manda el vídeo a un «panel». Mientras graba hace una captura de TODA la pantalla para ver si
 // Windows pinta el borde amarillo alrededor de la ventana. Guarda: pantalla.png (lo que ve el jugador) y panel.png
 // (lo que ve el staff).

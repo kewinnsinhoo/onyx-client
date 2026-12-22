@@ -21,7 +21,7 @@ function test(name, fn) {
   catch (e) { console.error('  ✗ ' + name + '\n    ' + e.message); process.exitCode = 1; }
 }
 
-console.log('Kopi Client — pruebas');
+console.log('Onyx Client — pruebas');
 
 // Un nombre repetido en ipcMain.handle hace que el launcher se cierre con error al abrirse
 test('el launcher no repite funciones internas (main / preload / vista previa)', () => {
@@ -40,6 +40,28 @@ test('el launcher no repite funciones internas (main / preload / vista previa)',
   // Electron borra lo que se añade a un Error al pasarlo a la ventana: los errores tienen que ir como objeto normal
   assert.ok(!/new Error\(r\.error\)/.test(pre) && /throw \{ name: 'Error', message: r\.error, code:/.test(pre), 'preload: el error tiene que llegar como objeto con code y vars');
   for (const ch of [...pre.matchAll(/call\('([^']+)'/g)].map(m => m[1])) assert.ok(names.includes(ch), 'preload llama a ' + ch + ' pero main.js no lo tiene');
+});
+
+// El launcher se llamaba Kopi hasta la 1.9.0: nadie pierde nada y no queda el nombre antiguo a la vista
+test('de Kopi a Onyx: mods con el nombre nuevo y ni un «Kopi» en los textos', () => {
+  const skinmod = require('../src/main/skinmod');
+  const g = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-nombre-'));
+  fs.mkdirSync(path.join(g, 'mods'));
+  const put = (f, t) => fs.writeFileSync(path.join(g, 'mods', f), t);
+  put('kopi-skins-customskinloader-15.jar', 'csl'); put('kopi-perf-sodium-1.jar', 'viejo'); put('onyx-perf-sodium-1.jar', 'nuevo'); put('kopi-friends-e4mc.jar', 'e4'); put('kopi-del-studio.jar', 'mod');
+  skinmod.renameOld(g);
+  assert.deepStrictEqual(fs.readdirSync(path.join(g, 'mods')).sort(), ['kopi-del-studio.jar', 'onyx-friends-e4mc.jar', 'onyx-perf-sodium-1.jar', 'onyx-skins-customskinloader-15.jar']);
+  assert.strictEqual(fs.readFileSync(path.join(g, 'mods', 'onyx-perf-sodium-1.jar'), 'utf8'), 'nuevo');
+  // Los únicos sitios donde sigue el nombre antiguo: lo que cambia lo viejo por lo nuevo
+  const root = path.join(__dirname, '..');
+  const OK = { 'src/main/main.js': 1, 'src/main/mac-update.js': 1, 'panel/src/worker.js': 1, 'panel/src/schema.js': Infinity };
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.name === 'node_modules' || e.name === 'vendor' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of ['src', 'web', 'panel/src', 'panel/public', 'package.json', 'onyx.config.json'].flatMap(p => { const a = path.join(root, p); return fs.statSync(a).isDirectory() ? walk(a) : [a]; })) {
+    if (!/\.(js|css|html|json|md|svg)$/.test(f)) continue;
+    const rel = path.relative(root, f).split(path.sep).join('/');
+    const n = fs.readFileSync(f, 'utf8').split('\n').filter(l => /Kopi|KOPI/.test(l)).length;
+    assert.ok(n <= (OK[rel] || 0), `${rel}: queda «Kopi» en ${n} línea(s)`);
+  }
 });
 
 test('reglas de Mojang (os / features)', () => {
@@ -255,7 +277,7 @@ test('estado de Discord: textos y botones', () => {
   const ctx = { lang: 'es', version: '1.1.2', githubRepo: 'kewinnsinhoo/onyx-client', discordInvite: 'https://discord.gg/abc', openedAt: 1000 };
   const menu = P.buildActivity({ kind: 'menu', section: 'home' }, ctx);
   assert.strictEqual(menu.details, 'En el menú');
-  assert.strictEqual(menu.state, 'Kopi Client · v1.1.2');
+  assert.strictEqual(menu.state, 'Onyx Client · v1.1.2');
   assert.strictEqual(menu.timestamps.start, 1000);
   assert.strictEqual(menu.assets.large_image, P.LOGO_URL);
   assert.strictEqual(menu.buttons.length, 2);
@@ -263,23 +285,23 @@ test('estado de Discord: textos y botones', () => {
   assert.strictEqual(P.buildActivity({ kind: 'menu', section: 'skins' }, { ...ctx, lang: 'en' }).details, 'Changing skin');
   assert.strictEqual(P.buildActivity({ kind: 'menu', section: 'instance', name: 'Survival' }, { ...ctx, lang: 'fr' }).details, 'Regarde Survival');
   assert.strictEqual(P.buildActivity({ kind: 'menu', section: 'console' }, ctx).details, 'En el menú');
-  const inst = { id: 'sv', name: 'Survival Kopi', minecraft: '1.21.1', loader: { type: 'fabric' }, icon: 'https://x.y/i.png' };
+  const inst = { id: 'sv', name: 'Survival Onyx', minecraft: '1.21.1', loader: { type: 'fabric' }, icon: 'https://x.y/i.png' };
   const play = P.buildActivity({ kind: 'playing', instance: inst, startedAt: 5000 }, ctx);
-  assert.strictEqual(play.details, 'Survival Kopi');
+  assert.strictEqual(play.details, 'Survival Onyx');
   assert.strictEqual(play.state, 'Minecraft 1.21.1 · Fabric');
   assert.strictEqual(play.assets.large_image, 'https://x.y/i.png');
   assert.strictEqual(play.assets.small_image, P.LOGO_URL);
   assert.strictEqual(play.timestamps.start, 5000);
   const noIcon = P.buildActivity({ kind: 'launching', instance: { ...inst, icon: 'img/local.png', loader: { type: 'vanilla' } } }, { lang: 'ca' });
-  assert.strictEqual(noIcon.details, 'Iniciant Survival Kopi');
+  assert.strictEqual(noIcon.details, 'Iniciant Survival Onyx');
   assert.strictEqual(noIcon.state, 'Minecraft 1.21.1');
   assert.strictEqual(noIcon.assets.large_image, P.LOGO_URL);
   assert.strictEqual(noIcon.buttons, undefined);
   // con studio: su nombre en la segunda línea y su logo si la instancia no tiene icono
-  const st = P.buildActivity({ kind: 'playing', instance: { ...inst, icon: '', studio: { name: 'Kopi Studio', logo: 'https://x.y/logo.png' } } }, ctx);
-  assert.strictEqual(st.state, 'Kopi Studio · Minecraft 1.21.1 · Fabric');
+  const st = P.buildActivity({ kind: 'playing', instance: { ...inst, icon: '', studio: { name: 'Onyx Studios', logo: 'https://x.y/logo.png' } } }, ctx);
+  assert.strictEqual(st.state, 'Onyx Studios · Minecraft 1.21.1 · Fabric');
   assert.strictEqual(st.assets.large_image, 'https://x.y/logo.png');
-  assert.strictEqual(st.assets.large_text, 'Survival Kopi · Kopi Studio');
+  assert.strictEqual(st.assets.large_text, 'Survival Onyx · Onyx Studios');
 });
 
 test('Forge/NeoForge: elegir versión', () => {
@@ -392,7 +414,7 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     }
     assert.deepStrictEqual(await fetchJson(base + '/bien', { timeoutMs: 1000 }, 1), { ok: true });
     // Fabric sin contestar pero ya instalado: se juega con el que hay
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-fab-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-fab-'));
     for (const v of ['0.16.9', '0.17.2']) {
       const id = `fabric-loader-${v}-26.2`; fs.mkdirSync(path.join(root, 'versions', id), { recursive: true });
       fs.writeFileSync(path.join(root, 'versions', id, id + '.json'), '{}');
@@ -439,7 +461,7 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     const t1 = Date.now();
     await D.fetchJson(blocked + 'v2/versions/loader/26.2', { timeoutMs: 2000 });
     assert.ok(Date.now() - t1 < Math.max(300, (t1 - t0) / 2), 'la segunda vez va directa a la copia');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-mir-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-mir-'));
     const dest = path.join(dir, 'x-1.jar');
     await D.downloadFile({ url: 'http://maven-bloqueado.invalid/net/fabricmc/x/1/x-1.jar', dest });
     assert.strictEqual(fs.readFileSync(dest, 'utf8'), 'JARDATA');
@@ -474,7 +496,7 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     rpc.start();
     const until = Date.now() + 3000;
     while (got.filter(g => g.op === OP.FRAME).length < 1 && Date.now() < until) await new Promise(r => setTimeout(r, 20));
-    rpc.setActivity({ details: 'Survival Kopi' });
+    rpc.setActivity({ details: 'Survival Onyx' });
     while (got.filter(g => g.op === OP.FRAME).length < 2 && Date.now() < until) await new Promise(r => setTimeout(r, 20));
     const hs = got.find(g => g.op === OP.HANDSHAKE);
     assert.ok(hs && hs.d.client_id === '123456789' && hs.d.v === 1, 'handshake');
@@ -482,7 +504,7 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     const frames = got.filter(g => g.op === OP.FRAME).map(g => g.d);
     assert.strictEqual(frames[0].cmd, 'SET_ACTIVITY');
     assert.strictEqual(frames[0].args.activity.details, 'En el menú');
-    assert.strictEqual(frames[1].args.activity.details, 'Survival Kopi');
+    assert.strictEqual(frames[1].args.activity.details, 'Survival Onyx');
     assert.strictEqual(frames[0].args.pid, process.pid);
     assert.strictEqual(rpc.user.username, 'tester');
     passed++; console.log('  ✓ estado de Discord (conexión con Discord falso)');
@@ -687,9 +709,9 @@ test('panel: errores legibles', () => {
     // Lista, jugar, latido y fin
     assert.ok((await panel.listInstances(acc)).some(i => i.id === 'ignite-extremo-3'));
     const s = await panel.startPlay(acc, 'ignite-extremo-3');
-    assert.ok(s.ok && s.play && s.beatEvery === 20, 'IGNITE tiene KopiGuard: latidos cada 20 s');
+    assert.ok(s.ok && s.play && s.beatEvery === 20, 'IGNITE tiene OnyxGuard: latidos cada 20 s');
     assert.strictEqual((await panel.beat(acc, s.play)).kick, false);
-    // KopiGuard: el aviso llega al panel (la instancia de ejemplo expulsa con programas de trampas)
+    // OnyxGuard: el aviso llega al panel (la instancia de ejemplo expulsa con programas de trampas)
     const gr = await panel.guardReport(acc, s.play, [{ type: 'mod', severity: 'high', detail: 'Mod añadido: mods/prueba.jar', mods: ['sodium.jar'] }]);
     assert.deepStrictEqual([gr.saved, gr.kick], [1, false]);
     assert.ok((await panel.endPlay(acc, s.play)).ok);
@@ -697,7 +719,7 @@ test('panel: errores legibles', () => {
     assert.strictEqual(locked.code, 'no_access');
     assert.strictEqual(locked.message, 'Ya no tienes acceso a esta instancia');
 
-    // Kopi Skins: la skin de la cuenta no premium se sube una vez y el servidor la puede pedir
+    // Onyx Skins: la skin de la cuenta no premium se sube una vez y el servidor la puede pedir
     const png = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'assets', 'default-skin.png')).toString('base64');
     const key = 'clave-secreta-de-prueba-1234567890';
     assert.ok((await panel.syncSkin(acc, key, { png, variant: 'slim' })).ok);
@@ -706,20 +728,20 @@ test('panel: errores legibles', () => {
     assert.deepStrictEqual([pub.source, pub.variant, pub.signature], ['kopi', 'slim', 'firma-dev']);
     assert.ok((await panel.syncSkin({ ...acc, type: 'msa' }, key, { png, variant: 'slim' })).skipped, 'las premium no suben nada');
 
-    // Capas de Kopi: el Creador la regala en el panel; el launcher la ve, se la pone y el juego la pide
+    // Capas de Onyx: el Creador la regala en el panel; el launcher la ve, se la pone y el juego la pide
     const login = await fetch(`http://localhost:${port}/auth/dev?id=111&name=kew`, { redirect: 'manual' });
     const cookie = login.headers.getSetCookie().find(c => c.startsWith('onyx_s=')).split(';')[0];
     const gift = await fetch(`http://localhost:${port}/api/onyx/capes/kopi`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Probador' }) });
     assert.strictEqual(gift.status, 200);
-    assert.deepStrictEqual(await panel.kopiCapes(acc), { owned: ['kopi'], worn: null });
-    assert.strictEqual((await panel.wearKopiCape(acc, key, 'kopi')).worn, 'kopi');
+    assert.deepStrictEqual(await panel.onyxCapes(acc), { owned: ['kopi'], worn: null });
+    assert.strictEqual((await panel.wearOnyxCape(acc, key, 'kopi')).worn, 'kopi');
     const capeImg = await fetch(`http://localhost:${port}/capes/Probador.png`);
     assert.deepStrictEqual([capeImg.status, capeImg.headers.get('content-type')], [200, 'image/png']);
-    const notMine = await panel.wearKopiCape(acc, key, 'void').catch(e => e);
+    const notMine = await panel.wearOnyxCape(acc, key, 'void').catch(e => e);
     assert.deepStrictEqual([notMine.code, notMine.message], ['not_owned', 'Todavía no tienes esta capa']);
-    const other = await panel.wearKopiCape(acc, 'otra-clave-de-otro-launcher-123456', null).catch(e => e);
+    const other = await panel.wearOnyxCape(acc, 'otra-clave-de-otro-launcher-123456', null).catch(e => e);
     assert.deepStrictEqual([other.code, other.message], ['taken', 'Este nombre lo usa otro jugador']);
-    assert.strictEqual((await panel.wearKopiCape(acc, key, null)).worn, null);
+    assert.strictEqual((await panel.wearOnyxCape(acc, key, null)).worn, null);
     assert.strictEqual((await fetch(`http://localhost:${port}/capes/Probador.png`)).status, 404);
 
     // Si el studio te quita el acceso, desaparece sola de la lista (y al intentar jugar)
@@ -762,12 +784,12 @@ test('panel: errores legibles', () => {
   finally { srv.kill(); }
 })();
 
-// Skins de Kopi: el mod CustomSkinLoader se pone solo según la versión y el loader
+// Skins de Onyx: el mod CustomSkinLoader se pone solo según la versión y el loader
 (async () => {
   try {
     const skinmod = require('../src/main/skinmod');
     const Sync = require('../src/main/sync');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-skins-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-skins-'));
     skinmod.init(tmp);
     let latest = '15.0.0', calls = [], offline = false;
     const fetchJson = async (url) => {
@@ -791,62 +813,62 @@ test('panel: errores legibles', () => {
     fs.writeFileSync(path.join(g, 'CustomSkinLoader', 'CustomSkinLoader.json'), JSON.stringify({ enable: false, enableCape: true, loadlist: [{ name: 'Mojang', type: 'MojangAPI' }, { name: 'ElyBy', type: 'ElyByAPI' }] }));
     const mods = () => fs.readdirSync(path.join(g, 'mods')).sort();
 
-    // Fabric 1.21.1: se baja la versión que toca y se configura Mojang → Kopi → lo demás
+    // Fabric 1.21.1: se baja la versión que toca y se configura Mojang → Onyx → lo demás
     let r = await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps);
     assert.strictEqual(r.status, 'ok');
     assert.strictEqual(r.capes, 'ok');
     // + capas animadas: Cape Provider y Fabric API (la instancia no la traía)
-    assert.deepStrictEqual(mods(), ['kopi-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'kopi-skins-customskinloader-15.0.0-fabric.jar', 'kopi-skins-fabric-api-0.116.7+1.21.1.jar']);
+    assert.deepStrictEqual(mods(), ['onyx-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'onyx-skins-customskinloader-15.0.0-fabric.jar', 'onyx-skins-fabric-api-0.116.7+1.21.1.jar']);
     assert.ok(calls[0].includes('/project/idMHQ4n2/version') && calls[0].includes('1.21.1'));
     const cfg = JSON.parse(fs.readFileSync(path.join(g, 'CustomSkinLoader', 'CustomSkinLoader.json'), 'utf8'));
     assert.strictEqual(cfg.enable, true);
     assert.strictEqual(cfg.enableCape, true, 'respeta los demás ajustes');
-    assert.deepStrictEqual(cfg.loadlist.map(x => x.name), ['GameProfile', 'Kopi', 'Mojang', 'ElyBy']);
+    assert.deepStrictEqual(cfg.loadlist.map(x => x.name), ['GameProfile', 'Onyx', 'Mojang', 'ElyBy']);
     assert.strictEqual(cfg.loadlist[1].type, 'CustomSkinAPI');
     assert.strictEqual(cfg.loadlist[1].root, 'https://panel.onyxclient.site/csl/');
     assert.strictEqual(cfg.loadlist[2].type, 'MojangAPI');
     assert.strictEqual(cfg.enableLocalProfileCache, true);
     assert.strictEqual(cfg.cacheExpiry, 120);
     assert.strictEqual(cfg.forceLoadAllTextures, true);
-    // Cape Provider: la capa de Kopi primero, animada, también para jugadores no premium
+    // Cape Provider: la capa de Onyx primero, animada, también para jugadores no premium
     const capeCfg = () => JSON.parse(fs.readFileSync(path.join(g, 'config', 'cape-provider', 'config.json'), 'utf8'));
     let cc = capeCfg();
-    assert.deepStrictEqual(cc.activeProviderIds, ['kopi', 'minecraftcapes']);
-    assert.deepStrictEqual(cc.remoteCustomProviders[0], { id: 'kopi', name: 'Kopi Client', uriTemplate: 'https://panel.onyxclient.site/capes/$name.png', textureResolverId: 'sprite', homepage: 'https://onyxclient.site' });
+    assert.deepStrictEqual(cc.activeProviderIds, ['onyx', 'minecraftcapes']);
+    assert.deepStrictEqual(cc.remoteCustomProviders[0], { id: 'onyx', name: 'Onyx Client', uriTemplate: 'https://panel.onyxclient.site/capes/$name.png', textureResolverId: 'sprite', homepage: 'https://onyxclient.site' });
     assert.deepStrictEqual([cc.validateProfile, cc.useDefaultProvider, cc.enableElytraTexture, cc.animatedCapesHandling], [false, true, true, 'ON']);
     // respeta lo que el jugador cambió en el mod
-    fs.writeFileSync(path.join(g, 'config', 'cape-provider', 'config.json'), JSON.stringify({ ...cc, activeProviderIds: ['optifine', 'kopi'], remoteCustomProviders: [{ id: 'mio', name: 'Mío', uriTemplate: 'https://x/$id' }], animatedCapesHandling: 'FROZEN' }));
+    fs.writeFileSync(path.join(g, 'config', 'cape-provider', 'config.json'), JSON.stringify({ ...cc, activeProviderIds: ['optifine', 'kopi'], remoteCustomProviders: [{ id: 'kopi', name: 'Kopi Client', uriTemplate: 'https://y/$id' }, { id: 'mio', name: 'Mío', uriTemplate: 'https://x/$id' }], animatedCapesHandling: 'FROZEN' }));
     // la segunda vez se recuerda la versión (sin preguntar a Modrinth)
     await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps);
     assert.strictEqual(calls.length, 3);
     cc = capeCfg();
-    assert.deepStrictEqual(cc.activeProviderIds, ['kopi', 'optifine']);
-    assert.deepStrictEqual(cc.remoteCustomProviders.map(x => x.id), ['kopi', 'mio']);
+    assert.deepStrictEqual(cc.activeProviderIds, ['onyx', 'optifine'], 'el proveedor con el nombre antiguo se cambia por el nuevo');
+    assert.deepStrictEqual(cc.remoteCustomProviders.map(x => x.id), ['onyx', 'mio']);
     assert.strictEqual(cc.animatedCapesHandling, 'FROZEN');
     // sin conexión con Modrinth: se usa lo que se sabía
     offline = true;
     assert.strictEqual((await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps)).status, 'ok');
     offline = false;
     // versión nueva del mod: la vieja se quita
-    fs.unlinkSync(path.join(tmp, 'cache', 'kopi-skins.json')); latest = '15.1.0';
+    fs.unlinkSync(path.join(tmp, 'cache', 'onyx-skins.json')); latest = '15.1.0';
     await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps);
-    assert.deepStrictEqual(mods(), ['kopi-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'kopi-skins-customskinloader-15.1.0-fabric.jar', 'kopi-skins-fabric-api-0.116.7+1.21.1.jar']);
+    assert.deepStrictEqual(mods(), ['onyx-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'onyx-skins-customskinloader-15.1.0-fabric.jar', 'onyx-skins-fabric-api-0.116.7+1.21.1.jar']);
     // la sincronización del studio (modo reset) no los borra
     const p = Sync.plan({ files: [], sync: { mode: 'reset' }, local: [...mods().map(f => 'mods/' + f), 'mods/otro.jar', 'CustomSkinLoader/CustomSkinLoader.json'], state: {} });
     assert.deepStrictEqual(p.remove, ['mods/otro.jar']);
     // si el studio trae Fabric API, se usa la suya (dos copias harían fallar el juego)
     fs.writeFileSync(path.join(g, 'mods', 'fabric-api-0.110.0+1.21.1.jar'), 'jar');
     assert.strictEqual((await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps)).capes, 'ok');
-    assert.deepStrictEqual(mods(), ['fabric-api-0.110.0+1.21.1.jar', 'kopi-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'kopi-skins-customskinloader-15.1.0-fabric.jar']);
+    assert.deepStrictEqual(mods(), ['fabric-api-0.110.0+1.21.1.jar', 'onyx-skins-cape-provider-5.0.0.0-legacy+1.21.1.jar', 'onyx-skins-customskinloader-15.1.0-fabric.jar']);
     // si trae otro mod de capas, no se pone Cape Provider (no pueden ir juntos)
     fs.writeFileSync(path.join(g, 'mods', 'minecraftcapes-12.0.jar'), 'jar');
     assert.strictEqual((await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, panelBase }, deps)).capes, 'conflict');
-    assert.deepStrictEqual(mods(), ['fabric-api-0.110.0+1.21.1.jar', 'kopi-skins-customskinloader-15.1.0-fabric.jar', 'minecraftcapes-12.0.jar']);
+    assert.deepStrictEqual(mods(), ['fabric-api-0.110.0+1.21.1.jar', 'minecraftcapes-12.0.jar', 'onyx-skins-customskinloader-15.1.0-fabric.jar']);
     fs.unlinkSync(path.join(g, 'mods', 'minecraftcapes-12.0.jar')); fs.unlinkSync(path.join(g, 'mods', 'fabric-api-0.110.0+1.21.1.jar'));
     // otra versión sin Cape Provider: solo la capa quieta (CustomSkinLoader)
     r = await skinmod.ensure(g, { mc: '1.20.1', loader: { type: 'fabric' }, panelBase }, deps);
     assert.deepStrictEqual([r.status, r.capes], ['ok', 'unsupported']);
-    assert.deepStrictEqual(mods(), ['kopi-skins-customskinloader-15.1.0-fabric.jar']);
+    assert.deepStrictEqual(mods(), ['onyx-skins-customskinloader-15.1.0-fabric.jar']);
     // Quilt usa el de Fabric (sin capas animadas)
     r = await skinmod.ensure(g, { mc: '1.20.1', loader: { type: 'quilt' }, panelBase }, deps);
     assert.ok(r.file.endsWith('-fabric.jar'));
@@ -866,8 +888,8 @@ test('panel: errores legibles', () => {
     fs.unlinkSync(path.join(g, 'mods', 'CustomSkinLoader_Universal-14.0.jar'));
     offline = true;
     assert.strictEqual((await skinmod.ensure(g, { mc: '1.19.2', loader: { type: 'forge' }, panelBase }, deps)).status, 'error');
-    passed++; console.log('  ✓ skins de Kopi: el mod según versión y loader');
-  } catch (e) { console.error('  ✗ skins de Kopi\n    ' + (e.stack || e.message)); process.exitCode = 1; }
+    passed++; console.log('  ✓ skins de Onyx: el mod según versión y loader');
+  } catch (e) { console.error('  ✗ skins de Onyx\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 })();
 
 // Modo rendimiento: mods de optimización según versión y loader, sin chocar con los del studio
@@ -878,7 +900,7 @@ test('panel: errores legibles', () => {
     delete require.cache[require.resolve('../src/main/skinmod')];
     const skinmod = require('../src/main/skinmod');
     const Sync = require('../src/main/sync');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-perf-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-perf-'));
     perfmode.init(tmp); skinmod.init(tmp);
     const FAPI = 'P7dR8mSH';
     const ver = (v, deps = []) => [{ version_number: v, version_type: 'release', dependencies: deps, files: [{ primary: true, url: `https://cdn.modrinth.com/${v}.jar`, hashes: { sha1: 's' }, size: 3 }] }];
@@ -908,10 +930,10 @@ test('panel: errores legibles', () => {
     r = await perfmode.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true }, deps);
     assert.deepStrictEqual(r.mods, ['Sodium', 'Lithium', 'FerriteCore']);
     assert.strictEqual(r.needsFabricApi, true);
-    assert.deepStrictEqual(mods(), ['kopi-perf-ferrite-core-ferritecore-7.0.2-fabric.jar', 'kopi-perf-lithium-lithium-0.15.0.jar', 'kopi-perf-sodium-sodium-0.6.13.jar']);
+    assert.deepStrictEqual(mods(), ['onyx-perf-ferrite-core-ferritecore-7.0.2-fabric.jar', 'onyx-perf-lithium-lithium-0.15.0.jar', 'onyx-perf-sodium-sodium-0.6.13.jar']);
     // Fabric API: una sola copia, la pone skinmod aunque las skins estén apagadas
     let s = await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: false, panelBase: 'https://p', needFabricApi: r.needsFabricApi }, deps);
-    assert.strictEqual(s.fabricApi, 'kopi-skins-fabric-api-fabric-api-0.116.7.jar');
+    assert.strictEqual(s.fabricApi, 'onyx-skins-fabric-api-fabric-api-0.116.7.jar');
     assert.ok(mods().includes(s.fabricApi));
     // con skins y capas a la vez: sigue habiendo una sola Fabric API
     s = await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true, panelBase: 'https://p', needFabricApi: true }, deps);
@@ -925,7 +947,7 @@ test('panel: errores legibles', () => {
     r = await perfmode.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true }, deps);
     assert.deepStrictEqual(r.mods, ['Lithium']);
     assert.strictEqual(r.needsFabricApi, false);
-    assert.ok(!mods().some(f => f.startsWith('kopi-perf-sodium') || f.startsWith('kopi-perf-ferrite')));
+    assert.ok(!mods().some(f => f.startsWith('onyx-perf-sodium') || f.startsWith('onyx-perf-ferrite')));
     fs.unlinkSync(path.join(g, 'mods', 'sodium-fabric-0.6.5+mc1.21.1.jar')); fs.unlinkSync(path.join(g, 'mods', 'ferritecore-7.0.0-fabric.jar'));
     fs.writeFileSync(path.join(g, 'mods', 'OptiFabric-1.14.3.jar'), 'jar');
     r = await perfmode.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true }, deps);
@@ -934,11 +956,11 @@ test('panel: errores legibles', () => {
     // si al final no hubiera Fabric API, se quitan los que la necesitan (Sodium) y se quedan los demás
     await perfmode.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true }, deps);
     await perfmode.dropNeedingFabricApi(g, { mc: '1.21.1', loader: { type: 'fabric' } }, deps);
-    assert.ok(!mods().some(f => f.startsWith('kopi-perf-sodium')));
-    assert.ok(mods().some(f => f.startsWith('kopi-perf-lithium')));
+    assert.ok(!mods().some(f => f.startsWith('onyx-perf-sodium')));
+    assert.ok(mods().some(f => f.startsWith('onyx-perf-lithium')));
     // apagarlo quita todos los suyos; y Fabric API se va si ya nadie la necesita
     await perfmode.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: false }, deps);
-    assert.ok(!mods().some(f => f.startsWith('kopi-perf-')));
+    assert.ok(!mods().some(f => f.startsWith('onyx-perf-')));
     s = await skinmod.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: false, panelBase: 'https://p', needFabricApi: false }, deps);
     assert.strictEqual(s.fabricApi, null);
     assert.ok(!mods().some(f => /fabric-api/.test(f)));
@@ -949,7 +971,7 @@ test('panel: errores legibles', () => {
     assert.strictEqual(r.needsFabricApi, false);
     r = await perfmode.ensure(gf, { mc: '1.20.1', loader: { type: 'vanilla' }, enabled: true }, deps);
     assert.strictEqual(r.status, 'off');
-    assert.ok(!fs.readdirSync(path.join(gf, 'mods')).some(f => f.startsWith('kopi-perf-')));
+    assert.ok(!fs.readdirSync(path.join(gf, 'mods')).some(f => f.startsWith('onyx-perf-')));
     // sin conexión con Modrinth: se juega igual (sin esos mods)
     const gx = path.join(tmp, 'instances', 'sinred');
     r = await perfmode.ensure(gx, { mc: '1.0.1', loader: { type: 'fabric' }, enabled: true }, { fetchJson: async () => { throw new Error('sin conexión'); }, downloadFile });
@@ -965,16 +987,16 @@ test('panel: errores legibles', () => {
     // copia propia (la prueba launcher ↔ panel corre a la vez y prepara su propia caja fuerte)
     delete require.cache[require.resolve('../src/main/vault')];
     const vault = require('../src/main/vault');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-vault-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-vault-'));
     // «llave del sistema» de prueba (en el launcher la pone safeStorage de Windows/macOS)
     const prot = { protect: (k) => Buffer.from('P' + k.toString('hex')), unprotect: (b) => Buffer.from(b.toString().slice(1), 'hex') };
     vault.init(tmp, { protector: prot });
     const g = path.join(tmp, 'instances', 'evento');
     const put = (rel, buf) => { fs.mkdirSync(path.dirname(path.join(g, rel)), { recursive: true }); fs.writeFileSync(path.join(g, rel), buf); };
     const big = crypto.randomBytes(5 * 1024 * 1024 + 7); // un mod grande (5 MB)
-    const small = Buffer.from('PK\u0003\u0004 mod secreto de Kopi Studio');
+    const small = Buffer.from('PK\u0003\u0004 mod secreto de Onyx Studios');
     put('mods/secreto.jar', big); put('mods/libs/otro.jar', small);
-    put('mods/kopi-skins-customskinloader-15.jar', 'publico'); put('config/ajuste.txt', 'cfg');
+    put('mods/onyx-skins-customskinloader-15.jar', 'publico'); put('config/ajuste.txt', 'cfg');
     const old = new Date(Date.now() - 864e5); fs.utimesSync(path.join(g, 'mods/secreto.jar'), old, old);
     const mtime = fs.statSync(path.join(g, 'mods/secreto.jar')).mtimeMs;
     const exists = (rel) => fs.existsSync(path.join(g, rel));
@@ -984,7 +1006,7 @@ test('panel: errores legibles', () => {
     let r = await vault.seal('evento', g);
     assert.deepStrictEqual([r.sealed, r.removed], [2, 2]);
     assert.ok(!exists('mods/secreto.jar') && !exists('mods/libs/otro.jar'), 'sin mods en la carpeta');
-    assert.ok(exists('mods/kopi-skins-customskinloader-15.jar') && exists('config/ajuste.txt'), 'lo público y las configs se quedan');
+    assert.ok(exists('mods/onyx-skins-customskinloader-15.jar') && exists('config/ajuste.txt'), 'lo público y las configs se quedan');
     // en la caja fuerte no hay nada útil: nombres al azar y contenido cifrado
     const blobs = fs.readdirSync(vdir).filter(f => f !== 'index.kv' && f.endsWith('.kv'));
     assert.strictEqual(blobs.length, 2);
@@ -1032,7 +1054,7 @@ test('panel: errores legibles', () => {
     const g2 = path.join(tmp, 'instances', 'fabric');
     const put2 = (rel, buf) => { fs.mkdirSync(path.dirname(path.join(g2, rel)), { recursive: true }); fs.writeFileSync(path.join(g2, rel), buf); };
     put2('mods/sodium-fabric.jar', big); put2('mods/mi-mod-secreto.jar', small); put2('mods/1.21.1/viejo.jar', 'sub');
-    put2('mods/kopi-skins-customskinloader-15.jar', 'publico');
+    put2('mods/onyx-skins-customskinloader-15.jar', 'publico');
     await vault.seal('fabric', g2);
     const live = await vault.stage('fabric');
     assert.ok(live && live.startsWith(os.tmpdir()) && /[0-9a-f]{16}$/.test(live), 'carpeta temporal con nombre al azar');
@@ -1041,7 +1063,7 @@ test('panel: errores legibles', () => {
     assert.deepStrictEqual(staged.sort(), ['mi-mod-secreto.jar', 'sodium-fabric.jar'], 'cada mod con su nombre original (hay mods que lo comprueban)');
     const contents = staged.map(f => fs.readFileSync(path.join(live, f)));
     assert.ok(contents.some(b => b.equals(big)) && contents.some(b => b.equals(small)), 'idénticos');
-    assert.deepStrictEqual(fs.readdirSync(path.join(g2, 'mods')).filter(f => f.endsWith('.jar')), ['kopi-skins-customskinloader-15.jar'], 'en mods/ solo lo público');
+    assert.deepStrictEqual(fs.readdirSync(path.join(g2, 'mods')).filter(f => f.endsWith('.jar')), ['onyx-skins-customskinloader-15.jar'], 'en mods/ solo lo público');
     // cerrar el juego: la carpeta temporal desaparece y todo sigue guardado
     await vault.seal('fabric', g2);
     assert.ok(!fs.existsSync(live), 'la carpeta temporal se borra');
@@ -1058,7 +1080,7 @@ test('panel: errores legibles', () => {
       const b2 = fs.readFileSync(path.join(vf, one2)); b2[30] ^= 1; fs.writeFileSync(path.join(vf, one2), b2);
     }
     assert.strictEqual(await vault.stage('fabric'), null);
-    assert.ok(!fs.readdirSync(os.tmpdir()).some(d => /^[0-9a-f]{16}$/.test(d) && fs.existsSync(path.join(os.tmpdir(), d)) && fs.readdirSync(path.join(os.tmpdir(), d)).some(f => f.endsWith('.kopi-tmp'))), 'sin restos');
+    assert.ok(!fs.readdirSync(os.tmpdir()).some(d => /^[0-9a-f]{16}$/.test(d) && fs.existsSync(path.join(os.tmpdir(), d)) && fs.readdirSync(path.join(os.tmpdir(), d)).some(f => f.endsWith('.onyx-tmp'))), 'sin restos');
     // borrar la instancia borra su caja fuerte (y su carpeta temporal)
     const live3 = await vault.stage('evento');
     vault.drop('fabric');
@@ -1074,17 +1096,17 @@ test('panel: errores legibles', () => {
   } catch (e) { console.error('  ✗ mods bajo llave\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 })();
 
-// KopiGuard: lo que vigila el launcher mientras se juega
+// OnyxGuard: lo que vigila el launcher mientras se juega
 (async () => {
   try {
     const guard = require('../src/main/guard');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-guard-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-guard-'));
     const put = (rel, txt = 'x') => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), txt); };
-    put('mods/sodium.jar'); put('mods/kopi-skins-csl-1.jar'); put('mods/wurst.jar'); put('mods/notas.txt');
+    put('mods/sodium.jar'); put('mods/onyx-skins-csl-1.jar'); put('mods/wurst.jar'); put('mods/notas.txt');
     put('resourcepacks/Faithful.zip'); put('resourcepacks/xray/pack.mcmeta'); put('config/server.toml', 'a=1');
     put('options.txt', 'fov:70');
     const managed = ['mods/sodium.jar', 'resourcepacks/Faithful.zip', 'config/server.toml', 'options.txt'];
-    // al empezar: lo que no es del studio (los mods de Kopi no cuentan)
+    // al empezar: lo que no es del studio (los mods de Onyx no cuentan)
     let f = guard.foreign(tmp, managed);
     assert.deepStrictEqual(f.mods, ['mods/wurst.jar']);
     assert.deepStrictEqual(f.packs, ['resourcepacks/xray']);
@@ -1159,21 +1181,21 @@ test('panel: errores legibles', () => {
     const realCap = require('../src/main/capture');
     realCap.setTarget({ pid: 0, hint: 'ColonizadoSMP S3' });
     const W = (id, name) => ({ id, name });
-    assert.strictEqual(realCap.pick([W('window:1:0', 'Kopi Client'), W('window:2:0', 'Minecraft guía - YouTube — Chrome'), W('window:3:0', 'Minecraft* 1.21.1 - Multijugador (servidor externo)')]).id, 'window:3:0');
+    assert.strictEqual(realCap.pick([W('window:1:0', 'Onyx Client'), W('window:2:0', 'Minecraft guía - YouTube — Chrome'), W('window:3:0', 'Minecraft* 1.21.1 - Multijugador (servidor externo)')]).id, 'window:3:0');
     assert.strictEqual(realCap.pick([W('window:2:0', 'minecraft tips - YouTube - Google Chrome'), W('window:4:0', 'ColonizadoSMP S3 | 1.21.1')]).id, 'window:4:0');
-    assert.strictEqual(realCap.pick([W('window:1:0', 'Kopi Client'), W('window:2:0', 'Discord')]), null);
+    assert.strictEqual(realCap.pick([W('window:1:0', 'Onyx Client'), W('window:2:0', 'Discord')]), null);
     // apagado: no hace nada
     assert.strictEqual(typeof guard.start({ gameDir: tmp, manifest: { guard: null } }).stop, 'function');
     fs.rmSync(tmp, { recursive: true, force: true });
-    passed++; console.log('  ✓ KopiGuard: mods, paquetes, archivos y programas');
-  } catch (e) { console.error('  ✗ KopiGuard\n    ' + (e.stack || e.message)); process.exitCode = 1; }
+    passed++; console.log('  ✓ OnyxGuard: mods, paquetes, archivos y programas');
+  } catch (e) { console.error('  ✗ OnyxGuard\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 })();
 
 // Arreglo de cierres: qué pasó y qué botón ofrecer
 (async () => {
   try {
     const C = require('../src/main/crash');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-crash-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-crash-'));
     const base = { gameDir: tmp, startedAt: Date.now() - 60e3, memoryMb: 4096, totalMemMb: 16384, code: 1 };
     const d = (log, extra) => C.diagnose({ ...base, log, ...extra });
     // Registro en XML de log4j lleno de «Missing sound»: no salen en los detalles; sí el error del final
@@ -1299,7 +1321,7 @@ test('Editor de skins: espejo izquierda ↔ derecha', () => {
     delete require.cache[require.resolve('../src/main/perfmode')];
     const perfmode = require('../src/main/perfmode');
     const friends = require('../src/main/friends');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-friends-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-friends-'));
     perfmode.init(tmp);
     const FAPI = 'P7dR8mSH';
     const ver = (v, deps = []) => [{ version_number: v, version_type: 'release', dependencies: deps, files: [{ primary: true, url: `https://cdn.modrinth.com/${v}.jar`, hashes: { sha1: 's' }, size: 3 }] }];
@@ -1318,9 +1340,9 @@ test('Editor de skins: espejo izquierda ↔ derecha', () => {
 
     let r = await friends.ensure(g, { mc: '1.21.1', loader: { type: 'fabric' }, enabled: true }, deps);
     assert.strictEqual(r.status, 'ok'); assert.strictEqual(r.mod, 'e4all'); assert.ok(r.needsFabricApi, 'e4all necesita Fabric API');
-    assert.deepStrictEqual(mods(), ['kopi-friends-e4all-2.3.0-fabric.jar']);
+    assert.deepStrictEqual(mods(), ['onyx-friends-e4all-2.3.0-fabric.jar']);
     r = await friends.ensure(g, { mc: '1.21.1', loader: { type: 'neoforge' }, enabled: true }, deps);
-    assert.strictEqual(r.mod, 'e4mc', 'sin e4all: e4mc'); assert.deepStrictEqual(mods(), ['kopi-friends-e4mc-6.2.3-neoforge.jar'], 'el viejo se quita');
+    assert.strictEqual(r.mod, 'e4mc', 'sin e4all: e4mc'); assert.deepStrictEqual(mods(), ['onyx-friends-e4mc-6.2.3-neoforge.jar'], 'el viejo se quita');
     r = await friends.ensure(g, { mc: '1.21.1', loader: { type: 'vanilla' }, enabled: true }, deps);
     assert.strictEqual(r.status, 'off'); assert.deepStrictEqual(mods(), [], 'vanilla: nada');
     r = await friends.ensure(g, { mc: '1.0', loader: { type: 'forge' }, enabled: true }, deps);
@@ -1338,7 +1360,7 @@ test('Editor de skins: espejo izquierda ↔ derecha', () => {
     assert.strictEqual(friends.addressIn('[CHAT] Local game hosted on domain abc12.de.e4mc.link (click to copy)'), 'abc12.de.e4mc.link');
     assert.strictEqual(friends.addressIn('Started serving on 51234'), null);
     assert.strictEqual(friends.addressIn('visit e4mc.link for status'), null, 'el dominio solo, sin subdominio, no cuenta');
-    assert.ok(/^kopi-(skins|perf|friends)-/.test('kopi-friends-e4all-2.3.0.jar'));
+    assert.ok(/^onyx-(skins|perf|friends)-/.test('onyx-friends-e4all-2.3.0.jar'));
     console.log('  ✓ jugar con amigos: mod, versión, quitar y dirección');
   } catch (e) { console.error('  ✗ jugar con amigos\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 })();
@@ -1362,7 +1384,7 @@ try {
   const src = fs.readFileSync(path.join(__dirname, '../panel/src/badges.js'), 'utf8');
   const used = [...src.match(/const ICONS = \[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]).concat([...src.matchAll(/icon: '(\w+)'/g)].map(m => m[1]));
   for (const i of used) assert.ok(B.path(i), 'falta el icono ' + i);
-  // los textos de las insignias de Kopi están traducidos
+  // los textos de las insignias de Onyx están traducidos
   const i18n = fs.readFileSync(path.join(__dirname, '../src/renderer/js/i18n.js'), 'utf8');
   for (const m of src.matchAll(/(?:name|desc): '((?:[^'\\]|\\.)*)'/g)) assert.ok(i18n.includes(`['${m[1]}',`), 'sin traducir: ' + m[1]);
   console.log('  ✓ insignias: medallas iguales, bloqueadas, secretas y traducidas');
@@ -1372,15 +1394,15 @@ try {
 (async () => {
   try {
     const same = [['src/renderer/js/badges-ui.js', 'web/assets/badges-ui.js'], ['src/renderer/js/skin3d.js', 'web/assets/skin3d.js'],
-      ['src/renderer/js/capes.js', 'web/assets/kopi-capes.js'], ['src/renderer/vendor/skinview3d.bundle.js', 'web/assets/skinview3d.bundle.js'],
-      ['src/renderer/js/cosmetics.js', 'web/assets/kopi-cosmetics.js'], ['src/renderer/js/cosmetics.js', 'panel/public/js/cosmetics.js']];
+      ['src/renderer/js/capes.js', 'web/assets/onyx-capes.js'], ['src/renderer/vendor/skinview3d.bundle.js', 'web/assets/skinview3d.bundle.js'],
+      ['src/renderer/js/cosmetics.js', 'web/assets/onyx-cosmetics.js'], ['src/renderer/js/cosmetics.js', 'panel/public/js/cosmetics.js']];
     for (const [a, b] of same) assert.ok(fs.readFileSync(path.join(__dirname, '..', a)).equals(fs.readFileSync(path.join(__dirname, '..', b))), `${b} debe ser una copia de ${a}`);
     const src = fs.readFileSync(path.join(__dirname, '../web/worker.js'), 'utf8');
     const mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const page = fs.readFileSync(path.join(__dirname, '../web/u.html'), 'utf8');
     assert.ok(page.includes('<!--META-->') && page.includes('<!--DATA-->'), 'u.html necesita sus marcas');
     const out = mod.inject(page, 'Kew', { name: 'Kew', stats: { hours: 12.4 }, badges: [{}], showcase: [{ name: 'Pionero' }], x: '</script><b>' }, 'https://onyxclient.site');
-    assert.ok(out.includes('<title>Kew · Kopi Client</title>') && out.includes('12 h jugadas · 1 insignias · Pionero'));
+    assert.ok(out.includes('<title>Kew · Onyx Client</title>') && out.includes('12 h jugadas · 1 insignias · Pionero'));
     assert.ok(!out.includes('</script><b>'), 'los datos no pueden cerrar la etiqueta');
     const data = JSON.parse(out.match(/<script id="pdata" type="application\/json">([\s\S]*?)<\/script>/)[1]);
     assert.strictEqual(data.x, '</script><b>');
@@ -1437,8 +1459,8 @@ test('Actualización en Mac: lee latest-mac.yml y elige el zip de cada Mac', () 
   const info = mu.parseYml(fs.readFileSync(path.join(__dirname, 'fixtures', 'latest-mac.yml'), 'utf8'));
   assert.strictEqual(info.version, '1.8.1');
   assert.ok(info.files.length >= 4);
-  assert.strictEqual(mu.pickZip(info.files, 'arm64').url, 'Kopi-Client-1.8.1-arm64.zip');
-  assert.strictEqual(mu.pickZip(info.files, 'x64').url, 'Kopi-Client-1.8.1-x64.zip');
+  assert.strictEqual(mu.pickZip(info.files, 'arm64').url, 'Onyx-Client-1.8.1-arm64.zip');
+  assert.strictEqual(mu.pickZip(info.files, 'x64').url, 'Onyx-Client-1.8.1-x64.zip');
   assert.ok(/^[A-Za-z0-9+/]+=*$/.test(mu.pickZip(info.files, 'arm64').sha512));
   assert.ok(mu.newer('1.8.2', '1.8.1') && mu.newer('1.10.0', '1.9.9') && mu.newer('1.9.0', '1.9.0-beta.2') && mu.newer('1.9.0-beta.3', '1.9.0-beta.2'));
   assert.ok(!mu.newer('1.8.1', '1.8.1') && !mu.newer('1.8.0', '1.8.1') && !mu.newer('1.9.0-beta.1', '1.9.0'));
@@ -1477,7 +1499,7 @@ test('Actualización en Mac: lee latest-mac.yml y elige el zip de cada Mac', () 
   assert.strictEqual(reports.length, 1, 'la misma web y error: un aviso por hora');
   // el propio aviso va directo (sin reintentos ni avisos de sí mismo)
   chromeCalls = nodeCalls = 0;
-  try { await fetch('https://panel.onyxclient.site/api/l/neterr', { method: 'POST', kopiNoReport: true }); } catch { /* */ }
+  try { await fetch('https://panel.onyxclient.site/api/l/neterr', { method: 'POST', onyxNoReport: true }); } catch { /* */ }
   assert.deepStrictEqual([chromeCalls, nodeCalls], [0, 1]);
   net.setReporter(null);
   // 4) Un POST no se repite con el mismo sistema (Chrome y luego Node, nada más)
@@ -1526,42 +1548,42 @@ test('Cámaras: el código de la ventana de captura es válido y mejora la calid
   assert.ok(/K\.rtc|async rtc/.test(PAGE) && /maintain-resolution/.test(PAGE));
 });
 
-test('KopiGuard en Windows: sin borde amarillo al grabar el juego', () => {
+test('OnyxGuard en Windows: sin borde amarillo al grabar el juego', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.js'), 'utf8');
   const head = main.split('\n').slice(0, 12).join('\n'); // tiene que ir antes de que arranque la app
   assert.ok(/appendSwitch\('disable-features', 'AllowWgcWindowCapturer,AllowWgcScreenCapturer'\)/.test(head), 'falta apagar la captura WGC');
   assert.strictEqual((main.match(/appendSwitch\('disable-features'/g) || []).length, 1, 'un segundo disable-features pisaría el primero');
 });
 
-test('Launcher de marca: los textos dicen el nombre de la marca (menos los que hablan de Kopi a propósito)', () => {
+test('Launcher de marca: los textos dicen el nombre de la marca (menos los que hablan de Onyx a propósito)', () => {
   const vm = require('vm');
   const ctx = { window: {}, document: { documentElement: {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'js', 'i18n.js'), 'utf8'), ctx);
   const w = ctx.window;
-  assert.strictEqual(w.t('Jugador de Kopi Client'), 'Jugador de Kopi Client', 'sin marca no cambia nada');
+  assert.strictEqual(w.t('Jugador de Onyx Client'), 'Jugador de Onyx Client', 'sin marca no cambia nada');
   w.I18N.brand('Nova Launcher');
   assert.strictEqual(w.I18N.brandName(), 'Nova');
-  assert.strictEqual(w.t('Jugador de Kopi Client'), 'Jugador de Nova Launcher');
-  assert.strictEqual(w.t('Tus capas de Kopi'), 'Tus capas de Nova');
-  assert.strictEqual(w.t('KopiGuard'), 'NovaGuard');
-  assert.strictEqual(w.t('Este código es de otro studio. Úsalo en Kopi Client.'), 'Este código es de otro studio. Úsalo en Kopi Client.', 'esta habla de Kopi a propósito');
-  assert.strictEqual(w.t('Launcher de {s} · con la tecnología de Kopi Client', { s: 'Nova' }), 'Launcher de Nova · con la tecnología de Kopi Client');
-  assert.ok(!/Kopi/.test(w.t('Jugando a {name}', { name: 'x' })));
+  assert.strictEqual(w.t('Jugador de Onyx Client'), 'Jugador de Nova Launcher');
+  assert.strictEqual(w.t('Tus capas de Onyx'), 'Tus capas de Nova');
+  assert.strictEqual(w.t('OnyxGuard'), 'NovaGuard');
+  assert.strictEqual(w.t('Este código es de otro studio. Úsalo en Onyx Client.'), 'Este código es de otro studio. Úsalo en Onyx Client.', 'esta habla de Onyx a propósito');
+  assert.strictEqual(w.t('Launcher de {s} · con la tecnología de Onyx Client', { s: 'Nova' }), 'Launcher de Nova · con la tecnología de Onyx Client');
+  assert.ok(!/Onyx/.test(w.t('Jugando a {name}', { name: 'x' })));
   // el nombre de un studio que viene en los datos no se toca
   w.I18N.set('en');
-  assert.ok(w.t('Jugador de Kopi Client').includes('Nova Launcher'));
+  assert.ok(w.t('Jugador de Onyx Client').includes('Nova Launcher'));
 });
 
 test('Inicio de sesión de Microsoft: la página dice el nombre del launcher', () => {
   const ms = require('../src/main/auth/microsoft');
-  assert.ok(/Kopi Client/.test(ms.resultPage(true, 'es')) && !/Nova/.test(ms.resultPage(true, 'es')));
+  assert.ok(/Onyx Client/.test(ms.resultPage(true, 'es')) && !/Nova/.test(ms.resultPage(true, 'es')));
   const cfg = require('../src/main/config');
   const saved = cfg.brand;
   cfg.brand = { name: 'Nova Launcher', accent: '#ffffff' };
   try {
     const html = ms.resultPage(true, 'es');
-    assert.ok(/Nova Launcher/.test(html) && !/Kopi/.test(html), 'sin Kopi');
+    assert.ok(/Nova Launcher/.test(html) && !/Onyx/.test(html), 'sin Onyx');
     assert.ok(/color:#15111b;background:#ffffff/.test(html), 'texto oscuro sobre blanco');
   } finally { cfg.brand = saved; }
 });

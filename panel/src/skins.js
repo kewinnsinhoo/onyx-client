@@ -1,10 +1,10 @@
-// Skins en los servidores (plugin/mod «Kopi Skins»).
+// Skins en los servidores (plugin/mod «Onyx Skins»).
 //
 // Los servidores en modo offline no hablan con Mojang, así que todos salen con Steve/Alex.
 // El plugin del servidor pregunta aquí por cada jugador que entra:
 //   GET /api/public/skin/<nombre>  →  { value, signature }  (la propiedad «textures» firmada)
 // - Si el nombre es de una cuenta premium: su skin real, pedida a Mojang (ya viene firmada).
-// - Si no: la skin que el jugador eligió en Kopi Client. El launcher la sube con
+// - Si no: la skin que el jugador eligió en Onyx Client. El launcher la sube con
 //   POST /api/l/skin y aquí se convierte una sola vez con MineSkin (Minecraft solo enseña
 //   skins guardadas y firmadas por Mojang).
 // Una cuenta no premium solo puede cambiar su skin desde el launcher que la subió la primera vez
@@ -17,7 +17,7 @@ const PREMIUM_TTL = 3 * 3600e3;      // cuánto se guarda la skin de un premium 
 const NOT_PREMIUM_TTL = 6 * 3600e3;  // cuánto se recuerda que un nombre NO es premium
 const MAX_PNG = 48 * 1024;
 const CORS = { 'Access-Control-Allow-Origin': '*' };
-const UA = { 'User-Agent': 'KopiPanel/1.0 (+https://panel.onyxclient.site)' };
+const UA = { 'User-Agent': 'OnyxPanel/1.0 (+https://panel.onyxclient.site)' };
 
 const b64ToBytes = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const hex = (bytes) => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -34,7 +34,7 @@ export function skinSize(bytes) {
 
 // ---------------------------------------------------------------- premium (Mojang)
 // Mojang suele bloquear o limitar las peticiones que salen de Cloudflare, así que se prueba por varios caminos:
-//  1) el UUID verificado del jugador si alguna vez entró con Kopi (tabla player_tokens)
+//  1) el UUID verificado del jugador si alguna vez entró con Onyx (tabla player_tokens)
 //  2) las búsquedas de Mojang por nombre (api.minecraftservices.com y api.mojang.com)
 //  3) Ashcon (servicio público que guarda los perfiles de Mojang), como último recurso
 // La skin firmada se pide a sessionserver con el UUID; si falla, también a Ashcon.
@@ -54,7 +54,7 @@ const cleanUuid = (u) => String(u || '').replace(/-/g, '').toLowerCase();
 async function lookupPremium(env, name, trace) {
   const f = env.MOJANG_FETCH || fetch;
   let uuid = null, realName = name, notFound = 0, ashcon = null;
-  // 1) ¿Entró alguna vez con Kopi como premium verificado?
+  // 1) ¿Entró alguna vez con Onyx como premium verificado?
   const known = await env.DB.prepare('SELECT uuid, player_name FROM player_tokens WHERE player_key = ? AND verified = 1 AND uuid IS NOT NULL ORDER BY created_at DESC LIMIT 1').bind(playerKey(name)).first();
   if (known) { uuid = cleanUuid(known.uuid); realName = known.player_name; trace.push(['kopi', 'uuid']); }
   // 2) Mojang por nombre
@@ -108,7 +108,7 @@ async function mineskin(env, bytes, variant, name) {
   form.append('file', new Blob([bytes], { type: 'image/png' }), 'skin.png');
   form.append('variant', variant === 'slim' ? 'slim' : 'classic');
   form.append('visibility', 'unlisted');
-  form.append('name', `kopi-${name}`.slice(0, 20));
+  form.append('name', `onyx-${name}`.slice(0, 20));
   const headers = { ...UA };
   if (env.MINESKIN_API_KEY) headers.Authorization = `Bearer ${env.MINESKIN_API_KEY}`;
   const r = await (env.MINESKIN_FETCH || fetch)('https://api.mineskin.org/v2/generate', { method: 'POST', headers, body: form });
@@ -179,9 +179,9 @@ export async function publicSkin(env, name, debug = false) {
 
 // ---------------------------------------------------------------- mod del launcher (CustomSkinLoader, «CustomSkinAPI»)
 //   GET /csl/<nombre>.json      → { username, skins: { default|slim: <hash> }, cape: <hash> }
-//                                  (404 si no tiene ni skin ni capa de Kopi)
-//   GET /csl/textures/<hash>    → la imagen PNG (skin, o la capa de Kopi quieta)
-// El mod pide primero a Mojang (premium) desde el PC del jugador y después aquí (skins de Kopi).
+//                                  (404 si no tiene ni skin ni capa de Onyx)
+//   GET /csl/textures/<hash>    → la imagen PNG (skin, o la capa de Onyx quieta)
+// El mod pide primero a Mojang (premium) desde el PC del jugador y después aquí (skins de Onyx).
 export async function cslApi(env, path) {
   const cache = { ...CORS, 'Cache-Control': 'public, max-age=60' };
   const tex = path.match(/^textures\/([0-9a-f]{64})$/);

@@ -9,7 +9,7 @@ import { wornLook } from './looks.js';
 import { urlOf } from './streams.js';
 import '../public/js/cape-art.js';
 
-const ART = globalThis.KopiCapeArt;
+const ART = globalThis.OnyxCapeArt;
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 const webUrl = (env, name) => `${(env.WEB_URL || 'https://onyxclient.site').replace(/\/$/, '')}/u/${encodeURIComponent(name)}`;
 
@@ -25,7 +25,7 @@ export async function launcherPublic(env, P, m, req) {
   return json({ public: !!(row && row.public), url: webUrl(env, P.name) });
 }
 
-// La textura de la skin (premium o de Kopi) → { url, slim } para pedirla después a /skin.png
+// La textura de la skin (premium o de Onyx) → { url, slim } para pedirla después a /skin.png
 function skinFrom(r) {
   if (!r || r.error) return null;
   try {

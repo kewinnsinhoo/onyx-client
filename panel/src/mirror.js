@@ -28,7 +28,7 @@ export async function mirror(req, ctx, rest) {
   if (cache) { const hit = await cache.match(ck); if (hit) return hit; }
 
   let up;
-  try { up = await fetch(base + path, { headers: { 'User-Agent': 'KopiPanel/1.0 (mirror)' } }); }
+  try { up = await fetch(base + path, { headers: { 'User-Agent': 'OnyxPanel/1.0 (mirror)' } }); }
   catch { return new Response('La web original no contesta', { status: 502 }); }
   if (!up.ok) return new Response('No disponible', { status: up.status === 404 || up.status === 400 ? up.status : 502 });
   const body = await up.arrayBuffer();

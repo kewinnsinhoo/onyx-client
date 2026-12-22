@@ -1,4 +1,4 @@
-// Capas de Kopi dentro del juego.
+// Capas de Onyx dentro del juego.
 //
 // Qué capas tiene cada jugador (cape_owned) y cuál lleva puesta (cape_worn). De momento solo el Creador
 // las regala desde el panel; el jugador elige cuál ponerse desde el launcher.
@@ -14,7 +14,7 @@ import { json, fail, now, sha256, playerKey, NAME_RE, readJson, str } from './ut
 import { encodePng } from './png.js';
 import { audit } from './onyx.js';
 
-const ART = globalThis.KopiCapeArt;
+const ART = globalThis.OnyxCapeArt;
 export const CAPE_IDS = ART.CAPES.map(c => c.id);
 const TEX_W = 64, TEX_H = 32;
 const SPRITE_FPS = 10; // Cape Provider pasa un fotograma cada 100 ms

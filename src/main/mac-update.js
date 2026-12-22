@@ -64,7 +64,7 @@ async function check({ send, log }) {
   log.info(`[updater mac] ${app.getVersion()} → ${info.version}: ${file.url}`);
   send('updater:event', { type: 'available', version: info.version });
 
-  const zip = path.join(app.getPath('temp'), `kopi-update-${info.version}-${process.arch}.zip`);
+  const zip = path.join(app.getPath('temp'), `onyx-update-${info.version}-${process.arch}.zip`);
   const res = await net.fetch(/^https?:/.test(file.url) ? file.url : `${feed}/${encodeURIComponent(file.url)}`);
   if (!res.ok || !res.body) throw new Error(`Descarga: HTTP ${res.status}`);
   const total = Number(res.headers.get('content-length')) || file.size || 0;
@@ -92,13 +92,13 @@ const run = (cmd, args) => new Promise((ok, ko) => execFile(cmd, args, { timeout
 async function install({ log }) {
   const { app } = electron();
   if (!pending) return { ok: false, reason: 'none' };
-  // La app que está abierta: …/Kopi Client.app/Contents/MacOS/Kopi Client
+  // La app que está abierta: …/Onyx Client.app/Contents/MacOS/Onyx Client
   const appPath = path.resolve(process.execPath, '..', '..', '..');
   if (!/\.app$/i.test(appPath)) return { ok: false, reason: 'path' };
   if (appPath.startsWith('/Volumes/') || /AppTranslocation/.test(appPath)) return { ok: false, reason: 'dmg' }; // abierta desde el .dmg o desde Descargas sin mover
   try { fs.accessSync(path.dirname(appPath), fs.constants.W_OK); fs.accessSync(appPath, fs.constants.W_OK); } catch { return { ok: false, reason: 'perm' }; }
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kopi-update-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-update-'));
   try { await run('/usr/bin/ditto', ['-x', '-k', pending.zip, dir]); } catch (e) { log.warn('[updater mac] ditto: ' + e.message); return { ok: false, reason: 'unzip' }; }
   const newApp = fs.readdirSync(dir).find(f => /\.app$/i.test(f));
   if (!newApp) return { ok: false, reason: 'unzip' };
@@ -106,16 +106,18 @@ async function install({ log }) {
   const script = path.join(dir, 'install.sh');
   fs.writeFileSync(script, `#!/bin/bash
 # Espera a que se cierre el launcher, cambia la app y la vuelve a abrir
-PID="$1"; OLD="$2"; NEW="$3"; ZIP="$4"
+PID="$1"; OLD="$2"; NEW="$3"; ZIP="$4"; DEST="$5"
 for i in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
-if mv "$OLD" "$OLD.kopi-old" 2>/dev/null; then
-  if mv "$NEW" "$OLD"; then rm -rf "$OLD.kopi-old"; rm -f "$ZIP"; else mv "$OLD.kopi-old" "$OLD"; fi
+if mv "$OLD" "$OLD.onyx-old" 2>/dev/null; then
+  if mv "$NEW" "$OLD"; then rm -rf "$OLD.onyx-old"; rm -f "$ZIP"; else mv "$OLD.onyx-old" "$OLD"; fi
 fi
+# La app todavía se llama como antes: pasa a llamarse como la nueva
+if [ "$(basename "$OLD")" = "Kopi Client.app" ] && [ ! -e "$DEST" ] && mv "$OLD" "$DEST"; then OLD="$DEST"; fi
 xattr -dr com.apple.quarantine "$OLD" 2>/dev/null
 open "$OLD"
 `, { mode: 0o755 });
   log.info(`[updater mac] Instalando ${pending.version} en ${appPath}`);
-  spawn('/bin/bash', [script, String(process.pid), appPath, path.join(dir, newApp), pending.zip], { detached: true, stdio: 'ignore' }).unref();
+  spawn('/bin/bash', [script, String(process.pid), appPath, path.join(dir, newApp), pending.zip, path.join(path.dirname(appPath), newApp)], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => app.exit(0), 300);
   return { ok: true };
 }

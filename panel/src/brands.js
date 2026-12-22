@@ -14,13 +14,13 @@ export function cleanBrand(b, cur = {}) {
   if ('icon' in b) d.icon = cleanUrl(b.icon);
   if ('logo' in b) d.logo = cleanUrl(b.logo);
   if ('background' in b) d.background = cleanUrl(b.background);
-  if ('accent' in b) d.accent = color(b.accent, '#f58ee0');
+  if ('accent' in b) d.accent = color(b.accent, '#ff4b57');
   if ('accent2' in b) d.accent2 = color(b.accent2, null);
   if ('tagline' in b) d.tagline = str(b.tagline, 120).trim();
   if ('discord' in b) d.discord = httpsOnly(b.discord);
   if ('web' in b) d.web = httpsOnly(b.web);
   if ('store' in b) d.store = httpsOnly(b.store);
-  // Aplicación de Discord propia: así Discord pone «Jugando <tu launcher>» en vez de «Jugando Kopi Client»
+  // Aplicación de Discord propia: así Discord pone «Jugando <tu launcher>» en vez de «Jugando Onyx Client»
   if ('discordClientId' in b) { const v = String(b.discordClientId || '').trim(); d.discordClientId = /^\d{15,22}$/.test(v) ? v : null; }
   if ('onlyStudio' in b) d.onlyStudio = b.onlyStudio !== false;
   return d;
@@ -33,7 +33,7 @@ function publicBrand(row, studio, origin) {
   return {
     id: row.id, name: row.name, studio: row.studio_id, studioName: studio ? studio.name : null,
     icon: abs(d.icon), logo: abs(d.logo), background: abs(d.background),
-    accent: d.accent || '#f58ee0', accent2: d.accent2 || null, tagline: d.tagline || '',
+    accent: d.accent || '#ff4b57', accent2: d.accent2 || null, tagline: d.tagline || '',
     discord: d.discord || null, web: d.web || null, store: d.store || null, onlyStudio: d.onlyStudio !== false,
     discordClientId: d.discordClientId || null,
     version: row.built_version || null
@@ -119,12 +119,12 @@ export async function studioBrandApi(c, sub, m) {
     return json(out);
   }
   c.need('admin');
-  if (!allowed) fail(403, 'brand_off', 'Tu studio todavía no tiene launcher propio. Pídeselo a Kopi Studio.');
+  if (!allowed) fail(403, 'brand_off', 'Tu studio todavía no tiene launcher propio. Pídeselo a Onyx Studios.');
   if (!sub && m === 'PUT') {
     const b = await readJson(c.req);
-    const d = cleanBrand(b, row ? JSON.parse(row.data) : { accent: '#f58ee0', onlyStudio: true });
+    const d = cleanBrand(b, row ? JSON.parse(row.data) : { accent: '#ff4b57', onlyStudio: true });
     if (!d.name || d.name.length < 2) fail(400, 'name', 'Ponle nombre a tu launcher');
-    if (/kopi|onyx/i.test(d.name) && !c.isCreator) fail(400, 'name', 'El nombre no puede llevar «Kopi»');
+    if (/onyx|kopi/i.test(d.name) && !c.isCreator) fail(400, 'name', 'El nombre no puede llevar «Onyx»');
     const t = now();
     if (row) {
       await env.DB.prepare('UPDATE brands SET name = ?, data = ?, updated_at = ? WHERE id = ?').bind(d.name, JSON.stringify(d), t, row.id).run();
@@ -142,7 +142,7 @@ export async function studioBrandApi(c, sub, m) {
   if (sub === 'build' && m === 'POST') {
     if (!allowed) fail(403, 'brand_off', 'Este studio no tiene launcher propio');
     if (!row) fail(400, 'brand', 'Primero guarda tu launcher');
-    // El creador de Kopi puede compilar en cualquier studio: se le activa el launcher propio a ese studio, porque
+    // El creador de Onyx puede compilar en cualquier studio: se le activa el launcher propio a ese studio, porque
     // la fábrica (GitHub) y la página de descargas solo aceptan studios con el launcher propio activado
     if (!studio.brand_allowed) await env.DB.prepare('UPDATE studios SET brand_allowed = 1 WHERE id = ?').bind(studio.id).run();
     const d = JSON.parse(row.data);

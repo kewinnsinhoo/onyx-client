@@ -20,7 +20,7 @@
   const KIND = { cape: 'Capa', frame: 'Marco', bg: 'Fondo' };
   const prizeName = (p) => {
     if (!p) return '';
-    const it = p.kind === 'cape' ? KopiCapes.get(p.id) : p.kind === 'frame' ? KopiCosmetics.getFrame(p.id) : KopiCosmetics.getBg(p.id);
+    const it = p.kind === 'cape' ? OnyxCapes.get(p.id) : p.kind === 'frame' ? OnyxCosmetics.getFrame(p.id) : OnyxCosmetics.getBg(p.id);
     return it ? t(it.name) : p.id;
   };
 
@@ -123,8 +123,8 @@
         m.classList.add('sp-prize', 'r-' + r.tier);
         const show = !p ? `<div class="sp-none">${icon('refresh')}</div>`
           : p.kind === 'cape' ? '<div class="sp-cape"><canvas id="sp-cv"></canvas></div>'
-            : p.kind === 'frame' ? `<div class="sp-frame">${KopiCosmetics.wrap(Skin3D.head(App.skinOf(S.account), 104, 0), p.id, 104)}</div>`
-              : `<div class="sp-bgcard">${KopiCosmetics.bgLayer(p.id)}${Skin3D.head(App.skinOf(S.account), 54, 0)}<b>${esc(S.account ? S.account.name : '')}</b></div>`;
+            : p.kind === 'frame' ? `<div class="sp-frame">${OnyxCosmetics.wrap(Skin3D.head(App.skinOf(S.account), 104, 0), p.id, 104)}</div>`
+              : `<div class="sp-bgcard">${OnyxCosmetics.bgLayer(p.id)}${Skin3D.head(App.skinOf(S.account), 54, 0)}<b>${esc(S.account ? S.account.name : '')}</b></div>`;
         m.innerHTML = html`<div class="sp-rays" style="--a:${L.a}"></div>
           <div class="sp-pbody">
             <span class="sp-tier" style="--a:${L.a};--b:${L.b}">${t(p ? L.label : '¡Casi!')}</span>
@@ -133,13 +133,13 @@
             <p>${p ? t('Ya es tuyo. Póntelo cuando quieras.') : t('Esta vez no ha tocado nada. Vuelve mañana para otra tirada.')}</p>
             <div class="sp-acts">${p ? `<button class="btn btn-primary" id="sp-wear">${icon('check')}${t('Ponérmelo')}</button>` : ''}<button class="btn btn-ghost" id="sp-ok">${t(p ? 'Luego' : 'Vale')}</button></div>
           </div>`;
-        if (p && p.kind === 'cape') KopiCapes.mount(m.querySelector('#sp-cv'), KopiCapes.get(p.id));
+        if (p && p.kind === 'cape') OnyxCapes.mount(m.querySelector('#sp-cv'), OnyxCapes.get(p.id));
         m.querySelector('#sp-ok').onclick = close;
         const wear = m.querySelector('#sp-wear');
         if (wear) wear.onclick = async () => {
           UI.busy(wear, true);
           try {
-            if (p.kind === 'cape') await onyx.capes.kopiWear(p.id);
+            if (p.kind === 'cape') await onyx.capes.wear(p.id);
             else { const w = await onyx.looks.wear({ [p.kind]: p.id }); if (w && w.worn) S.look = { ...S.look, worn: w.worn }; App.renderChrome(); }
             toast(t('¡Puesto!'), 'success'); close();
           } catch (e) { toast(t(e.message, e.vars), 'error'); UI.busy(wear, false); }
