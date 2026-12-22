@@ -20,7 +20,8 @@ const instances = require('./instances');
 const panel = require('./panel');
 // Launchers de marca: cada recompilación lleva versión propia (Onyx 1.8.8 → 1.8.8037) para que llegue como
 // actualización; al jugador se le enseña la de Onyx («1.8.8»), que es la de las novedades
-const shownVersion = () => { const v = app.getVersion(); const m = /^(\d+)\.(\d+)\.(\d{4,})$/.exec(v); return m ? `${m[1]}.${m[2]}.${Math.floor(Number(m[3]) / 1000)}` : v; };
+// (con la X.Y.0 el número queda corto: 1.9.0 → 1.9.31, y también es la 1.9.0)
+const shownVersion = () => { const v = app.getVersion(); const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v); return m && config.brand ? `${m[1]}.${m[2]}.${Math.floor(Number(m[3]) / 1000)}` : v; };
 const referrals = require('./referrals');
 const report = require('./report');
 

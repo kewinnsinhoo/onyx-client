@@ -64,6 +64,15 @@ test('de Kopi a Onyx: mods con el nombre nuevo y ni un «Kopi» en los textos', 
   }
 });
 
+test('versión que se enseña en los launchers de marca', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.js'), 'utf8').match(/const shownVersion = .*/)[0];
+  const shown = (v, brand) => new Function('app', 'config', src + '; return shownVersion();')({ getVersion: () => v }, { brand });
+  assert.deepStrictEqual(['1.8.28030', '1.9.31', '1.9.1032', '2.0.7'].map(v => shown(v, {})), ['1.8.28', '1.9.0', '1.9.1', '2.0.0']);
+  assert.strictEqual(shown('1.9.0', null), '1.9.0'); assert.strictEqual(shown('1.8.28', null), '1.8.28');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'panel', 'public', 'views', 'launchers.js'), 'utf8').match(/const onyxVer = (.*);/)[1];
+  assert.deepStrictEqual(['1.8.28030', '1.9.31', '1.7.9'].map(eval(page)), ['1.8.28', '1.9.0', '1.7.9']);
+});
+
 test('reglas de Mojang (os / features)', () => {
   const win = { os: 'windows', arch: 'x64', release: '10.0' };
   const mac = { os: 'osx', arch: 'arm64', release: '23.0' };

@@ -466,7 +466,7 @@
     if (!cur || !window.CHANGELOG) return;
     // Primera vez que se abre (recién instalado): nada que enseñar
     if (!seen && !S.settings.onboarded) { await saveSettings({ lastSeenVersion: cur }).catch(() => {}); return; }
-    if (seen && vcmp(cur, seen) <= 0) return;
+    if (seen && vcmp(cur, seen) <= 0) { if (vcmp(cur, seen) < 0) await saveSettings({ lastSeenVersion: cur }).catch(() => {}); return; } // si se guardó una más alta, se corrige
     // Venía de una versión sin este aviso: solo lo de esta versión
     const list = changesFor().filter(e => e.items.length && vcmp(e.v, cur) <= 0 && (seen ? vcmp(e.v, seen) > 0 : vcmp(e.v, cur) === 0)).slice(0, 4);
     await saveSettings({ lastSeenVersion: cur }).catch(() => {});

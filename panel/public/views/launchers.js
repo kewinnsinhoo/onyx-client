@@ -1,6 +1,6 @@
 // Launchers: Onyx Client oficial + el launcher propio del studio (marca), con vista previa y fabricación.
 // Versión de Onyx de un launcher de marca (1.8.8037 → 1.8.8: cada recompilación lleva su número)
-const onyxVer = (v) => { const m = /^(\d+)\.(\d+)\.(\d{4,})$/.exec(String(v || '')); return m ? `${m[1]}.${m[2]}.${Math.floor(Number(m[3]) / 1000)}` : v; };
+const onyxVer = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v || '')); return m && (Number(m[3]) > 999 || Number(m[1]) > 1 || Number(m[2]) > 8) ? `${m[1]}.${m[2]}.${Math.floor(Number(m[3]) / 1000)}` : v; };
 (function () {
   const V = window.Views;
   const RELEASES = ['kewinnsinhoo/onyx-client'];
