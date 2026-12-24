@@ -598,7 +598,18 @@ UPDATE notices SET title = REPLACE(REPLACE(title, 'Kopi Studio', 'Onyx Studios')
   net_hash TEXT,
   seen_at INTEGER NOT NULL,
   PRIMARY KEY (player_key, owner_hash)
-)`
+)`,
+  `-- 24-12-2026: se sueltan todos los nombres no premium una vez (lo pidió el Creador). Nadie pierde skin, capas ni perfil.
+-- La copia permite deshacerlo.
+CREATE TABLE names_backup_20261224 AS
+  SELECT 'skins' AS src, name_key AS player_key, owner_hash, NULL AS net_hash, updated_at AS seen_at FROM skins WHERE owner_hash != ''
+  UNION ALL SELECT 'cape_worn', player_key, owner_hash, NULL, updated_at FROM cape_worn WHERE owner_hash IS NOT NULL
+  UNION ALL SELECT 'look_worn', player_key, owner_hash, NULL, updated_at FROM look_worn WHERE owner_hash IS NOT NULL
+  UNION ALL SELECT 'name_keys', player_key, owner_hash, net_hash, seen_at FROM name_keys;
+UPDATE skins SET owner_hash = '';
+UPDATE cape_worn SET owner_hash = NULL;
+UPDATE look_worn SET owner_hash = NULL;
+DELETE FROM name_keys`
 ];
 
 export function statements(sql) {

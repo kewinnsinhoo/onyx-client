@@ -1880,6 +1880,29 @@ await test('las rutas del worker llegan al worker (run_worker_first)', async () 
   for (const pre of new Set(prefixes)) assert.ok(list.includes(pre + '*'), `falta "${pre}*" en run_worker_first (si no, sale la web del panel)`);
 });
 
+await test('soltar todos los nombres: quedan libres, sin perder skin, capas ni perfil', async () => {
+  const { MIGRATIONS, statements } = await import('../src/schema.js');
+  const { ownName } = await import('../src/names.js');
+  const DB = makeD1(), at = MIGRATIONS.findIndex(m => m.includes('names_backup_20261224'));
+  const run = async (list) => { for (const m of list) for (const q of statements(m)) await DB.prepare(q).run(); };
+  await run(MIGRATIONS.slice(0, at));
+  await DB.prepare("INSERT INTO skins (name_key, name, owner_hash, png_hash, variant, value, signature, created_at, updated_at) VALUES ('pepe', 'Pepe', 'viejo', 'png', 'classic', 'v', 's', 1, 1)").run();
+  await DB.prepare("INSERT INTO cape_worn (player_key, player_name, cape_id, owner_hash, updated_at) VALUES ('pepe', 'Pepe', 'kopi', 'viejo', 1)").run();
+  await DB.prepare("INSERT INTO look_worn (player_key, player_name, frame, owner_hash, updated_at) VALUES ('pepe', 'Pepe', 'silver', 'viejo', 1)").run();
+  await DB.prepare("INSERT INTO name_keys (player_key, owner_hash, net_hash, seen_at) VALUES ('pepe', 'viejo', 'red', 1)").run();
+  const owned = (await DB.prepare('SELECT COUNT(*) AS n FROM cape_owned').first()).n;
+  const P = { key: 'pepe', ip: '1.2.3.4' }, e = { DB };
+  await assert.rejects(ownName(e, P, 'n'.repeat(48)), 'antes: de otro');
+  await run(MIGRATIONS.slice(at));
+  await ownName(e, P, 'n'.repeat(48)); // ahora entra
+  await assert.rejects(ownName(e, { key: 'pepe', ip: '9.9.9.9' }, 'z'.repeat(48)), 'y vuelve a quedar protegido');
+  assert.strictEqual((await DB.prepare("SELECT png_hash FROM skins WHERE name_key = 'pepe'").first()).png_hash, 'png');
+  assert.strictEqual((await DB.prepare("SELECT cape_id FROM cape_worn WHERE player_key = 'pepe'").first()).cape_id, 'kopi');
+  assert.strictEqual((await DB.prepare("SELECT frame FROM look_worn WHERE player_key = 'pepe'").first()).frame, 'silver');
+  assert.strictEqual((await DB.prepare('SELECT COUNT(*) AS n FROM cape_owned').first()).n, owned);
+  assert.strictEqual((await DB.prepare('SELECT COUNT(*) AS n FROM names_backup_20261224').first()).n, 4);
+});
+
 await test('Kewinsinho tiene todas las capas que se pueden regalar', async () => {
   const { MIGRATIONS, statements } = await import('../src/schema.js');
   const DB = makeD1();
