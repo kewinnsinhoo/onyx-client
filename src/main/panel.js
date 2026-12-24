@@ -45,7 +45,7 @@ const MESSAGES = {
   slow: 'Espera un minuto antes de enviar otro informe',
   premium_cape: 'Esta cuenta es premium: inicia sesión con Microsoft para cambiar la capa',
   not_owned: 'Todavía no tienes esta capa',
-  taken: 'Este nombre lo usa otro jugador',
+  taken: 'Este nombre lo usa otro jugador. Si es tuyo, pide al staff que lo suelte en el panel.',
   cape: 'Esa capa no existe',
   // instancias que piden un rol de Discord
   discord_link: 'Esta instancia es para quienes tienen el rol «{label}» en Discord. Vincula tu Discord para jugar.',
@@ -136,7 +136,7 @@ async function login(account) {
       log.warn('[panel] No se pudo verificar con Mojang, se entra sin verificar:', e.message);
     }
   }
-  return request('POST', 'auth', { body: { name: account.name } });
+  return request('POST', 'auth', { body: { name: account.name, ...(account.type !== 'msa' && account.skinKey ? { key: account.skinKey } : {}) } });
 }
 
 async function token(account, { fresh = false } = {}) {

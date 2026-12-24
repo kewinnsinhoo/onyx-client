@@ -148,7 +148,7 @@ app.on('window-all-closed', () => { app.quit(); });
 function panelAccount() {
   const a = accounts.active();
   if (!a) return null;
-  return { id: a.id, type: a.type, name: a.name, uuid: a.uuid, getToken: () => accounts.ensureFresh(a.id).then(x => x.accessToken) };
+  return { id: a.id, type: a.type, name: a.name, uuid: a.uuid, skinKey: a.type === 'msa' ? null : accounts.skinKeyOf(a.id), getToken: () => accounts.ensureFresh(a.id).then(x => x.accessToken) };
 }
 
 // Onyx Skins: la skin de una cuenta no premium se sube al panel para verse en los servidores
@@ -157,7 +157,7 @@ function syncOfflineSkin(id) {
   if (!raw || raw.type === 'msa') return Promise.resolve();
   const ls = raw.localSkin && raw.localSkin.data;
   const skin = ls ? { png: ls.replace(/^data:image\/png;base64,/, ''), variant: raw.localSkin.variant === 'slim' ? 'slim' : 'classic' } : null;
-  return panel.syncSkin({ id: raw.id, type: raw.type, name: raw.name }, accounts.skinKeyOf(raw.id), skin)
+  return accounts.withSkinKey(raw.id, key => panel.syncSkin({ id: raw.id, type: raw.type, name: raw.name, skinKey: key }, key, skin))
     .catch(e => log.warn('[skins] No se pudo subir la skin al panel:', e.message));
 }
 
@@ -454,7 +454,7 @@ handle('capes:mine', async () => {
 handle('capes:wear', async (id) => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
-  return panel.wearOnyxCape(acc, accounts.skinKeyOf(acc.id), id);
+  return accounts.withSkinKey(acc.id, key => panel.wearOnyxCape(acc, key, id));
 });
 // Marcos y fondos de perfil: cuáles tiene la cuenta activa y cuáles lleva puestos
 handle('looks:get', async () => {
@@ -467,7 +467,7 @@ handle('looks:wear', async (look) => {
   if (!acc) throw new Error('Inicia sesión para continuar');
   const pick = {};
   for (const k of ['frame', 'bg']) if (look && k in look) pick[k] = look[k] == null ? null : String(look[k]).slice(0, 40);
-  return panel.wearLook(acc, accounts.skinKeyOf(acc.id), pick);
+  return accounts.withSkinKey(acc.id, key => panel.wearLook(acc, key, pick));
 });
 // Ruleta diaria (tz: minutos respecto a UTC del jugador, para saber cuándo empieza su día)
 const tzNow = () => -new Date().getTimezoneOffset();
@@ -479,7 +479,7 @@ handle('spin:get', async () => {
 handle('spin:go', async () => {
   const acc = panelAccount();
   if (!acc) throw new Error('Inicia sesión para continuar');
-  return panel.spinGo(acc, accounts.skinKeyOf(acc.id), tzNow());
+  return accounts.withSkinKey(acc.id, key => panel.spinGo(acc, key, tzNow()));
 });
 // Discord vinculado: para instancias que piden un rol de Discord (eventos)
 handle('dcrole:get', async () => {

@@ -68,6 +68,7 @@
     'brand.build': ['rocket', '{user} mandó compilar el launcher {target}'],
     'brand.move': ['rocket', '{user} trajo el launcher {target} a este studio'],
     'brand.rebuild': ['rocket', '{user} mandó recompilar todos los launchers de marca'],
+    'name.release': ['user', '{user} soltó el nombre {target}'],
     'cape.give': ['gift', '{user} regaló la capa {target} a {names}'],
     'badge.create': ['badge', '{user} creó la insignia {target}'],
     'group.create': ['layers', '{user} creó el grupo {target}'],

@@ -13,6 +13,7 @@ import { studioBrandApi, creatorBrandsApi } from './brands.js';
 import { uploadSkin, deleteSkin, cslApi } from './skins.js';
 import { capesPublic, launcherCapes, creatorCapes } from './capes.js';
 import { launcherLooks, creatorLooks } from './looks.js';
+import { ownName, releaseName } from './names.js';
 import { launcherSpin } from './spin.js';
 import { launcherDiscord, authLink, linkCallback, discordCheck } from './discord.js';
 import { statsApi } from './studio-stats.js';
@@ -243,6 +244,7 @@ async function panelApi(req, env, u, path, m, ctx) {
     if (parts[1] === 'brands') return creatorBrandsApi({ env, user, isCreator, req, u }, parts[2], m, parts[3]);
     if (parts[1] === 'badges') return creatorBadges(env, user, m, req);
     if (parts[1] === 'capes') return creatorCapes({ env, user, req }, parts[2], parts[3], m);
+    if (parts[1] === 'names' && parts[2] && parts[3] === 'release' && m === 'POST') return releaseName({ env, user }, parts[2]);
     if (parts[1] === 'looks') return creatorLooks({ env, user, req }, parts[2], parts[3], parts[4], m);
     return creatorApi({ env, user, isCreator, req, u }, parts.slice(1), m);
   }
@@ -796,13 +798,15 @@ async function launcherApi(req, env, u, path, m, ctx) {
     const t = now();
     await env.DB.prepare('INSERT INTO player_tokens (token_hash, player_key, player_name, uuid, verified, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .bind(await sha256(token), playerKey(finalName), finalName, uuid, verified, t, t + 7 * 864e5).run();
+    // Se recuerda desde qué conexión entra el dueño: si un día pierde la clave, se le reconoce por ella
+    if (!verified && b.key) await ownName(env, { key: playerKey(finalName), ip }, b.key, { claim: false }).catch(() => {});
     return json({ token, name: finalName, verified: !!verified, expiresAt: t + 7 * 864e5 });
   }
 
   const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const player = auth ? await env.DB.prepare('SELECT * FROM player_tokens WHERE token_hash = ? AND expires_at > ?').bind(await sha256(auth), now()).first() : null;
   if (!player) fail(401, 'player', 'Sesión del launcher caducada');
-  const P = { key: player.player_key, name: player.player_name, uuid: player.uuid, verified: !!player.verified };
+  const P = { key: player.player_key, name: player.player_name, uuid: player.uuid, verified: !!player.verified, ip };
   const origin = env.PUBLIC_URL || u.origin;
 
   const isBanned = async (row) => {

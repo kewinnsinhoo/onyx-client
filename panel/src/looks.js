@@ -46,7 +46,7 @@ export async function launcherLooks(env, P, parts, m, req) {
   }
   if (parts[0] === 'look' && m === 'POST') {
     const b = await readJson(req);
-    const owner = await checkOwner(env, P, b.key, 'look_worn', 'Esta cuenta es premium: inicia sesión con Microsoft para cambiar tu perfil');
+    const owner = await checkOwner(env, P, b.key, 'Esta cuenta es premium: inicia sesión con Microsoft para cambiar tu perfil');
     const owned = await ownedLooks(env, P.key);
     const cur = await wornLook(env, P.key, owned);
     const next = { ...cur };

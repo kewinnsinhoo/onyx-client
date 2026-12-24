@@ -590,7 +590,15 @@ CREATE TABLE discord_link_starts (
 UPDATE studios SET logo = 'https://onyxclient.site/img/onyx-icon.png' WHERE id = 'onyx-studios';
 UPDATE cape_owned SET granted_by_name = 'Onyx' WHERE granted_by_name = 'Kopi';
 UPDATE look_owned SET granted_by_name = 'Onyx' WHERE granted_by_name = 'Kopi';
-UPDATE notices SET title = REPLACE(REPLACE(title, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx'), body = REPLACE(REPLACE(body, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx') WHERE title LIKE '%Kopi%' OR body LIKE '%Kopi%'`
+UPDATE notices SET title = REPLACE(REPLACE(title, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx'), body = REPLACE(REPLACE(body, 'Kopi Studio', 'Onyx Studios'), 'Kopi', 'Onyx') WHERE title LIKE '%Kopi%' OR body LIKE '%Kopi%'`,
+  // Claves con las que se reconoce al dueño de un nombre no premium (puede usar dos launchers o dos PC)
+  `CREATE TABLE name_keys (
+  player_key TEXT NOT NULL,
+  owner_hash TEXT NOT NULL,
+  net_hash TEXT,
+  seen_at INTEGER NOT NULL,
+  PRIMARY KEY (player_key, owner_hash)
+)`
 ];
 
 export function statements(sql) {

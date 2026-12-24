@@ -67,7 +67,7 @@ export async function launcherSpin(env, P, parts, m, req, u) {
   if (m === 'POST') {
     const b = await readJson(req);
     const tz = tzOf(b.tz);
-    await checkOwner(env, P, b.key, 'look_worn', 'Esta cuenta es premium: inicia sesión con Microsoft para girar la ruleta');
+    await checkOwner(env, P, b.key, 'Esta cuenta es premium: inicia sesión con Microsoft para girar la ruleta');
     const s = await state(env, P.key, tz);
     if (!s.ready) fail(429, 'spin_wait', 'Ya has girado la ruleta hoy');
     // ¿qué rareza sale?

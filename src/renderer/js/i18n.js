@@ -773,7 +773,7 @@
     ['Dentro del juego se ve animada en las instancias con Fabric 1.21.1 o más nuevo, y quieta en las demás.', 'In game it’s animated on instances with Fabric 1.21.1 or newer, and still on the rest.', 'Dins del joc es veu animada a les instàncies amb Fabric 1.21.1 o més nou, i quieta a la resta.', 'En jeu, elle est animée sur les instances avec Fabric 1.21.1 ou plus récent, et fixe sur les autres.'],
     ['Esta cuenta es premium: inicia sesión con Microsoft para cambiar la capa', 'This account is premium: sign in with Microsoft to change the cape', 'Aquest compte és premium: inicia sessió amb Microsoft per canviar la capa', 'Ce compte est premium : connecte-toi avec Microsoft pour changer de cape'],
     ['Todavía no tienes esta capa', 'You don’t have this cape yet', 'Encara no tens aquesta capa', 'Tu n’as pas encore cette cape'],
-    ['Este nombre lo usa otro jugador', 'Another player uses this name', 'Aquest nom l’utilitza un altre jugador', 'Un autre joueur utilise ce pseudo'],
+    ['Este nombre lo usa otro jugador. Si es tuyo, pide al staff que lo suelte en el panel.', 'Another player uses this name. If it’s yours, ask the staff to release it in the panel.', 'Aquest nom l’utilitza un altre jugador. Si és teu, demana a l’staff que l’alliberi al panell.', 'Un autre joueur utilise ce pseudo. S’il est à toi, demande au staff de le libérer dans le panel.'],
     ['Esa capa no existe', 'That cape doesn’t exist', 'Aquesta capa no existeix', 'Cette cape n’existe pas'],
     ['Términos y condiciones', 'Terms and conditions', 'Termes i condicions', 'Conditions d’utilisation'],
     ['Una captura del launcher', 'A screenshot of the launcher', 'Una captura del launcher', 'Une capture du launcher'],

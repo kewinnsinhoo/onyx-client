@@ -64,6 +64,26 @@ test('de Kopi a Onyx: mods con el nombre nuevo y ni un «Kopi» en los textos', 
   }
 });
 
+// Quien cambia de launcher (p. ej. de uno de marca a Onyx Client) sigue siendo el mismo jugador
+test('cambiar de launcher en el mismo PC conserva la clave del nombre', () => {
+  const file = require.resolve('../src/main/accounts');
+  const fresh = (dir) => { delete require.cache[file]; const a = require(file); a.init(dir); return a; };
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-cuentas-'));
+  const K = 'a'.repeat(48), old = path.join(home, 'Nova Launcher');
+  fs.mkdirSync(old); fs.writeFileSync(path.join(old, 'accounts.json'), JSON.stringify({ accounts: [{ id: 'off-pepe', type: 'offline', name: 'Pepe', skinKey: K }], active: 'off-pepe' }));
+  fs.mkdirSync(path.join(home, 'OtraApp')); fs.writeFileSync(path.join(home, 'OtraApp', 'accounts.json'), 'no es json');
+  // cuenta nueva en Onyx: coge la clave de Nova (aunque Nova sea una versión antigua que no la comparte)
+  let a = fresh(path.join(home, 'Onyx Client'));
+  a.addOffline('pepe'); assert.strictEqual(a.skinKeyOf('off-pepe'), K);
+  a.addOffline('Otro'); const otro = a.skinKeyOf('off-otro'); assert.ok(/^[a-f0-9]{48}$/.test(otro) && otro !== K, 'otro nombre: clave propia');
+  // quitar la cuenta y volver a ponerla: la misma clave
+  a.remove('off-otro'); a.addOffline('Otro'); assert.strictEqual(a.skinKeyOf('off-otro'), otro);
+  // y un tercer launcher también la encuentra, aunque se borre la carpeta de Nova
+  fs.rmSync(old, { recursive: true });
+  a = fresh(path.join(home, 'Marca X')); a.addOffline('PEPE'); assert.strictEqual(a.skinKeyOf('off-pepe'), K);
+  delete require.cache[file];
+});
+
 test('versión que se enseña en los launchers de marca', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'main.js'), 'utf8').match(/const shownVersion = .*/)[0];
   const shown = (v, brand) => new Function('app', 'config', src + '; return shownVersion();')({ getVersion: () => v }, { brand });
@@ -397,6 +417,26 @@ console.log(`\n${passed} pruebas superadas${process.exitCode ? ' (con fallos)' :
     passed++; console.log('  ✓ ping de servidor (jugadores conectados)');
   } catch (e) { console.error('  ✗ ping de servidor\n    ' + e.message); process.exitCode = 1; }
   server.close();
+})();
+
+// ---- Quien ya tenía el aviso «lo usa otro jugador» (Onyx creó su propia clave): se arregla solo ----
+(async () => {
+  try {
+    const file = require.resolve('../src/main/accounts'); delete require.cache[file];
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'onyx-cuentas2-'));
+    const GOOD = 'b'.repeat(48), BAD = 'c'.repeat(48);
+    for (const [d, k] of [['Nova Launcher', GOOD], ['Onyx Client', BAD]]) { fs.mkdirSync(path.join(home, d)); fs.writeFileSync(path.join(home, d, 'accounts.json'), JSON.stringify({ accounts: [{ id: 'off-lu', type: 'offline', name: 'Lu', skinKey: k }], active: 'off-lu' })); }
+    const a = require(file); a.init(path.join(home, 'Onyx Client'));
+    const tried = [];
+    const panelSays = async (k) => { tried.push(k); if (k !== GOOD) throw Object.assign(new Error('taken'), { code: 'taken' }); return 'ok'; };
+    assert.strictEqual(await a.withSkinKey('off-lu', panelSays), 'ok');
+    assert.deepStrictEqual(tried, [BAD, GOOD]); assert.strictEqual(a.skinKeyOf('off-lu'), GOOD, 'se queda con la buena');
+    tried.length = 0; await a.withSkinKey('off-lu', panelSays); assert.deepStrictEqual(tried, [GOOD], 'la próxima vez, a la primera');
+    const e = await a.withSkinKey('off-lu', async () => { throw Object.assign(new Error('taken'), { code: 'taken' }); }).then(() => null, x => x); assert.strictEqual(e.code, 'taken', 'si ninguna vale, avisa');
+    let n = 0; await a.withSkinKey('off-lu', async () => { n++; throw Object.assign(new Error('x'), { code: 'offline' }); }).catch(() => {}); assert.strictEqual(n, 1, 'otros errores no se repiten');
+    delete require.cache[file];
+    passed++; console.log('  ✓ el aviso «lo usa otro jugador» se arregla con la clave del launcher anterior');
+  } catch (e) { console.error('  ✗ clave del launcher anterior\n    ' + (e.stack || e.message)); process.exitCode = 1; }
 })();
 
 // ---- Internet colgado: «Preparando versión 0%» no se queda para siempre ----
@@ -749,7 +789,7 @@ test('panel: errores legibles', () => {
     const notMine = await panel.wearOnyxCape(acc, key, 'void').catch(e => e);
     assert.deepStrictEqual([notMine.code, notMine.message], ['not_owned', 'Todavía no tienes esta capa']);
     const other = await panel.wearOnyxCape(acc, 'otra-clave-de-otro-launcher-123456', null).catch(e => e);
-    assert.deepStrictEqual([other.code, other.message], ['taken', 'Este nombre lo usa otro jugador']);
+    assert.deepStrictEqual([other.code, other.message], ['taken', 'Este nombre lo usa otro jugador. Si es tuyo, pide al staff que lo suelte en el panel.']);
     assert.strictEqual((await panel.wearOnyxCape(acc, key, null)).worn, null);
     assert.strictEqual((await fetch(`http://localhost:${port}/capes/Probador.png`)).status, 404);
 

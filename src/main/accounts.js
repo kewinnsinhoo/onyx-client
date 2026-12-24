@@ -1,14 +1,17 @@
 // Gestión de cuentas: Microsoft (premium) y offline.
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const { JsonStore, encrypt, decrypt } = require('./store');
 const MS = require('./auth/microsoft');
 const { config, isPlaceholder } = require('./config');
 const log = require('./logger');
 
-let store;
+let store, home = null;
 function init(userData) {
   store = new JsonStore(path.join(userData, 'accounts.json'), { accounts: [], active: null });
+  home = path.dirname(userData); // donde están las carpetas de los demás launchers (Onyx Client, los de marca…)
+  for (const a of store.get().accounts) if (a.type !== 'msa' && a.skinKey) shareKey(a.name, a.skinKey);
 }
 
 // UUID offline estándar: md5("OfflinePlayer:" + nombre), versión 3
@@ -134,6 +137,8 @@ function setActive(id) {
 
 function remove(id) {
   const d = store.get();
+  const gone = d.accounts.find(a => a.id === id);
+  if (gone && gone.type !== 'msa' && gone.skinKey) shareKey(gone.name, gone.skinKey); // si la vuelve a añadir, sigue siendo suya
   d.accounts = d.accounts.filter(a => a.id !== id);
   if (d.active === id) d.active = d.accounts[0] ? d.accounts[0].id : null;
   store.replace(d);
@@ -148,14 +153,71 @@ function setLocalSkin(id, localSkin) {
 }
 
 // Clave secreta de una cuenta no premium para su skin en los servidores (Onyx Skins).
-// Solo este launcher la conoce: así nadie más puede cambiar la skin de ese nombre.
+// Solo la conocen los launchers de este PC: así nadie más puede cambiar la skin de ese nombre.
+// Se comparte entre ellos (Onyx Client y los de marca): quien cambia de launcher sigue siendo el mismo jugador.
+const KEY_RE = /^[a-f0-9]{48}$/;
+const lower = (n) => String(n || '').toLowerCase();
+const sharedFile = () => path.join(home, 'onyx-keys.json');
+function sharedKeys() {
+  try { const j = JSON.parse(fs.readFileSync(sharedFile(), 'utf8')); return j && typeof j.keys === 'object' && j.keys ? j.keys : {}; } catch { return {}; }
+}
+function shareKey(name, key) {
+  if (!home || !KEY_RE.test(key || '')) return;
+  try {
+    const keys = sharedKeys(), k = lower(name), list = Array.isArray(keys[k]) ? keys[k] : [];
+    if (list[0] === key) return;
+    keys[k] = [key, ...list.filter(x => x !== key)].slice(0, 8);
+    const tmp = sharedFile() + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, keys })); fs.renameSync(tmp, sharedFile());
+  } catch (e) { log.warn('No se pudo compartir la clave de la cuenta:', e.message); }
+}
+// Las claves de ese nombre que hay en este PC: las compartidas y las que guardó otro launcher (aunque esté desinstalado)
+function keysInPc(name) {
+  if (!home) return [];
+  const k = lower(name), out = [];
+  for (const x of sharedKeys()[k] || []) out.push(x);
+  let dirs = [];
+  try { dirs = fs.readdirSync(home, { withFileTypes: true }).filter(d => d.isDirectory()); } catch { /* nada */ }
+  for (const d of dirs) {
+    const f = path.join(home, d.name, 'accounts.json');
+    try {
+      if (!fs.existsSync(f) || fs.statSync(f).size > 5e6) continue;
+      const list = JSON.parse(fs.readFileSync(f, 'utf8')).accounts;
+      for (const a of Array.isArray(list) ? list : []) if (a && a.type === 'offline' && lower(a.name) === k) out.push(a.skinKey);
+    } catch { /* no es de un launcher */ }
+  }
+  return [...new Set(out)].filter(x => KEY_RE.test(x || ''));
+}
 function skinKeyOf(id) {
   const d = store.get();
   const acc = d.accounts.find(a => a.id === id);
   if (!acc) return null;
-  if (!acc.skinKey) { acc.skinKey = crypto.randomBytes(24).toString('hex'); store.replace(d); }
+  if (!acc.skinKey) {
+    acc.skinKey = (acc.type !== 'msa' && keysInPc(acc.name)[0]) || crypto.randomBytes(24).toString('hex');
+    store.replace(d);
+    if (acc.type !== 'msa') shareKey(acc.name, acc.skinKey);
+  }
   return acc.skinKey;
+}
+// Prueba con la clave de la cuenta y, si el panel dice que el nombre es de otro, con las demás de este PC
+async function withSkinKey(id, run) {
+  const own = skinKeyOf(id), acc = getRaw(id);
+  try { return await run(own); } catch (e) {
+    if (e.code !== 'taken' || !acc || acc.type === 'msa') throw e;
+    for (const key of keysInPc(acc.name)) {
+      if (key === own) continue;
+      try {
+        const r = await run(key);
+        const d = store.get(), a = d.accounts.find(x => x.id === id);
+        if (a) { a.skinKey = key; store.replace(d); }
+        shareKey(acc.name, key);
+        log.info(`[cuentas] ${acc.name}: se usa la clave que tenía en otro launcher`);
+        return r;
+      } catch (e2) { if (e2.code !== 'taken') throw e2; }
+    }
+    throw e;
+  }
 }
 function getRaw(id) { return store.get().accounts.find(a => a.id === id) || null; }
 
-module.exports = { init, list, active, loginMicrosoft, addOffline, ensureFresh, refreshProfile, setActive, remove, setLocalSkin, skinKeyOf, getRaw, offlineUuid, publicView };
+module.exports = { init, list, active, loginMicrosoft, addOffline, ensureFresh, refreshProfile, setActive, remove, setLocalSkin, skinKeyOf, withSkinKey, getRaw, offlineUuid, publicView };

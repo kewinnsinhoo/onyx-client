@@ -418,6 +418,13 @@ Para que se cuenten solos:
 - Conserva su nombre, su enlace de descarga (`panel.onyxclient.site/l/<launcher>`) y sus instaladores, y se recompila solo para quedar conectado al studio nuevo.
 - Un studio solo puede tener un launcher. Si el studio no existe, se crea antes en **Onyx → Studios → Nuevo studio**.
 
+## «Este nombre lo usa otro jugador» (desde la 1.9.2)
+Las cuentas no premium se protegen con una clave secreta que guarda el launcher, para que nadie le cambie la skin, la capa o el perfil a otro.
+
+- **Cambia de launcher en el mismo PC:** el nuevo encuentra la clave del anterior (carpeta de datos del otro launcher o `onyx-keys.json`) y la usa solo.
+- **Cambia de PC o pierde los datos, con el mismo internet:** el panel lo reconoce por la conexión (guarda una huella, no la IP) si el dueño entró desde ella en los últimos 30 días.
+- **Ninguna de las dos:** panel → **Capas** → abajo del todo, **Soltar nombre**. Conserva skin, capas y perfil; el próximo launcher que entre con ese nombre se lo queda.
+
 ## Si se borra un studio con launcher propio (desde la 1.9.1)
 Quien tenga su launcher instalado ve una pantalla «<studio> ya no está disponible» con el botón **Descargar Onyx Client** (también en su página de descarga). Sale al abrirlo y, si estaba abierto, en menos de un minuto o dos. Hace falta que el launcher se haya actualizado a la 1.9.1 o más nueva. Si solo quieres cambiarlo de studio, usa **Launchers → Mover** antes de borrar.
 

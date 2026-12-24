@@ -1824,6 +1824,28 @@ await test('Fallos de conexión: el launcher avisa y se ve el resumen (sin datos
   assert.ok(!('ip' in row) && !('player' in row));
 });
 
+await test('Nombre no premium: cambiar de PC o de launcher sin que otro pueda quitarlo', async () => {
+  const { netHash } = await import('../src/names.js');
+  const A = '190.1.2.3', B = '45.6.7.8', key = (c) => c.repeat(48);
+  const enter = async (ip, k) => { const r = await call('POST', '/api/l/auth', { headers: { 'CF-Connecting-IP': ip }, body: { name: 'CambiaPC', key: k } }); return { Authorization: 'Bearer ' + r.data.token, 'CF-Connecting-IP': ip }; };
+  const wear = async (ip, k) => (await call('POST', '/api/l/look', { headers: await enter(ip, k), body: { frame: 'silver', key: k } }));
+  await enter(B, key('9')); // abrir el launcher no reserva un nombre libre
+  assert.strictEqual((await wear(A, key('1'))).status, 200, 'el dueño');
+  const thief = await wear(B, key('2')); assert.deepStrictEqual([thief.status, thief.data.error], [403, 'taken'], 'otro, desde otra conexión');
+  assert.strictEqual((await wear(B, key('2'))).status, 403, 'insistir no sirve');
+  assert.strictEqual((await wear(A, key('3'))).status, 200, 'clave nueva desde la conexión del dueño');
+  assert.strictEqual((await wear(A, key('1'))).status, 200, 'la de antes también sigue valiendo');
+  // el Creador suelta el nombre: se conserva lo que llevaba y entra el siguiente
+  assert.strictEqual((await call('POST', '/api/onyx/names/CambiaPC/release', { cookie: other })).status, 403, 'solo el Creador');
+  assert.strictEqual((await call('POST', '/api/onyx/names/CambiaPC/release', { cookie: creator })).status, 200);
+  assert.strictEqual((await call('GET', '/api/l/looks', { headers: await enter(B, key('2')) })).data.worn.frame, 'silver');
+  assert.strictEqual((await wear(B, key('2'))).status, 200);
+  assert.strictEqual((await wear(A, key('1'))).status, 403, 'ahora es del nuevo');
+  assert.strictEqual(await netHash('2800:e2:1:2:aaaa::1'), await netHash('2800:00e2:1:2:bbbb:1:2:3'), 'IPv6: la misma casa');
+  assert.notStrictEqual(await netHash('2800:e2:1:2::1'), await netHash('2800:e2:1:3::1'));
+  assert.ok(!JSON.stringify((await env.DB.prepare('SELECT * FROM name_keys').all()).results).includes(A), 'la IP no se guarda');
+});
+
 await test('copia de reserva de Fabric (bloqueos de LaLiga)', async () => {
   const realFetch = globalThis.fetch; const asked = [];
   globalThis.fetch = async (u, o) => {

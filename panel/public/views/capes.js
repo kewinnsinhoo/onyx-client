@@ -73,8 +73,20 @@
         <small>${stats[c.id].owners ? players(stats[c.id].owners) : t('Nadie la tiene todavía')}${stats[c.id].wearing ? ` · ${stats[c.id].wearing === 1 ? t('1 la lleva') : t('{n} la llevan', { n: num(stats[c.id].wearing) })}` : ''}</small>
       </button>`).join('')}</div>
       <div class="note" style="margin-top:18px">${icon('info')}<span>${t('Dentro del juego se ve animada en las instancias con Fabric 1.21.1 o más nuevo, y quieta en las demás. Solo la ven quienes juegan con Onyx Client.')}</span></div>
+      <div class="card" style="margin-top:18px"><div class="card-head"><div><h3>${icon('user')}${t('¿A alguien le sale que su nombre lo usa otro jugador?')}</h3>
+        <p class="sub">${t('Pasa si cambió de PC o perdió los datos del launcher. Escribe su nombre y pulsa Soltar: conserva su skin, sus capas y su perfil, y el próximo launcher que entre con ese nombre se lo queda.')}</p></div></div>
+        <div class="cape-give"><input class="input" id="rel-name" maxlength="16" placeholder="${t('Nombre de Minecraft')}" autocomplete="off" spellcheck="false"><button class="btn" id="rel-go">${icon('refresh')}${t('Soltar nombre')}</button></div></div>
     </div>`;
     mountAll(view);
+    const rn = $('#rel-name', view), rg = $('#rel-go', view);
+    rn.onkeydown = (e) => { if (e.key === 'Enter') rg.click(); };
+    rg.onclick = async () => {
+      const n = rn.value.trim(); if (!n) return rn.focus();
+      if (!(await confirmBox({ title: t('¿Soltar el nombre {n}?', { n }), text: t('Hazlo solo si sabes que quien te lo pide es su dueño, y dile que abra el launcher enseguida.'), ok: t('Soltar nombre') }))) return;
+      busy(rg, true);
+      try { await api('POST', `/onyx/names/${encodeURIComponent(n)}/release`); toast(t('{n} ya puede usar su nombre', { n })); rn.value = ''; } catch (e) { toast(t(e.message), 'error'); }
+      busy(rg, false);
+    };
     $$('[data-open]', view).forEach(b => b.onclick = () => openCape(ART.get(b.dataset.open), () => V.capes(view)));
   };
 

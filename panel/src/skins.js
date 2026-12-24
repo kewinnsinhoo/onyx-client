@@ -10,6 +10,7 @@
 // Una cuenta no premium solo puede cambiar su skin desde el launcher que la subió la primera vez
 // (cada cuenta tiene una clave secreta que solo conoce ese launcher).
 import { json, fail, now, sha256, playerKey } from './util.js';
+import { ownName } from './names.js';
 import { cslCapeHash, cslCapeTexture } from './capes.js';
 
 const NAME_RE = /^[A-Za-z0-9_]{2,16}$/;
@@ -124,17 +125,14 @@ async function mineskin(env, bytes, variant, name) {
 // ---------------------------------------------------------------- launcher: subir la skin (cuenta no premium)
 export async function uploadSkin(env, P, b) {
   if (P.verified) return json({ ok: true, premium: true }); // las premium usan su skin oficial
-  const secret = String(b.key || '');
-  if (secret.length < 24 || secret.length > 128) fail(400, 'key', 'Falta la clave de la cuenta');
   const variant = b.variant === 'slim' ? 'slim' : 'classic';
   let bytes;
   try { bytes = b64ToBytes(String(b.png || '').replace(/^data:image\/png;base64,/, '')); } catch { fail(400, 'png', 'La skin no es un PNG válido'); }
   if (bytes.length > MAX_PNG || !skinSize(bytes)) fail(400, 'png', 'La skin tiene que ser un PNG de 64×64 o 64×32');
 
   const key = P.key;
-  const owner = await sha256('kopi-skin:' + secret);
+  const owner = await ownName(env, P, b.key);
   const row = await env.DB.prepare('SELECT * FROM skins WHERE name_key = ?').bind(key).first();
-  if (row && row.owner_hash !== owner) fail(403, 'taken', 'Ese nombre ya tiene una skin de otro jugador');
   const pngHash = await sha256Bytes(bytes);
   if (row && row.png_hash === pngHash && row.variant === variant) {
     if (!(await env.MEDIA.get('skinpng:' + pngHash, 'arrayBuffer'))) await env.MEDIA.put('skinpng:' + pngHash, bytes, { metadata: { type: 'image/png' } });
@@ -149,15 +147,16 @@ export async function uploadSkin(env, P, b) {
   try { tex = await mineskin(env, bytes, variant, P.name); } catch (e) { console.error('mineskin opcional', e.message); }
   const t = now();
   await env.DB.prepare(`INSERT INTO skins (name_key, name, owner_hash, png_hash, variant, value, signature, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(name_key) DO UPDATE SET name = excluded.name, png_hash = excluded.png_hash, variant = excluded.variant, value = excluded.value, signature = excluded.signature, updated_at = excluded.updated_at`)
+    ON CONFLICT(name_key) DO UPDATE SET name = excluded.name, owner_hash = excluded.owner_hash, png_hash = excluded.png_hash, variant = excluded.variant, value = excluded.value, signature = excluded.signature, updated_at = excluded.updated_at`)
     .bind(key, P.name, owner, pngHash, variant, tex.value, tex.signature, t, t).run();
   return json({ ok: true, server: !!tex.value });
 }
 
 // La cuenta no premium vuelve a la skin por defecto
 export async function deleteSkin(env, P, b) {
-  const owner = await sha256('kopi-skin:' + String(b.key || ''));
-  await env.DB.prepare('DELETE FROM skins WHERE name_key = ? AND owner_hash = ?').bind(P.key, owner).run();
+  if (P.verified) return json({ ok: true, premium: true });
+  await ownName(env, P, b.key);
+  await env.DB.prepare('DELETE FROM skins WHERE name_key = ?').bind(P.key).run();
   return json({ ok: true });
 }
 
